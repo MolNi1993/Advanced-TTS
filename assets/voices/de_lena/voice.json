@@ -1,0 +1,11 @@
+{
+  "name": "Lena",
+  "lang": "de",
+  "description": "Weiblich, deutsch, warm und klar – ruhige Hörbuch-Erzählerin",
+  "ref_audio": "ref.wav",
+  "ref_text": "Guten Tag und herzlich willkommen. Ich lese Ihnen heute einen Text vor, ruhig, deutlich und in angenehmem Tempo, damit Sie gut zuhören können.",
+  "created_with": "Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "instruct": "A warm, clear female voice in her early thirties speaking standard High German without any accent, like a professional audiobook narrator: calm, friendly, natural intonation, moderate pace, very clear articulation.",
+  "seed": 33,
+  "asr_wer": 0.0
+}

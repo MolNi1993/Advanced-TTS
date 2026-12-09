@@ -1,0 +1,11 @@
+{
+  "name": "Jonas",
+  "lang": "de",
+  "description": "Männlich, deutsch, ruhig und sonor – professioneller Sprecher",
+  "ref_audio": "ref.wav",
+  "ref_text": "Guten Tag und herzlich willkommen. Ich lese Ihnen heute einen Text vor, ruhig, deutlich und in angenehmem Tempo, damit Sie gut zuhören können.",
+  "created_with": "Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "instruct": "A calm, warm male voice around forty years old speaking standard High German without any accent, like a professional audiobook narrator: deep, steady, natural intonation, moderate pace, clear articulation.",
+  "seed": 44,
+  "asr_wer": 0.0
+}

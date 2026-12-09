@@ -1,0 +1,159 @@
+# Testbericht – ADV TTS (W01 V2)
+
+Abschnitte 1–5 stammen aus den Tests der Version 1 (damals „TextToMP3“ 1.0.0); die Sprach- und
+Audio-Engine ist in V2 unverändert. Die Tests der Version 2 stehen in Abschnitt 6.
+
+Testsystem: Windows 11 Pro 25H2 (Build 26200), AMD Ryzen 9 3900X, 64 GB RAM,
+NVIDIA GeForce RTX 3090 (24 GB, Treiber 616.92), TTS-Laufzeit Python 3.12 + PyTorch 2.8.0 (CUDA 12.8).
+Alle Tests liefen auf genau diesem Rechner. Die Testdokumente erzeugt `tests/make_testdocs.py`,
+die Samsung-Notes-Dateien stammen aus dem öffentlichen Projekt twangodev/sdocx (nicht im Repository,
+siehe `tests/fetch_sdocx_samples.py`).
+
+## 1. Geschwindigkeit und VRAM (Qwen3-TTS 1.7B, bf16)
+
+| Modus | Stapelgröße | Rechenzeit / Audiodauer | Faktor schneller als Echtzeit |
+|---|---|---|---|
+| Standard-Inferenz (qwen-tts) | 1 | 2,97 | 0,34× |
+| Standard-Inferenz | 4 | 1,03 | 0,97× |
+| Standard-Inferenz | 8 | 0,63 | 1,6× |
+| **CUDA-Graphen (faster-qwen3-tts) – Standard der App** | 1 | **0,33–0,45** | **≈ 2,5–3×** |
+
+* Reine Generierung im beschleunigten Modus: ≈ 3,2 s Audio pro Sekunde (25,5 ms pro Codec-Schritt).
+* Langes Dokument (14 133 Zeichen, 56 Abschnitte): 851 s Audio in 283 s.
+* VRAM: ca. 4,3 GB (nur Base-Modell) bzw. 8,5 GB (Base + CustomVoice).
+* Modell laden inkl. CUDA-Graph-Aufnahme: 6–16 s, einmal pro Sitzung.
+
+## 2. Funktionstest aller Formate (Batch mit 19 Einträgen, `tests/e2e_test.py`)
+
+| Datei | Erwartung | Ergebnis |
+|---|---|---|
+| de_kurz.txt (UTF-8) | MP3 | ✔ Fertig, 19,8 s Audio |
+| de_utf8bom.txt (UTF-8 mit BOM) | MP3 | ✔ Fertig |
+| de_lang_cp1252.txt (Windows-1252, 14 133 Zeichen, 56 Chunks) | MP3, Chunking | ✔ Fertig, 851 s Audio |
+| en_utf16.txt (UTF-16 mit BOM) | MP3, Englisch | ✔ Fertig |
+| gemischt_de_en.txt | Sprachwechsel pro Absatz | ✔ DE/EN/DE korrekt erkannt und gesprochen |
+| test_dokument.docx (Überschriften, Absätze, Liste, Tabelle) | MP3 | ✔ Fertig |
+| alte_word_datei.doc (Word 97) | über LibreOffice | ✔ Fertig (Konvertierung 4,6 s) |
+| mehrseitig.pdf (5 Seiten, Kopf-/Fußzeilen, 2 Spalten) | Text in Lesereihenfolge | ✔ Fertig, Kopf-/Fußzeilen entfernt, Spalten in richtiger Reihenfolge |
+| english.pdf | MP3 | ✔ Fertig |
+| gescannt_ocr.pdf (nur Bild) | OCR (Tesseract deu+eng) | ✔ Fertig, Umlaute korrekt |
+| 01-basic-formatting.sdocx (getippter Text, Tabelle, Codeblock) | MP3 | ✔ Fertig |
+| 02-shapes…sdocx, 04-marker4…sdocx (Handschrift) | Rendern + OCR | ✔ Fertig (OCR-Qualität bei Handschrift begrenzt, Hinweis in der Vorschau) |
+| 03-image-placement.sdocx (nur Fotos) | verständliche Meldung | ✔ „kein lesbarer Text gefunden“ |
+| leer.txt | Meldung | ✔ „ist leer“ |
+| kaputt.docx | Meldung | ✔ „keine gültige DOCX-Datei“ |
+| beschaedigt.pdf | Meldung | ✔ „enthält keine Seiten“ |
+| verschluesselt.pdf | Meldung | ✔ „kennwortgeschützt“ |
+| Direkteingabe mit Dateiname „Direkte Eingabe: Test?“ | ungültige Zeichen ersetzen | ✔ „Direkte Eingabe_ Test_.mp3“ |
+
+Batch lief nach jedem Fehler weiter. Pause-Test: während 8 s Pause wurde kein weiterer Abschnitt erzeugt,
+danach wurde fortgesetzt.
+
+## 3. Automatische Audioprüfung (`tests/verify_audio.py`, Whisper large-v3-turbo)
+
+* Alle MP3-Dateien gültig: 44,1 kHz, mono, CBR 192 kbit/s; zusätzlich 128/256/320 kbit/s geprüft.
+* **Klicks an Abschnittsgrenzen: 0** in allen Dateien; **ungewollte Pausen > 2 s: 0**.
+* Vollständigkeit langes Dokument: 1 980 erwartete Wörter, 1 977 erkannt, Wortfehlerrate 4,9 %
+  (Abweichungen fast ausschließlich Schreibweisen von Zahlen) → kein Textverlust zwischen Chunks,
+  korrekte Reihenfolge, keine abgeschnittenen Sätze.
+* mehrseitig.pdf 4,5 %, test_dokument.docx 6,3 %, alte_word_datei.doc 5,0 %, gescannt_ocr.pdf 5,6 %.
+* Bei Kurztexten mit vielen Zahlen liegt die gemessene Rate höher, weil Whisper „dritter Oktober
+  zweitausendsechsundzwanzig“ als „3. Oktober 2026“ schreibt; die Aussprache selbst ist korrekt.
+* Gemischter Text: Abschnittsweise Transkription bestätigt Deutsch – Englisch – Deutsch.
+
+## 4. Test der gebauten EXE V1 (Bildschirmsteuerung auf dem Testsystem, hochkant gestellter Monitor)
+
+* Die EXE startet, erkennt RTX 3090, Laufzeit, Modelle, LibreOffice, Tesseract, sdocx-cli, FFmpeg.
+* Übergabe von Dateien per Kommandozeile → Warteschlange; Start → Worker-Prozess mit CUDA/bf16.
+* Fortschritt pro Datei („18 / 21“) und gesamt, verstrichene Zeit und Restzeit werden angezeigt.
+* Pause/Fortsetzen, „Aktuelle Datei abbrechen“ und „Alles abbrechen“ funktionieren; abgebrochene Dateien
+  hinterlassen keine Teil-MP3, bereits fertige MP3s bleiben erhalten.
+* Schließen während der Verarbeitung → Rückfrage „In den Infobereich minimieren / Abbrechen und beenden /
+  Weiterarbeiten“; im Infobereich wurden alle drei Einträge (PDF, gemischter TXT, Direkteingabe) fertig umgewandelt.
+* Direkteingabe: „Jetzt umwandeln“ wandelt nur den eingegebenen Text um (fehlt der Dateiname, wird einer
+  vorgeschlagen), andere wartende Einträge bleiben unverändert.
+* „▶ Stimme testen“: Hörprobe wird erzeugt und abgespielt.
+* Aussprachewörterbuch mit Live-Test: „Das ADV-Treffen ist am 3.10. um 14:30 Uhr.“ → „Das A De Fau-Treffen
+  ist am dritten Oktober um vierzehn Uhr dreißig.“
+* Einstellungen → Design Hell/Dunkel/System wird sofort umgeschaltet (inkl. Titelleiste).
+* Modellverwaltung, Einstellungen, Aussprachewörterbuch, Debug-Protokolle öffnen und funktionieren.
+* Nach hartem Beenden werden beim nächsten Start übrig gebliebene temporäre Dateien erkannt und auf Wunsch entfernt.
+* Zweiter Programmstart: holt das laufende Fenster nach vorn und reiht die übergebene Datei dort ein.
+* Debug-Protokoll enthält nur Metadaten (Dateinamen, Zeichen-/Abschnittszahlen, Zeiten), keine Dokumentinhalte.
+* Erzeugte MP3s: 44,1 kHz, mono, CBR 192 kbit/s.
+
+Gefundene und behobene Fehler bei diesen Tests:
+* Auf schmalen/hochkant gestellten Bildschirmen wurden Knopfbeschriftungen abgeschnitten bzw. überlappten
+  → Knopfleisten brechen jetzt automatisch um, das Hauptfenster schaltet unter 1180 px Breite auf übereinander
+  angeordnete Bereiche um.
+* Dialoge (z. B. Modellverwaltung) waren breiter als ein hochkant gestellter Bildschirm → Dialoge werden auf den
+  sichtbaren Bildschirmbereich begrenzt, Knopfleisten umbrechen.
+* „Jetzt umwandeln“ hat die ganze Warteschlange gestartet → wandelt jetzt nur den eingegebenen Text um.
+* Nach „Alles abbrechen“ zeigten nicht begonnene Einträge und der Gesamtfortschritt 100 % → zeigen jetzt den
+  tatsächlichen Stand.
+* Ein zweiter Programmstart zeigte nur einen Hinweis → aktiviert jetzt die laufende Instanz.
+* Nach der Installation per Setup startete der TTS-Prozess in einem Fall nicht („uv trampoline failed to spawn
+  Python child process“) → scheitert der Start über den venv-Starter, wird der echte Python-Interpreter der
+  Laufzeit direkt gestartet (site-packages werden im Worker eingebunden). Zusätzlich Diagnose-Schalter
+  `--selftest-worker` (startet den TTS-Prozess ohne Oberfläche, Ergebnis im Debug-Protokoll);
+  geprüft beim Start aus PowerShell, über den Explorer und aus einem 32-Bit-Prozess.
+
+## 5. Installer V1
+
+* Inno Setup 6, ohne Administratorrechte, Startmenü-/Desktop-Verknüpfung mit App-Symbol, Deinstallation über
+  die Windows-Einstellungen; stilles Installieren, Starten und Deinstallieren geprüft.
+
+## 6. Tests der Version 2
+
+**Oberflächensprachen**
+* `scripts/i18n_check.py --strict`: alle 546 Texte in allen 10 Übersetzungen vorhanden; Platzhalter,
+  Tastenkürzel und Zeilenumbrüche stimmen mit dem deutschen Quelltext überein.
+* `scripts/i18n_ui_scan.py` mit Pseudosprache „qps“: Hauptfenster und alle Dialoge (Modellverwaltung,
+  Einstellungen, Aussprachewörterbuch, Debug-Protokolle, Eigene Stimme, Lizenzen) enthalten keinen
+  sichtbaren Text mehr, der nicht übersetzt wird (einzige Ausnahme: der Produktname „Tesseract (OCR):“).
+* Derselbe Scan in allen 10 Sprachen: kein deutscher Text mehr sichtbar.
+* Darstellung geprüft (Bildschirmfotos): Chinesisch, Hindi, Bengalisch in eigener Schrift; Arabisch und Urdu
+  gespiegelt von rechts nach links, inklusive der umbrechenden Knopfleisten und Fortschrittsbalken.
+* Gefundene und behobene Fehler: Zahlenpaare wie „37 / 112“ erschienen in Arabisch/Urdu als „112 / 37“
+  (werden jetzt als Links-nach-rechts-Einheit eingebettet); Pfeile in Menüpfaden zeigten in Arabisch/Urdu in
+  die falsche Richtung; umbrechende Hinweistexte wurden bei längeren Übersetzungen abgeschnitten; Spaltenköpfe
+  der Warteschlange waren in manchen Sprachen zu schmal; Zahlen werden im Format der Oberflächensprache
+  ausgegeben (z. B. 4.334 / 4,334 / 4 334).
+* Vorher unbemerkter Fehler in der Modellverwaltung behoben: der Download-Fortschritt in der Oberfläche
+  brach mit einem Entpackfehler ab (5 statt 6 Werte).
+
+**Datenübernahme und Datenschutz**
+* Übernahme des V1-Datenordners (Umbenennen, `pyvenv.cfg` und gespeicherte Pfade nachziehen) automatisiert
+  getestet; ein Pfad, der nur mit dem alten Ordnernamen beginnt („TextToMP3x“), bleibt unverändert.
+* Debug-Protokoll: Benutzerordner, Benutzername (auch in Groß-/Kleinschreibung und mit `/`) und Rechnername
+  werden ersetzt; gewöhnliche Wörter, die den Benutzernamen enthalten, bleiben unverändert.
+* Repository: keine Benutzernamen, Pfade, Rechnernamen, Dokumente oder Protokolle des Testsystems; die
+  Samsung-Notes-Testdateien eines Drittprojekts sind nicht enthalten.
+
+**Build, Installation und Betrieb auf dem Testsystem (Windows 11, RTX 3090)**
+* Release-Build mit Übersetzungsprüfung: Programmordner 759 MB, portable ZIP 304 MB, Installer 268 MB.
+* Installer auf einem Rechner mit installierter V1: V1 wurde erkannt und still deinstalliert (Registry-Eintrag
+  und Programmordner entfernt), Startmenü-Einträge „ADV TTS (W01 V2)“ und „… deinstallieren“ angelegt.
+* Erster Start: Der V1-Datenordner wurde übernommen (`%LOCALAPPDATA%\TextToMP3` → `%LOCALAPPDATA%\ADV TTS (W01)`),
+  `pyvenv.cfg` zeigt auf den neuen Interpreter-Ordner, alle Modelle (Qwen3-TTS Base/CustomVoice, drei
+  Piper-Stimmen), Stimmen, Einstellungen und das Aussprachewörterbuch sind ohne erneuten Download vorhanden.
+* TTS-Selbsttest (`ADV-TTS.exe --selftest-worker`): OK mit RTX 3090 und CUDA. Der venv-Starter von uv
+  funktioniert nach dem Verschieben nicht mehr („uv trampoline failed …“); die App startet dann automatisch den
+  Basis-Interpreter direkt und merkt sich das für die nächsten Starts.
+* Debug-Protokoll des Testsystems enthält den Benutzernamen nicht mehr (geprüft per Suche im Protokoll).
+* End-to-End auf der GPU (10 Einträge, `tests/e2e_test.py`): 8 × Fertig (DOC über das übernommene LibreOffice,
+  gescanntes PDF mit OCR, englisches PDF, DOCX, gemischter DE/EN-Text, TXT, Samsung-Notes-Tabelle,
+  Direkteingabe), 2 × erwartete Fehlermeldung (kennwortgeschütztes PDF, Samsung-Notiz ohne lesbaren Text).
+  Gesamtdauer 163 s für rund 317 s Audio.
+* Bildschirmfotos in `docs/images` wurden auf dem Testsystem mit Windows-Schriften erzeugt
+  (`scripts/screenshots.py`, eigener leerer Datenordner, Beispielpfade).
+* Gefundener und behobener Fehler: Samsung-Notizen mit wenig getipptem Text und ohne Handschrift wurden per OCR
+  gelesen und der getippte Text dadurch ersetzt – jetzt bleibt der getippte Text erhalten.
+
+
+## 7. Bekannte Einschränkungen
+
+* Handschrift-OCR (Samsung Notes) ist naturgemäß fehleranfällig; Text vor der Umwandlung in der Vorschau prüfen.
+* Die Lesereihenfolge sehr komplexer PDF-Layouts (Tabellen, verschachtelte Spalten) kann von der
+  Original-Optik abweichen – Korrektur in der Textvorschau möglich.
+* Gesperrte (verschlüsselte) Samsung-Notizen und kennwortgeschützte PDFs können nicht gelesen werden.

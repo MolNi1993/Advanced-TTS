@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+build_env/
+dist/
+build/work/
+release/
+tools/
+runtime/
+*.log
+# Samsung-Notes-Testdateien (nicht im Repository, siehe tests/fetch_sdocx_samples.py)
+tests/sdocx/

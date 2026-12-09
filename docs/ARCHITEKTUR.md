@@ -1,0 +1,118 @@
+# ADV TTS (W01 V2) – Technische Architektur
+
+## Überblick
+
+```
+┌──────────────────────────── ADV-TTS.exe (PyInstaller, PySide6) ─────────────────────────────┐
+│  GUI-Thread (Qt)          Hintergrund-Threads                                                │
+│  ├ Hauptfenster           ├ BatchProcessor (jobs/processor.py)                               │
+│  ├ Dialoge                │   Extraktion → Bereinigung → Spracherkennung → Normalisierung    │
+│  └ Tray                   │   → Chunking → Synthese (über Worker) → Zusammensetzen → MP3     │
+│                           ├ Vorschau-Extraktion, Downloads, Stimmtest (TaskRunner)           │
+│                           └ WorkerClient: JSON-Zeilen über stdin/stdout ─────────┐           │
+└──────────────────────────────────────────────────────────────────────────────────┼───────────┘
+                                                                                   │
+┌──────────── TTS-Worker-Prozess (eigene Python-Laufzeit mit PyTorch/CUDA) ────────▼───────────┐
+│  python -m ttsworker   (Quellcode im Ordner „worker“)                                        │
+│  ├ Qwen3Engine  – Qwen3-TTS 1.7B, bf16, CUDA-Graphen (faster-qwen3-tts), Stimmklonen         │
+│  └ PiperEngine  – Piper/ONNX auf der CPU (schneller Fallback)                                │
+│  schreibt pro Textabschnitt eine verlustfreie WAV-Datei (24 kHz, float32) ins Temp-Verzeichnis│
+└──────────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+### Warum zwei Prozesse?
+
+* **GUI und Inferenz blockieren sich nie**: Die Oberfläche bleibt während der Synthese voll bedienbar.
+* **Stabilität**: Ein CUDA-Fehler, Out-of-Memory oder Absturz im Worker reißt die GUI nicht mit. Der
+  Worker wird bei Bedarf automatisch neu gestartet und der Abschnitt wiederholt.
+* **Packaging**: PyTorch + CUDA (mehrere GB) müssen nicht in die EXE eingefroren werden. Die GUI-EXE
+  bleibt klein und zuverlässig; die TTS-Laufzeit wird beim ersten Start geführt installiert
+  (`%LOCALAPPDATA%\ADV TTS (W01)\runtime`) und danach offline genutzt.
+* **Austauschbarkeit**: Jede Engine ist ein eigenes Backend im Worker. Ein neues Modell erfordert nur
+  einen Eintrag in `src/advtts/tts/catalog.py` und eine Klasse in `worker/ttsworker/engines/`.
+
+### Modell nur einmal laden
+
+Der Worker bleibt für den ganzen Batch geladen. `WorkerClient.ensure_engine()` lädt nur neu, wenn
+Engine, Modellpfade, Device oder Präzision sich ändern. Nach jeder Datei werden nur die temporären
+WAV-Dateien gelöscht.
+
+## Verarbeitungskette
+
+| Schritt | Modul | Details |
+|---|---|---|
+| Import | `text/extract_*.py` | TXT (Codierungserkennung inkl. UTF-16/BOM, cp1252 …), DOCX (Lesereihenfolge: Überschriften, Absätze, Listen, Tabellen, Textfelder), DOC (LibreOffice headless → DOCX), PDF (PyMuPDF, Spaltenerkennung, Kopf-/Fußzeilen-Filter, Überschriften über Schriftgröße, OCR-Fallback mit Tesseract für Seiten ohne Text), SDOCX (eigener Parser für die text-common-Datensätze; Handschrift → Rendern mit sdocx-cli → RapidOCR) |
+| Vorschau/Bearbeitung | `ui/main_window.py` | Text wird angezeigt und kann bearbeitet werden; `# ` markiert Überschriften |
+| Bereinigung | `text/cleanup.py` | Leerzeichen, Leerzeilen, Silbentrennung, Zeilenumbrüche im Satz, Unicode – optional, Original wird nie verändert |
+| Spracherkennung | `text/langdetect.py` | py3langid (auf DE/EN beschränkt) plus Wortlisten-Abgleich auf Dokument-, Absatz- und Satzebene mit Glättung |
+| Aussprachewörterbuch | `text/lexicon.py` | getrennte Regeln für DE/EN/beide, ganze Wörter, Groß-/Kleinschreibung |
+| Normalisierung | `text/normalize.py` | Zahlen, Jahre, Datum, Uhrzeit, Prozent, Geld, Einheiten, Abkürzungen, Telefonnummern, E-Mail/URL – streng sprachspezifisch |
+| Chunking | `text/segment.py` | Absatz → Satz → Satzzeichen → (letzte Möglichkeit) Wortgrenze, max. 300 Zeichen; Pausen je Satz/Absatz/Überschrift |
+| Synthese | `worker/ttsworker/engines/qwen3.py` | bf16, SDPA, CUDA-Graphen; Dauer-Plausibilitätsprüfung mit Neuversuch (anderer Seed); OOM → kleinere Stapel |
+| Zusammensetzen | `audio/assembler.py` | Stille trimmen, definierte Pausen, Pegelangleichung (±9 dB, Peak −1 dBFS), Ein-/Ausblendungen gegen Klicks; Streaming in RF64-WAV |
+| MP3 | `audio/encode.py` | FFmpeg/libmp3lame (CBR 128–320 kbit/s), optional Tempo (atempo) und Loudness-Normalisierung, ID3-Tags; atomares Schreiben |
+
+## Fortschritt
+
+Der Fortschritt wird ausschließlich aus fertig synthetisierten Textabschnitten berechnet
+(„37 / 112 Textabschnitte verarbeitet“). Die Restzeit basiert auf der gemessenen Geschwindigkeit
+(Zeichen pro Sekunde) der aktuellen Sitzung.
+
+## Steuerung
+
+* **Pause**: Der aktuelle Stapel wird fertiggestellt, danach wartet der Batch.
+* **Aktuelle Datei abbrechen / Alles abbrechen**: Der Worker beendet die Synthese nach dem aktuellen
+  Abschnitt; temporäre Dateien werden gelöscht, fertige MP3-Dateien bleiben erhalten. MP3s werden
+  zuerst als `.part.mp3` geschrieben und erst nach Erfolg umbenannt.
+
+## Fehlerbehandlung
+
+Alle Fehler werden in verständliche Meldungen (Spalte „Ergebnis“) übersetzt und mit vollständigem
+Stacktrace im Debug-Protokoll festgehalten. Eine fehlerhafte Datei bricht nie den Batch ab.
+Zusätzlich: `faulthandler` schreibt harte Abstürze in `*.fault.txt`.
+
+## Datenschutz
+
+* Keine Cloud-TTS, keine Telemetrie. Der Worker setzt `HF_HUB_OFFLINE=1`, `TRANSFORMERS_OFFLINE=1`,
+  `HF_HUB_DISABLE_TELEMETRY=1`, `GRADIO_ANALYTICS_ENABLED=False`.
+* Internetzugriff gibt es nur in der Modellverwaltung (Download von Laufzeit, Modellen, LibreOffice).
+* Das Debug-Protokoll enthält keine Dokumentinhalte, nur Metadaten (Dateiname, Format, Zeichen-/Chunkanzahl).
+  Benutzerordner, Benutzer- und Rechnername werden beim Schreiben durch `%USERPROFILE%`, `%USERNAME%`
+  und `%COMPUTERNAME%` ersetzt (`logsetup.PrivacyFormatter`).
+
+## Oberflächensprache (seit V2)
+
+* Quellsprache im Code ist Deutsch; jeder sichtbare Text läuft über `advtts.i18n.tr()`.
+  Übersetzungen: `src/advtts/i18n/<code>.json` für en, zh, hi, es, fr, ar, bn, pt, ru, ur.
+* Die Sprache wird in `main()` aus den Einstellungen gelesen und **vor** dem Import der Oberfläche
+  gesetzt; ein Wechsel gilt nach einem Neustart (die App startet sich auf Wunsch selbst neu, nachdem
+  die Einzelinstanz-Sperre freigegeben wurde).
+* Arabisch und Urdu: `Qt.RightToLeft` für die ganze Anwendung; das eigene Umbruch-Layout der
+  Knopfleisten spiegelt sich mit `QStyle.visualRect`.
+* Qt-Standardtexte: `qtbase_*.qm`, soweit vorhanden, plus ein eigener `QTranslator` für Ja/Nein/
+  Abbrechen usw. in Sprachen ohne Qt-Übersetzung (Hindi, Bengalisch, Urdu).
+* Zahlen werden mit `fmt_num()` im Format der Oberflächensprache ausgegeben.
+* Prüfwerkzeuge: `scripts/i18n_extract.py` (Katalog), `scripts/i18n_check.py` (Vollständigkeit,
+  Platzhalter, Tastenkürzel – läuft auch im Release-Build), `scripts/i18n_lint.py` und
+  `scripts/i18n_ui_scan.py` (Pseudosprache „qps“ findet nicht übersetzte sichtbare Texte).
+
+## Übernahme der Daten von V1
+
+Beim ersten Start sucht `paths.data_dir()` den alten Datenordner `%LOCALAPPDATA%\TextToMP3`. Existiert
+der neue Ordner noch nicht, wird der alte umbenannt (gleiches Laufwerk, sofort). Danach werden absolute
+Pfade nachgezogen: `home` in `runtime\venv\pyvenv.cfg` zeigt auf den echten Interpreter-Ordner, und in
+`settings.json`/`runtime.json` gespeicherte Pfade werden umgeschrieben. Läuft V1 noch (Ordner gesperrt),
+wird für diese Sitzung der alte Ordner verwendet und die Übernahme beim nächsten Start wiederholt.
+
+## Verzeichnisse
+
+| Pfad | Inhalt |
+|---|---|
+| `%LOCALAPPDATA%\ADV TTS (W01)\models` | TTS-Modelle |
+| `%LOCALAPPDATA%\ADV TTS (W01)\runtime` | TTS-Laufzeit (Python 3.12, PyTorch CUDA) |
+| `%LOCALAPPDATA%\ADV TTS (W01)\logs` | Debug-Protokolle |
+| `%LOCALAPPDATA%\ADV TTS (W01)\temp` | temporäre WAV-Abschnitte (werden aufgeräumt) |
+| `%LOCALAPPDATA%\ADV TTS (W01)\voices` | eigene Stimmen (Referenzaufnahmen) |
+| `%LOCALAPPDATA%\ADV TTS (W01)\tools` | bei Bedarf bereitgestelltes LibreOffice |
+| `%LOCALAPPDATA%\ADV TTS (W01)\settings.json` | Einstellungen |
+| `%LOCALAPPDATA%\ADV TTS (W01)\pronunciation.json` | Aussprachewörterbuch |

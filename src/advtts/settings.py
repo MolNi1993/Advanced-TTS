@@ -1,0 +1,111 @@
+"""Dauerhafte Einstellungen (JSON unter Datenordner\\settings.json)."""
+from __future__ import annotations
+
+import json
+import logging
+from dataclasses import asdict, dataclass, field, fields
+from pathlib import Path
+
+from . import paths
+
+log = logging.getLogger(__name__)
+
+
+@dataclass
+class Settings:
+    # Sprache & Stimme
+    language: str = "auto"  # auto | de | en
+    engine: str = "qwen3"  # Engine-ID (siehe tts.catalog)
+    voice_de: str = ""  # Stimmen-ID für Deutsch
+    voice_en: str = ""  # Stimmen-ID für Englisch
+    speed: float = 1.0  # 0.7 … 1.5
+    # Ausgabe
+    output_dir: str = ""
+    output_next_to_source: bool = False
+    bitrate_kbps: int = 192
+    mp3_quality: str = "high"  # standard | high | best (LAME-Algorithmusqualität)
+    loudness_normalize: bool = False
+    on_existing: str = "number"  # overwrite | number | skip
+    split_mode: str = "none"  # none | headings | minutes | chars
+    split_minutes: int = 30
+    split_chars: int = 50000
+    # Import
+    recursive: bool = True
+    ocr_enabled: bool = True
+    ocr_languages: str = "deu+eng"
+    cleanup_enabled: bool = True
+    cleanup_whitespace: bool = True
+    cleanup_blank_lines: bool = True
+    cleanup_hyphenation: bool = True
+    cleanup_join_lines: bool = True
+    cleanup_unicode: bool = True
+    read_headers_footers: bool = False
+    # Pausen (ms)
+    pause_sentence_ms: int = 350
+    pause_paragraph_ms: int = 750
+    pause_heading_ms: int = 1100
+    # Oberfläche
+    ui_language: str = "de"  # Sprache der Benutzeroberfläche (siehe i18n.UI_LANGUAGES), Standard Deutsch
+    theme: str = "system"  # system | light | dark
+    tray_on_close: bool = False
+    show_tray_icon: bool = True
+    notify_when_done: bool = True
+    window_geometry: str = ""
+    # Technik
+    device: str = "auto"  # auto | cuda | cpu
+    precision: str = "auto"  # auto | bf16 | fp16 | fp32
+    batch_size: int = 4
+    max_chunk_chars: int = 300
+    use_lexicon: bool = True
+    libreoffice_path: str = ""
+    tesseract_path: str = ""
+    last_input_dir: str = ""
+    first_run_done: bool = False
+    extra: dict = field(default_factory=dict)
+
+    @classmethod
+    def load(cls, path: Path | None = None) -> "Settings":
+        path = path or paths.settings_file()
+        s = cls()
+        if path.exists():
+            try:
+                data = json.loads(path.read_text(encoding="utf-8"))
+                names = {f.name for f in fields(cls)}
+                for k, v in data.items():
+                    if k in names:
+                        setattr(s, k, v)
+            except Exception:
+                log.exception("Einstellungen konnten nicht gelesen werden – Standardwerte werden verwendet")
+        s._sanitize()
+        return s
+
+    def _sanitize(self) -> None:
+        if self.language not in ("auto", "de", "en"):
+            self.language = "auto"
+        if self.bitrate_kbps not in (128, 160, 192, 224, 256, 320):
+            self.bitrate_kbps = 192
+        if self.on_existing not in ("overwrite", "number", "skip"):
+            self.on_existing = "number"
+        if self.split_mode not in ("none", "headings", "minutes", "chars"):
+            self.split_mode = "none"
+        if self.theme not in ("system", "light", "dark"):
+            self.theme = "system"
+        from .i18n import CODES, DEFAULT
+
+        if self.ui_language not in CODES:
+            self.ui_language = DEFAULT
+        try:
+            self.speed = min(1.5, max(0.7, float(self.speed)))
+        except (TypeError, ValueError):
+            self.speed = 1.0
+        self.batch_size = max(1, min(16, int(self.batch_size or 1)))
+        self.max_chunk_chars = max(120, min(600, int(self.max_chunk_chars or 300)))
+
+    def save(self, path: Path | None = None) -> None:
+        path = path or paths.settings_file()
+        tmp = path.with_suffix(".tmp")
+        try:
+            tmp.write_text(json.dumps(asdict(self), ensure_ascii=False, indent=2), encoding="utf-8")
+            tmp.replace(path)
+        except Exception:
+            log.exception("Einstellungen konnten nicht gespeichert werden")

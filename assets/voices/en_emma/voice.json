@@ -1,0 +1,11 @@
+{
+  "name": "Emma",
+  "lang": "en",
+  "description": "Weiblich, amerikanisches Englisch, warm und klar – Hörbuch-Erzählerin",
+  "ref_audio": "ref.wav",
+  "ref_text": "Hello, and welcome. Today I will read a text to you, calmly, clearly and at a comfortable pace, so that you can listen with ease.",
+  "created_with": "Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "instruct": "A warm, clear female voice in her early thirties with a General American accent, like a professional audiobook narrator: calm, friendly, natural intonation, moderate pace, very clear articulation.",
+  "seed": 11,
+  "asr_wer": 0.0
+}
