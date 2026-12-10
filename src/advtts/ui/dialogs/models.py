@@ -8,7 +8,7 @@ import threading
 import time
 from pathlib import Path
 
-from PySide6.QtCore import Qt, QUrl
+from PySide6.QtCore import Qt, QTimer, QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
     QAbstractItemView,
@@ -27,7 +27,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
-from ..flow import flow_widget
+from ..flow import fit_wrapped_labels, flow_widget
 from ... import APP_NAME, paths
 from ...i18n import N_, fmt_num, tr
 from ...tts import catalog, download, runtime
@@ -103,7 +103,7 @@ class ModelManagerDialog(QDialog):
         self.table.verticalHeader().setVisible(False)
         hh = self.table.horizontalHeader()
         hh.setSectionResizeMode(0, QHeaderView.ResizeToContents)
-        hh.setSectionResizeMode(6, QHeaderView.Stretch)
+        hh.setStretchLastSection(True)
         self.table.setMinimumHeight(190)
         self.table.setWordWrap(False)
         ml.addWidget(self.table, 1)
@@ -170,6 +170,10 @@ class ModelManagerDialog(QDialog):
         apply_titlebar(self)
 
     # ------------------------------------------------------------ Anzeige
+    def showEvent(self, ev) -> None:  # noqa: N802
+        super().showEvent(ev)
+        QTimer.singleShot(0, lambda: fit_wrapped_labels(self))
+
     def refresh(self) -> None:
         st = runtime.status()
         if st.installed:
@@ -222,7 +226,12 @@ class ModelManagerDialog(QDialog):
         self.table.resizeColumnsToContents()
         if self.table.columnWidth(5) > 200:
             self.table.setColumnWidth(5, 200)
-        self.table.horizontalHeader().setSectionResizeMode(6, QHeaderView.Stretch)
+        # Letzte Spalte füllt den Rest, ist aber mindestens so breit wie ihre (übersetzte) Überschrift
+        hdr = self.table.horizontalHeaderItem(6)
+        need = self.table.fontMetrics().horizontalAdvance(hdr.text() if hdr else "") + 40
+        self.table.setColumnWidth(6, max(need, 180))
+        self.table.horizontalHeader().setStretchLastSection(True)
+        QTimer.singleShot(0, lambda: fit_wrapped_labels(self))
         if sel:
             for r in range(self.table.rowCount()):
                 if self.table.item(r, 0).data(Qt.UserRole) == sel.id:

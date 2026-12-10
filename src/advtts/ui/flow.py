@@ -2,8 +2,8 @@
 from __future__ import annotations
 
 from PySide6.QtCore import QEvent, QObject, QPoint, QRect, QSize, Qt
-from PySide6.QtGui import QGuiApplication
-from PySide6.QtWidgets import QDialog, QLayout, QSizePolicy, QStyle, QWidget, QWidgetItem
+from PySide6.QtGui import QGuiApplication, QTextDocument
+from PySide6.QtWidgets import QDialog, QLabel, QLayout, QSizePolicy, QStyle, QWidget, QWidgetItem
 
 
 class FlowLayout(QLayout):
@@ -149,3 +149,30 @@ class DialogFitter(QObject):
             except Exception:
                 pass
         return False
+
+
+def fit_wrapped_labels(root: QWidget) -> None:
+    """Umbrechende Texte vollständig anzeigen: Mindesthöhe aus dem tatsächlichen Textlayout.
+
+    Bei Schriften mit Ersatzschriftart (z. B. Devanagari) unterschätzt QLabel die Zeilenhöhe; die Texte würden
+    dann über den Rand hinausragen. Gemessen wird deshalb mit QTextDocument (wie beim Zeichnen).
+    """
+    for lab in root.findChildren(QLabel):
+        try:
+            if not lab.wordWrap() or not lab.text():
+                continue
+            w = lab.width() - 2 * lab.margin()
+            if w < 50:
+                continue
+            doc = QTextDocument()
+            doc.setDefaultFont(lab.font())
+            if Qt.mightBeRichText(lab.text()):
+                doc.setHtml(lab.text())
+            else:
+                doc.setPlainText(lab.text())
+            doc.setTextWidth(w)
+            h = int(doc.size().height()) + 2 * lab.margin() + 4
+            if h > lab.minimumHeight():
+                lab.setMinimumHeight(h)
+        except Exception:
+            pass

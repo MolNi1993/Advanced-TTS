@@ -52,6 +52,17 @@ class LexiconDialog(QDialog):
         hh = self.table.horizontalHeader()
         hh.setSectionResizeMode(1, QHeaderView.Stretch)
         hh.setSectionResizeMode(2, QHeaderView.Stretch)
+        # Spalten mit Kontrollkästchen mindestens so breit wie ihre (fett gesetzte, übersetzte) Überschrift
+        from PySide6.QtGui import QFontMetrics
+
+        bold = self.table.horizontalHeader().font()
+        bold.setBold(True)
+        fm = QFontMetrics(bold)
+        for c, floor in ((0, 60), (3, 130), (4, 60), (5, 60)):
+            item = self.table.horizontalHeaderItem(c)
+            hdr_w = fm.horizontalAdvance(item.text() if item else "") + 44
+            hh.setSectionResizeMode(c, QHeaderView.Interactive)
+            self.table.setColumnWidth(c, max(hdr_w, floor))
         v.addWidget(self.table, 1)
         bl = QHBoxLayout()
         self.btn_add = QPushButton(tr("Hinzufügen"))

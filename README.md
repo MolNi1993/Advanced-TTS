@@ -5,297 +5,294 @@
 <h1 align="center">ADV TTS (W01 V2)</h1>
 
 <p align="center">
-  <b>Text und Dokumente lokal in natürliche Sprache als MP3 umwandeln – unter Windows 11, auf der eigenen GPU</b><br>
-  Qwen3-TTS 1.7B mit CUDA-Graphen · TXT, PDF (mit OCR), DOC, DOCX, Samsung Notes · Deutsch und Englisch · komplett offline
+  <b>Turn text and documents into natural speech as MP3 – locally on Windows 11, on your own GPU</b><br>
+  Qwen3-TTS 1.7B with CUDA graphs · TXT, PDF (with OCR), DOC, DOCX, Samsung Notes · German and English speech · fully offline
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img alt="Lizenz: MIT" src="https://img.shields.io/badge/Lizenz-MIT-blue"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-blue"></a>
   <img alt="Windows 11 x64" src="https://img.shields.io/badge/Windows-11%20x64-0078D4">
   <img alt="Version 2.0.0" src="https://img.shields.io/badge/Version-2.0.0-success">
   <img alt="GPU: NVIDIA CUDA" src="https://img.shields.io/badge/GPU-NVIDIA%20CUDA-76B900">
-  <img alt="Oberfläche: 11 Sprachen" src="https://img.shields.io/badge/Oberfl%C3%A4che-11%20Sprachen-orange">
+  <img alt="UI: 11 languages" src="https://img.shields.io/badge/UI-11%20languages-orange">
 </p>
 
-<p align="center"><a href="README.en.md">English version</a></p>
+<p align="center">
+  <b>English</b> ·
+  <a href="README.de.md">Deutsch</a> ·
+  <a href="README.fr.md">Français</a> ·
+  <a href="README.ru.md">Русский</a> ·
+  <a href="README.zh-CN.md">中文</a> ·
+  <a href="README.hi.md">हिन्दी</a>
+</p>
 
 ---
 
-ADV TTS liest Texte und ganze Dokumente mit einem KI-Sprachmodell vor und speichert das Ergebnis als
-MP3-Datei. Alles läuft **lokal auf dem eigenen Rechner**: Die Sprachsynthese rechnet auf der
-NVIDIA-Grafikkarte, es gibt keine Cloud-Dienste und keine Telemetrie. Das Internet wird nur einmal
-gebraucht, um die TTS-Laufzeit und die Modelle herunterzuladen.
+ADV TTS reads texts and whole documents aloud with an AI speech model and saves the result as an MP3
+file. Everything runs **locally**: speech synthesis is computed on the NVIDIA graphics card, there are
+no cloud services and no telemetry. Internet access is only needed once, to download the TTS runtime
+and the models.
 
-Die App ist auf **lange Texte** ausgelegt: Sie zerlegt Dokumente in sinnvolle Abschnitte, erkennt
-pro Absatz (und bei Bedarf pro Satz), ob Deutsch oder Englisch gesprochen werden muss, schreibt Zahlen,
-Daten und Abkürzungen aus und setzt die Abschnitte ohne Klicks, Lücken oder Lautstärkesprünge zu einer
-MP3-Datei zusammen.
+The app is built for **long texts**: it splits documents into sensible segments, detects per paragraph
+(and per sentence where needed) whether German or English must be spoken, spells out numbers, dates and
+abbreviations, and joins the segments into one MP3 without clicks, gaps or volume jumps.
 
-![Hauptfenster während der Umwandlung](docs/images/hauptfenster-dunkel.png)
+![Main window during a conversion (English UI)](docs/images/en/main-dark.png)
 
-## Inhalt
+## Contents
 
-- [Funktionen](#funktionen)
-- [Bildschirmfotos](#bildschirmfotos)
-- [Leistung](#leistung)
+- [Features](#features)
+- [Screenshots](#screenshots)
+- [Performance](#performance)
 - [Installation](#installation)
-- [Bedienung](#bedienung)
-- [Sprache der Oberfläche](#sprache-der-oberfläche)
-- [Datenschutz und Debug-Protokoll](#datenschutz-und-debug-protokoll)
-- [Technik](#technik)
-- [Aus dem Quellcode bauen](#aus-dem-quellcode-bauen)
-- [Projektstruktur](#projektstruktur)
-- [Lizenz und Drittkomponenten](#lizenz-und-drittkomponenten)
-- [Bekannte Grenzen](#bekannte-grenzen)
+- [Usage](#usage)
+- [User-interface language](#user-interface-language)
+- [Privacy and debug log](#privacy-and-debug-log)
+- [Technology](#technology)
+- [Building from source](#building-from-source)
+- [Project structure](#project-structure)
+- [License and third-party components](#license-and-third-party-components)
+- [Known limitations](#known-limitations)
 
-## Funktionen
+## Features
 
-**Eingabe**
-- Großes Textfeld für direkte Eingabe mit frei wählbarem Dateinamen
-- Einzelne Dateien, Mehrfachauswahl, ganze Ordner (optional mit Unterordnern), Ziehen und Ablegen
-- **TXT** mit automatischer Erkennung von UTF-8 (mit/ohne BOM), UTF-16 und Windows-Codierungen (cp1252, cp850 …)
-- **DOCX** in Lesereihenfolge: Überschriften, Absätze, Listen, Tabellen, Textfelder
-- **DOC** über LibreOffice im Hintergrund (kein Microsoft Word nötig; LibreOffice kann die App ohne
-  Administratorrechte selbst bereitstellen)
-- **PDF** mit PyMuPDF: Spaltenerkennung, Entfernen von Kopf-/Fußzeilen und Seitenzahlen,
-  Überschriften über die Schriftgröße; Seiten ohne Text werden per **Offline-OCR** (Tesseract, Deutsch + Englisch) gelesen
-- **Samsung Notes (SDOCX)** mit eigenem Parser für getippten Text, Tabellen und Codeblöcke;
-  Handschrift wird lokal gerendert und per OCR erkannt; gesperrte oder beschädigte Notizen werden mit
-  verständlicher Meldung abgelehnt
+**Input**
+- Large text field for direct input with a freely chosen file name
+- Single files, multiple selection, whole folders (optionally recursive), drag and drop
+- **TXT** with automatic detection of UTF-8 (with/without BOM), UTF-16 and Windows code pages (cp1252, cp850 …)
+- **DOCX** in reading order: headings, paragraphs, lists, tables, text boxes
+- **DOC** via LibreOffice in the background (no Microsoft Word needed; the app can set LibreOffice up
+  itself without admin rights)
+- **PDF** with PyMuPDF: column detection, removal of headers/footers and page numbers, headings by font
+  size; pages without text are read with **offline OCR** (Tesseract, German + English)
+- **Samsung Notes (SDOCX)** with its own parser for typed text, tables and code blocks; handwriting is
+  rendered locally and recognised with OCR; locked or broken notes are rejected with a clear message
 
 **Text**
-- Vorschau und Bearbeitung vor der Umwandlung; Zeilen mit `# ` gelten als Überschrift
-- Optionale Bereinigung (Leerzeichen, Leerzeilen, PDF-Silbentrennung, Zeilenumbrüche im Satz);
-  Originaldateien werden nie verändert
-- Sprache **Automatisch / Deutsch / Englisch** – automatisch pro Absatz und bei gemischten Absätzen pro Satz
-- Sprachspezifische Normalisierung: „3.10.2026“ → „dritter Oktober zweitausendsechsundzwanzig“,
-  „14:30 Uhr“, „12,50 €“, „87,5 %“, „z. B.“, „km/h“ … bzw. „$42.50“ → „forty-two dollars and fifty cents“
-- **Aussprachewörterbuch** mit Regeln für Deutsch, Englisch oder beide und Live-Test
-  (z. B. `ADV` → „A De Fau“)
+- Preview and editing before conversion; lines starting with `# ` are headings
+- Optional cleanup (spaces, blank lines, PDF hyphenation, line breaks inside sentences); original files are never changed
+- Speech language **Auto / German / English** – automatic per paragraph, per sentence in mixed paragraphs
+- Language-specific normalisation: "3.10.2026" → "dritter Oktober zweitausendsechsundzwanzig", "14:30 Uhr",
+  "12,50 €", "87,5 %", "z. B.", "km/h" … and "$42.50" → "forty-two dollars and fifty cents"
+- **Pronunciation dictionary** with rules for German, English or both and a live test (e.g. `ADV` → "A De Fau")
 
-**Stimmen und Ausgabe**
-- Vier mitgelieferte Stimmen (Lena und Jonas für Deutsch, Emma und Daniel für Englisch), eingebaute
-  Sprecher des CustomVoice-Modells, Piper als schnelle CPU-Alternative
-- „▶“ spielt eine Hörprobe ab; eigene Stimme aus einer kurzen Referenzaufnahme (5–15 s) klonen
-- Geschwindigkeit, Bitrate 128/192/256/320 kbit/s, MP3-Qualität, optionale Lautheits-Normalisierung
-- Ausgabeordner frei wählbar oder neben der Quelldatei; bei vorhandener Datei Nummer anhängen,
-  überschreiben oder überspringen
-- Aufteilung: eine MP3 pro Dokument, nach Überschriften, alle X Minuten oder alle X Zeichen
+**Voices and output**
+- Four bundled voices (Lena and Jonas for German, Emma and Daniel for English), built-in speakers of the
+  CustomVoice model, Piper as a fast CPU alternative
+- "▶" plays a voice sample; clone your own voice from a short reference recording (5–15 s)
+- Speed, bitrate 128/192/256/320 kbit/s, MP3 quality, optional loudness normalisation
+- Output folder of your choice or next to the source file; existing files: append a number, overwrite or skip
+- Splitting: one MP3 per document, by headings, every X minutes or every X characters
 
-**Lange Texte und Warteschlange**
-- Chunking Absatz → Satz → Satzzeichen → erst zuletzt Wortgrenze; eigene Pausen für Sätze, Absätze und Überschriften
-- Nahtloses Zusammensetzen (Stille-Trimmung, Pegelangleichung, Ein-/Ausblendungen), verlustfreie
-  Zwischenspeicherung, MP3 erst am Ende
-- Warteschlange mit Status, erkannter Sprache, Fortschritt in echten Textabschnitten („37 / 112“),
-  geschätzter Audiodauer und Ergebnis; Gesamtfortschritt, verstrichene Zeit, Restzeit
-- Pause, Fortsetzen, aktuelle Datei abbrechen, alles abbrechen – fertige MP3-Dateien bleiben erhalten;
-  eine fehlerhafte Datei bricht nie den ganzen Stapel ab
+**Long texts and queue**
+- Chunking paragraph → sentence → punctuation → word boundary only as a last resort; separate pauses
+  for sentences, paragraphs and headings
+- Seamless joining (silence trimming, level matching, fades), lossless intermediate files, MP3 at the end
+- Queue with status, detected language, progress in real text segments ("37 / 112"), estimated audio
+  length and result; overall progress, elapsed and remaining time
+- Pause, resume, cancel current file, cancel all – finished MP3 files are kept; one failing file never
+  stops the batch
 
-**Bedienung und Betrieb**
-- Arbeitet minimiert und im Infobereich weiter; versehentliches Schließen während der Umwandlung wird abgefangen
-- GPU-Erkennung mit Anzeige von GPU, VRAM, Device und Präzision; bei Speichermangel automatisch kleinere Stapel
-- Design Hell, Dunkel oder Windows-Einstellung; passt sich schmalen und hochkant gestellten Bildschirmen an
-- **Oberfläche in 11 Sprachen** (Deutsch als Standard), Arabisch und Urdu von rechts nach links
-- Modellverwaltung mit geführtem Download, Fortschritt, Speicherort, Löschen und Wechseln der Modelle
-- Ausführliches **Debug-Protokoll** pro Programmstart – ohne Dokumentinhalte und ohne persönliche Pfade
+**Operation**
+- Keeps working minimised or in the notification area; accidental closing during a conversion is caught
+- GPU detection showing GPU, VRAM, device and precision; smaller batches automatically when memory runs short
+- Light, dark or Windows theme; adapts to narrow and portrait screens
+- **User interface in 11 languages** (German by default); Arabic and Urdu right-to-left
+- Model manager with guided download, progress, location, deleting and switching models
+- Detailed **debug log** per start – without document contents and without personal paths
 
-## Bildschirmfotos
+## Screenshots
 
-| Hauptfenster (hell) | Direkte Texteingabe (dunkel) |
+| Main window (light) | Direct text input (dark) |
 |---|---|
-| ![Hauptfenster hell](docs/images/hauptfenster-hell.png) | ![Texteingabe](docs/images/texteingabe.png) |
+| ![Main window, light](docs/images/en/main-light.png) | ![Text input](docs/images/en/text-input.png) |
 
-| Einstellungen: Sprache der Oberfläche (aufgeklappt) | Modellverwaltung |
+| Settings: user-interface language (expanded) | Model manager |
 |---|---|
-| ![Einstellungen](docs/images/einstellungen-sprache.png) | ![Modellverwaltung](docs/images/modellverwaltung.png) |
+| ![Settings](docs/images/en/settings.png) | ![Model manager](docs/images/en/models.png) |
 
-| Englisch | Arabisch (von rechts nach links) |
+| Pronunciation dictionary with live test | Arabic (right-to-left) |
 |---|---|
-| ![Englisch](docs/images/oberflaeche-englisch.png) | ![Arabisch](docs/images/oberflaeche-arabisch.png) |
+| ![Pronunciation dictionary](docs/images/en/pronunciation.png) | ![Arabic UI](docs/images/ar/main-light.png) |
 
-| Chinesisch (Mandarin) | Aussprachewörterbuch mit Live-Test |
+> The screenshots are produced on Windows 11 by `scripts/screenshots.py` straight from the UI, with
+> invented sample files, sample paths and sample progress – no real data. The same screenshots exist in
+> every documentation language: [Deutsch](README.de.md) · [Français](README.fr.md) · [Русский](README.ru.md) ·
+> [中文](README.zh-CN.md) · [हिन्दी](README.hi.md).
+
+## Performance
+
+Measured on Windows 11 with an NVIDIA GeForce RTX 3090 (24 GB):
+
+| | Value |
 |---|---|
-| ![Chinesisch](docs/images/oberflaeche-chinesisch.png) | ![Aussprachewörterbuch](docs/images/aussprache.png) |
+| Speed Qwen3-TTS 1.7B (bf16, CUDA graphs) | about 2.5–3× faster than real time (14,133 characters → 851 s audio in 283 s) |
+| VRAM | about 4.3 GB (Base) or 8.5 GB (Base + CustomVoice) |
+| Model loading | 6–16 s, once per session |
+| Completeness (checked with Whisper) | word error rate 4.5–6.3 %, no missing segments, 0 clicks, 0 unwanted pauses |
 
-> Die Bildschirmfotos erzeugt `scripts/screenshots.py` unter Windows 11 direkt aus der Oberfläche – mit
-> erfundenen Beispieldateien, Beispielpfaden und Beispielfortschritt, ohne echte Daten.
-
-## Leistung
-
-Gemessen unter Windows 11 mit einer NVIDIA GeForce RTX 3090 (24 GB):
-
-| | Wert |
-|---|---|
-| Geschwindigkeit Qwen3-TTS 1.7B (bf16, CUDA-Graphen) | ca. 2,5–3× schneller als Echtzeit (14 133 Zeichen → 851 s Audio in 283 s) |
-| VRAM | ca. 4,3 GB (Base) bzw. 8,5 GB (Base + CustomVoice) |
-| Modell laden | 6–16 s, einmal pro Sitzung |
-| Vollständigkeit (Kontrolle per Whisper) | Wortfehlerrate 4,5–6,3 %, keine fehlenden Abschnitte, 0 Klicks, 0 ungewollte Pausen |
-
-Alle Messwerte und Testergebnisse: [`docs/TESTBERICHT.md`](docs/TESTBERICHT.md).
+All measurements and test results (German): [`docs/TESTBERICHT.md`](docs/TESTBERICHT.md).
 
 ## Installation
 
-Unter [Releases](../../releases) liegen zwei Varianten:
+[Releases](../../releases) offers two variants:
 
-- **`ADV-TTS-W01-V2-Setup.exe`** – Installer ohne Administratorrechte. Installiert nach
-  `%LOCALAPPDATA%\Programs\ADV TTS (W01 V2)` mit Startmenü- und optional Desktop-Verknüpfung.
-- **`ADV-TTS-W01-V2-win64-portable.zip`** – entpacken und `ADV-TTS.exe` starten.
+- **`ADV-TTS-W01-V2-Setup.exe`** – installer without admin rights, installs to
+  `%LOCALAPPDATA%\Programs\ADV TTS (W01 V2)` with a Start-menu and optional desktop shortcut.
+- **`ADV-TTS-W01-V2-win64-portable.zip`** – unzip and start `ADV-TTS.exe`.
 
-Beim ersten Start öffnet sich die **Modellverwaltung**. Mit „Empfohlene Komponenten installieren“
-werden geladen (Anzeige von Modell, Größe, Fortschritt und Ziel):
+On first start the **model manager** opens. "Install Recommended Components" downloads (showing model,
+size, progress and target):
 
-- TTS-Laufzeit (Python 3.12 + PyTorch 2.8 mit CUDA 12.8), ca. 3,5 GB
-- Qwen3-TTS 1.7B Base, ca. 4,3 GB
-- Piper-Stimmen Thorsten (Deutsch) und Lessac (Englisch), je ca. 110 MB
+- TTS runtime (Python 3.12 + PyTorch 2.8 with CUDA 12.8), about 3.5 GB
+- Qwen3-TTS 1.7B Base, about 4.3 GB
+- Piper voices Thorsten (German) and Lessac (English), about 110 MB each
 
-Alles landet unter `%LOCALAPPDATA%\ADV TTS (W01)`; danach arbeitet die App **vollständig offline**.
-Die Modelle sind nicht in der EXE enthalten.
+Everything is stored in `%LOCALAPPDATA%\ADV TTS (W01)`; afterwards the app works **fully offline**.
+The models are not part of the EXE.
 
-**Systemvoraussetzungen:** Windows 11 (oder 10) 64 bit; empfohlen eine NVIDIA-GPU mit mindestens
-8 GB VRAM und Treiber ≥ 570; 16 GB RAM (empfohlen 32–64 GB); etwa 15–20 GB freier Speicher.
-Ohne CUDA-fähige GPU läuft die Synthese auf der CPU (deutlich langsamer, die App weist darauf hin);
-dafür ist Piper gedacht.
+**Requirements:** Windows 11 (or 10) 64-bit; recommended an NVIDIA GPU with at least 8 GB VRAM and
+driver ≥ 570; 16 GB RAM (32–64 GB recommended); about 15–20 GB free disk space. Without a CUDA GPU the
+synthesis runs on the CPU (much slower, the app tells you); Piper is meant for that case.
 
-Prüfsummen (SHA-256) stehen in `SHA256SUMS.txt` im Release.
+SHA-256 checksums are in `SHA256SUMS.txt` in the release. The installer is not code-signed, so Windows
+SmartScreen may ask for confirmation on first start.
 
-**Update von V1 („TextToMP3“):** Der Installer entfernt die alte Programmversion. Beim ersten Start
-übernimmt V2 den alten Datenordner `%LOCALAPPDATA%\TextToMP3` mit Laufzeit, Modellen, eigenen Stimmen,
-Einstellungen und Aussprachewörterbuch – es muss nichts erneut heruntergeladen werden.
+**Upgrading from V1 ("TextToMP3"):** the installer removes the old program. On first start V2 takes over
+the old data folder `%LOCALAPPDATA%\TextToMP3` with runtime, models, custom voices, settings and
+pronunciation dictionary – nothing has to be downloaded again.
 
-## Bedienung
+## Usage
 
-1. Dateien ins Fenster ziehen oder „Dateien hinzufügen …“ / „Ordner hinzufügen …“ wählen –
-   oder im Reiter „Text eingeben“ Text einfügen.
-2. Optional „Text anzeigen“ und den erkannten Text in der Vorschau prüfen oder bearbeiten.
-3. Sprache, TTS-Modell und Stimmen wählen; mit „▶“ eine Hörprobe abspielen.
-4. Ausgabeordner, Bitrate und Aufteilung festlegen und **Start** drücken.
+1. Drop files onto the window or choose "Add Files…" / "Add Folder…" – or paste text in the "Enter Text" tab.
+2. Optionally click "Show Text" to check or edit the recognised text in the preview.
+3. Choose language, TTS model and voices; play a sample with "▶".
+4. Set output folder, bitrate and splitting, then press **Start**.
 
-Optional in der Modellverwaltung: das CustomVoice-Modell (4,3 GB) für eingebaute Sprecher und
-LibreOffice für alte `.doc`-Dateien (wird ohne Installation entpackt).
+Optional in the model manager: the CustomVoice model (4.3 GB) for built-in speakers and LibreOffice for
+old `.doc` files (unpacked without installation).
 
-| Problem | Lösung |
+| Problem | Solution |
 |---|---|
-| „TTS-Laufzeit nicht installiert“ | Extras → Modellverwaltung → „Empfohlene Komponenten installieren“ |
-| „.doc benötigt LibreOffice“ | Modellverwaltung → Zusatzkomponenten → „LibreOffice bereitstellen“ |
-| Sehr langsam, „CPU“ in der Systemanzeige | NVIDIA-Treiber aktualisieren (≥ 570), Laufzeit neu installieren |
-| „Nicht genug Grafikspeicher“ | andere GPU-Programme schließen, Einstellungen → GPU & Technik → Stapelgröße verringern |
-| Text in falscher Reihenfolge (PDF) oder Handschrift falsch erkannt | in der Textvorschau korrigieren und dann starten |
-| TTS-Prozess startet nicht | `ADV-TTS.exe --selftest-worker` ausführen, Ergebnis steht im Debug-Protokoll |
+| "The TTS runtime is not installed yet" | Tools → Model Manager → "Install Recommended Components" |
+| ".doc files need LibreOffice" | Model Manager → Additional Components → "Set Up LibreOffice" |
+| Very slow, "CPU" in the system display | update the NVIDIA driver (≥ 570), reinstall the runtime |
+| "Not enough graphics memory" | close other GPU programs, Settings → GPU & Advanced → reduce the batch size |
+| Text in the wrong order (PDF) or handwriting misread | correct it in the text preview, then start |
+| TTS process does not start | run `ADV-TTS.exe --selftest-worker`; the result is in the debug log |
 
-## Sprache der Oberfläche
+## User-interface language
 
-Die Oberfläche gibt es in **Deutsch** (Standard nach der Installation), **Englisch**, **Mandarin
-(Chinesisch)**, **Hindi**, **Spanisch**, **Französisch**, **Arabisch (Hocharabisch)**, **Bengalisch**,
-**Portugiesisch**, **Russisch** und **Urdu**.
+The interface is available in **German** (default after installation), **English**, **Mandarin
+Chinese**, **Hindi**, **Spanish**, **French**, **Arabic (Modern Standard)**, **Bengali**,
+**Portuguese**, **Russian** and **Urdu**.
 
-Umstellen unter *Extras → Einstellungen → Allgemein → Sprache der Benutzeroberfläche*. Die Liste ist
-standardmäßig eingeklappt und öffnet sich mit einem Klick auf die Überschrift. Die neue Sprache gilt
-nach einem Neustart, den die App direkt anbietet. Arabisch und Urdu werden von rechts nach links
-dargestellt; für Chinesisch, Hindi und Bengalisch wählt die App passende Windows-Schriften.
+Change it under *Tools → Settings → General → User-interface language*. The list is collapsed by
+default and opens with a click on its heading. The new language applies after a restart, which the app
+offers right away. Arabic and Urdu are shown right-to-left; for Chinese, Hindi and Bengali the app picks
+suitable Windows fonts.
 
-Die **Sprachausgabe** selbst bleibt auf Deutsch und Englisch ausgelegt – die Oberflächensprache ändert
-nur Menüs, Knöpfe und Meldungen. Wie neue Texte übersetzt werden: [`docs/UEBERSETZUNG.md`](docs/UEBERSETZUNG.md).
+The **speech output** itself stays German and English – the UI language only changes menus, buttons
+and messages. How to translate new texts: [`docs/UEBERSETZUNG.md`](docs/UEBERSETZUNG.md) (German).
 
-## Datenschutz und Debug-Protokoll
+## Privacy and debug log
 
-- Dokumente und Texte werden ausschließlich lokal verarbeitet; es gibt keine Cloud-TTS und keine Telemetrie.
-  Internetzugriff gibt es nur, wenn in der Modellverwaltung aktiv Komponenten geladen werden.
-- Pro Programmstart entsteht `ADV-TTS_JJJJ-MM-TT_HH-MM-SS.txt` unter `%LOCALAPPDATA%\ADV TTS (W01)\logs`:
-  App-/Windows-Version, CPU, GPU, CUDA, VRAM, Modell, Dateinamen, Extraktionsschritte, Zeichen- und
-  Abschnittsanzahl, Zeiten, Warnungen und vollständige Fehlermeldungen.
-- **Keine Dokumentinhalte.** Benutzerordner, Benutzer- und Rechnername werden durch `%USERPROFILE%`,
-  `%USERNAME%` und `%COMPUTERNAME%` ersetzt, damit ein Protokoll weitergegeben werden kann.
-- Menü *Hilfe → Debug-Protokolle*: anzeigen, öffnen, Ordner öffnen, exportieren, alte löschen.
+- Documents and texts are processed locally only; no cloud TTS, no telemetry. Internet access happens
+  only when you actively download components in the model manager.
+- Each start writes `ADV-TTS_YYYY-MM-DD_HH-MM-SS.txt` to `%LOCALAPPDATA%\ADV TTS (W01)\logs` with app and
+  Windows version, CPU, GPU, CUDA, VRAM, model, file names, extraction steps, character and segment
+  counts, timings, warnings and full error traces.
+- **No document contents.** The user folder, user name and computer name are replaced by
+  `%USERPROFILE%`, `%USERNAME%` and `%COMPUTERNAME%`, so a log can be shared.
+- Menu *Help → Debug Logs*: view, open, open folder, export, delete old ones.
 
-## Technik
+## Technology
 
 ```
-ADV-TTS.exe (PySide6, PyInstaller)                TTS-Prozess (eigene Python-3.12-Laufzeit)
-├─ Oberfläche, Warteschlange, Dialoge             ├─ Qwen3-TTS 1.7B, bf16, SDPA, CUDA-Graphen
-├─ Import: TXT · DOCX · DOC · PDF · SDOCX + OCR   │  (faster-qwen3-tts), Stimmklonen
-├─ Bereinigung → Spracherkennung → Normalisierung  └─ Piper (ONNX, CPU)
-├─ Chunking → Synthese ── JSON-Zeilen über stdin/stdout ──┘
-└─ Zusammensetzen (RF64-WAV) → MP3 (FFmpeg/LAME)
+ADV-TTS.exe (PySide6, PyInstaller)                TTS process (own Python 3.12 runtime)
+├─ UI, queue, dialogs                             ├─ Qwen3-TTS 1.7B, bf16, SDPA, CUDA graphs
+├─ Import: TXT · DOCX · DOC · PDF · SDOCX + OCR   │  (faster-qwen3-tts), voice cloning
+├─ Cleanup → language detection → normalisation   └─ Piper (ONNX, CPU)
+├─ Chunking → synthesis ── JSON lines over stdin/stdout ──┘
+└─ Joining (RF64 WAV) → MP3 (FFmpeg/LAME)
 ```
 
-- **Zwei Prozesse:** Die Oberfläche bleibt während der Synthese bedienbar; ein CUDA-Fehler oder
-  Speichermangel im TTS-Prozess reißt die Oberfläche nicht mit, der Abschnitt wird wiederholt.
-  PyTorch und CUDA (mehrere GB) stecken nicht in der EXE, sondern in einer separat verwalteten Laufzeit.
-- **Qwen3-TTS 1.7B** (Apache-2.0) mit den CUDA-Graphen von `faster-qwen3-tts`; das Modell wird einmal
-  pro Sitzung geladen. Plausibilitätsprüfung der Audiodauer mit Neuversuch, bei Speichermangel kleinere Stapel.
-- **Spracherkennung** mit py3langid (auf Deutsch/Englisch beschränkt) plus Wortlisten-Abgleich auf
-  Dokument-, Absatz- und Satzebene; **Normalisierung** mit num2words und eigenen Regeln je Sprache.
-- **Audio:** Stille-Trimmung, Pegelangleichung (±9 dB, Spitze −1 dBFS), Ein-/Ausblendungen,
-  definierte Pausen, verlustfreie Zwischenspeicherung, MP3 mit libmp3lame (44,1 kHz, CBR).
-- **Übersetzungen:** `tr()` mit deutschen Quelltexten und je einer JSON-Datei pro Sprache;
-  Prüfskripte für Vollständigkeit, Platzhalter und vergessene Texte.
+- **Two processes:** the UI stays responsive during synthesis; a CUDA error or out-of-memory in the TTS
+  process does not take the UI down, the segment is retried. PyTorch and CUDA (several GB) are not in
+  the EXE but in a separately managed runtime.
+- **Qwen3-TTS 1.7B** (Apache-2.0) with the CUDA graphs of `faster-qwen3-tts`; the model is loaded once
+  per session. Duration plausibility check with retry; smaller batches on out-of-memory.
+- **Language detection** with py3langid restricted to German/English plus stop-word matching on document,
+  paragraph and sentence level; **normalisation** with num2words and custom rules per language.
+- **Audio:** silence trimming, level matching (±9 dB, peak −1 dBFS), fades, defined pauses, lossless
+  RF64 WAV intermediate, MP3 via FFmpeg/libmp3lame (44.1 kHz, CBR).
+- **Translations:** `tr()` with German source strings and one JSON file per language; scripts check
+  completeness, placeholders and forgotten strings.
 
-Ausführlich: [`docs/ARCHITEKTUR.md`](docs/ARCHITEKTUR.md) · Modellauswahl: [`docs/MODELLE.md`](docs/MODELLE.md) ·
-Tests: [`docs/TESTBERICHT.md`](docs/TESTBERICHT.md).
+In detail (German): [`docs/ARCHITEKTUR.md`](docs/ARCHITEKTUR.md) · model choice: [`docs/MODELLE.md`](docs/MODELLE.md) ·
+tests: [`docs/TESTBERICHT.md`](docs/TESTBERICHT.md).
 
-## Aus dem Quellcode bauen
+## Building from source
 
-Voraussetzungen: Windows 11, Python 3.12, [uv](https://docs.astral.sh/uv/), optional Inno Setup 6.
+Requirements: Windows 11, Python 3.12, [uv](https://docs.astral.sh/uv/), optionally Inno Setup 6.
 
 ```powershell
-# 1. Build-Umgebung
+# 1. Build environment
 uv venv build_env --python 3.12
 uv pip install --python build_env\Scripts\python.exe -r requirements-build.txt uv
 
-# 2. Werkzeuge für den Release (FFmpeg, Tesseract mit deu/eng, uv) in einen Cache legen
-#    (Tesseract vorher installieren, z. B. winget install UB-Mannheim.TesseractOCR)
+# 2. Put the release tools (FFmpeg, Tesseract with deu/eng, uv) into a cache
+#    (install Tesseract first, e.g. winget install UB-Mannheim.TesseractOCR)
 build_env\Scripts\python.exe build\ci\prepare_tools.py ..\toolcache ffmpeg uv tesseract
 
-# 3. Release bauen (Übersetzungsprüfung, PyInstaller, Worker, Stimmen, Werkzeuge, ZIP)
+# 3. Build the release (translation check, PyInstaller, worker, voices, tools, ZIP)
 powershell -ExecutionPolicy Bypass -File build\build_release.ps1 -BuildEnv build_env -ToolCache ..\toolcache -Out ..\release
 
 # 4. Installer (optional)
 ISCC.exe "/DSourceDir=..\release\dist\ADV TTS (W01 V2)" /DOutDir=..\release build\installer.iss
 ```
 
-Ergebnis: `release\dist\ADV TTS (W01 V2)\ADV-TTS.exe`, `release\ADV-TTS-W01-V2-win64-portable.zip`
-und `release\ADV-TTS-W01-V2-Setup.exe`.
+Result: `release\dist\ADV TTS (W01 V2)\ADV-TTS.exe`, `release\ADV-TTS-W01-V2-win64-portable.zip`
+and `release\ADV-TTS-W01-V2-Setup.exe`.
 
-Weitere Skripte: `scripts/i18n_extract.py`, `scripts/i18n_check.py`, `scripts/i18n_lint.py`,
-`scripts/i18n_ui_scan.py` (Übersetzungen), `scripts/screenshots.py` (Bildschirmfotos),
-`build/ci/bench.py` (GPU-Messung und Whisper-Kontrolle), `tests/` (Testdokumente und Testläufe;
-Samsung-Notes-Beispiele lädt `tests/fetch_sdocx_samples.py`).
+More scripts: `scripts/i18n_extract.py`, `scripts/i18n_check.py`, `scripts/i18n_lint.py`,
+`scripts/i18n_ui_scan.py` (translations), `scripts/screenshots.py` (screenshots),
+`build/ci/bench.py` (GPU measurement and Whisper check), `tests/` (test documents and test runs;
+`tests/fetch_sdocx_samples.py` downloads the Samsung Notes samples).
 
-## Projektstruktur
+## Project structure
 
 ```
-src/main.py                    Einstiegspunkt (ADV-TTS.exe)
+src/main.py                    entry point (ADV-TTS.exe)
 src/advtts/
-  i18n/                        Übersetzungen der Oberfläche (de als Quelle, 10 JSON-Dateien)
-  text/                        Importer, OCR, Bereinigung, Spracherkennung, Normalisierung, Chunking, Wörterbuch
-  tts/                         Modellkatalog, Downloads, Laufzeitverwaltung, Worker-Client
-  audio/                       Zusammensetzen, MP3-Codierung
-  jobs/                        Warteschlange und Stapelverarbeitung
-  ui/                          PySide6-Oberfläche und Dialoge
-worker/ttsworker/              TTS-Prozess (läuft in der TTS-Laufzeit), Engines: qwen3, piper
-assets/                        App-Symbol, mitgelieferte Stimmen (Referenzaufnahmen)
-build/                         PyInstaller-Spezifikation, Release-Skript, Installer, CI-Hilfen
-scripts/                       Übersetzungswerkzeuge, Bildschirmfotos
-docs/                          Architektur, Modelle, Testbericht, Übersetzung, Bilder
-tests/                         Testdokumente und Testskripte
-third_party_bin/               sdocx-cli.exe (GPL-3.0) zum Rendern handschriftlicher Samsung-Notizen
+  i18n/                        UI translations (de as source, 10 JSON files)
+  text/                        importers, OCR, cleanup, language detection, normalisation, chunking, dictionary
+  tts/                         model catalogue, downloads, runtime management, worker client
+  audio/                       joining, MP3 encoding
+  jobs/                        queue and batch processing
+  ui/                          PySide6 interface and dialogs
+worker/ttsworker/              TTS process (runs in the TTS runtime), engines: qwen3, piper
+assets/                        app icon, bundled voices (reference recordings)
+build/                         PyInstaller spec, release script, installer, CI helpers
+scripts/                       translation tools, screenshots
+docs/                          architecture, models, test report, translation, images
+tests/                         test documents and test scripts
+third_party_bin/               sdocx-cli.exe (GPL-3.0) for rendering handwritten Samsung notes
 ```
 
-## Lizenz und Drittkomponenten
+## License and third-party components
 
-Der Quellcode von ADV TTS steht unter der [MIT-Lizenz](LICENSE). Für Modelle, Stimmen und mitgelieferte
-Programme gelten deren eigene Lizenzen – siehe [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).
-Wichtig: PyMuPDF (im Programmpaket) steht unter AGPL-3.0, FFmpeg und sdocx-cli unter GPL-3.0, und die
-Piper-Stimme „Lessac“ darf nur nicht-kommerziell genutzt werden. Das fertige Programmpaket ist deshalb
-für die private, nicht-kommerzielle Nutzung gedacht.
+The source code is under the [MIT License](LICENSE). Models, voices and bundled programs keep their own
+licenses – see [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md). PyMuPDF (in the program package) is
+AGPL-3.0, FFmpeg and sdocx-cli are GPL-3.0, and the Piper voice "Lessac" is non-commercial only; the
+finished program package is therefore meant for private, non-commercial use. The bundled voices Lena,
+Jonas, Emma and Daniel were generated locally with Qwen3-TTS-VoiceDesign from text descriptions and do
+not represent real people.
 
-Die mitgelieferten Stimmen Lena, Jonas, Emma und Daniel wurden lokal mit Qwen3-TTS-VoiceDesign aus
-Textbeschreibungen erzeugt und stellen keine realen Personen dar.
+## Known limitations
 
-## Bekannte Grenzen
-
-- Die Sprachausgabe ist auf Deutsch und Englisch ausgelegt (Oberfläche in 11 Sprachen).
-- Handschrift-OCR (Samsung Notes) ist naturgemäß fehleranfällig – Text vor der Umwandlung in der Vorschau prüfen.
-- Die Lesereihenfolge sehr komplexer PDF-Layouts kann von der Optik abweichen – Korrektur in der Vorschau möglich.
-- Gesperrte Samsung-Notizen und kennwortgeschützte PDFs können nicht gelesen werden.
-- Ein Wechsel der Oberflächensprache wird erst nach einem Neustart wirksam.
+- Speech output is designed for German and English (the interface comes in 11 languages).
+- Handwriting OCR (Samsung Notes) is error-prone by nature – check the text in the preview before converting.
+- The reading order of very complex PDF layouts can differ from the visual order – correct it in the preview.
+- Locked Samsung notes and password-protected PDFs cannot be read.
+- A change of the interface language only takes effect after a restart.

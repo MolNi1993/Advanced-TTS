@@ -1,0 +1,279 @@
+<p align="center">
+  <img src="docs/images/symbol.png" width="112" alt="ADV TTS (W01 V2)">
+</p>
+
+<h1 align="center">ADV TTS (W01 V2)</h1>
+
+<p align="center">
+  <b>在 Windows 11 上，用自己的显卡在本地把文本和文档转换成自然语音 MP3</b><br>
+  Qwen3-TTS 1.7B（CUDA Graphs 加速）· TXT、PDF（含 OCR）、DOC、DOCX、Samsung Notes · 德语和英语朗读 · 完全离线
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="许可证：MIT" src="https://img.shields.io/badge/License-MIT-blue"></a>
+  <img alt="Windows 11 x64" src="https://img.shields.io/badge/Windows-11%20x64-0078D4">
+  <img alt="版本 2.0.0" src="https://img.shields.io/badge/Version-2.0.0-success">
+  <img alt="GPU：NVIDIA CUDA" src="https://img.shields.io/badge/GPU-NVIDIA%20CUDA-76B900">
+  <img alt="界面：11 种语言" src="https://img.shields.io/badge/UI-11%20languages-orange">
+</p>
+
+<p align="center">
+  <a href="README.md">English</a> ·
+  <a href="README.de.md">Deutsch</a> ·
+  <a href="README.fr.md">Français</a> ·
+  <a href="README.ru.md">Русский</a> ·
+  <b>中文</b> ·
+  <a href="README.hi.md">हिन्दी</a>
+</p>
+
+---
+
+ADV TTS 使用 AI 语音模型朗读文本和整份文档，并把结果保存为 MP3 文件。一切都在**本地**运行：语音合成由
+NVIDIA 显卡完成，没有云服务，也没有遥测。只有第一次下载 TTS 运行时和模型时才需要联网。
+
+这个应用专为**长文本**设计：它会把文档拆分成合理的片段，按段落（必要时按句子）判断应该用德语还是英语朗读，
+把数字、日期和缩写读成文字，最后把各片段拼接成一个没有杂音、没有空隙、音量平稳的 MP3。
+
+![转换过程中的主窗口（中文界面）](docs/images/zh/main-dark.png)
+
+## 目录
+
+- [功能](#功能)
+- [截图](#截图)
+- [性能](#性能)
+- [安装](#安装)
+- [使用方法](#使用方法)
+- [界面语言](#界面语言)
+- [隐私与调试日志](#隐私与调试日志)
+- [技术实现](#技术实现)
+- [从源代码构建](#从源代码构建)
+- [项目结构](#项目结构)
+- [许可证与第三方组件](#许可证与第三方组件)
+- [已知限制](#已知限制)
+
+## 功能
+
+**输入**
+- 用于直接输入的大文本框，文件名可自由指定
+- 单个文件、多选、整个文件夹（可包含子文件夹）、拖放
+- **TXT**：自动识别 UTF-8（带或不带 BOM）、UTF-16 和 Windows 代码页（cp1252、cp850 等）
+- **DOCX**：按阅读顺序读取标题、段落、列表、表格和文本框
+- **DOC**：通过后台的 LibreOffice 处理（无需 Microsoft Word；应用可以在没有管理员权限的情况下自行部署 LibreOffice）
+- **PDF**：使用 PyMuPDF，支持分栏识别、去除页眉页脚和页码、按字号识别标题；没有文字层的页面使用**离线 OCR**
+  （Tesseract，德语 + 英语）读取
+- **Samsung Notes（SDOCX）**：自带解析器，支持键入文本、表格和代码块；手写内容在本地渲染后用 OCR 识别；
+  已锁定或损坏的笔记会被拒绝并给出明确提示
+
+**文本**
+- 转换前可预览和编辑；以 `# ` 开头的行视为标题
+- 可选的清理功能（空格、空行、PDF 断字、句子内部的换行）；原始文件绝不会被修改
+- 朗读语言：**自动 / 德语 / 英语**——按段落自动判断，混合段落则按句子判断
+- 按语言规范化：“3.10.2026” → “dritter Oktober zweitausendsechsundzwanzig”、“14:30 Uhr”、“12,50 €”、
+  “87,5 %”、“z. B.”、“km/h”……以及 “$42.50” → “forty-two dollars and fifty cents”
+- **发音词典**：可为德语、英语或两者设置规则，并支持实时测试（例如 `ADV` → “A De Fau”）
+
+**音色与输出**
+- 内置四个音色（德语：Lena 和 Jonas；英语：Emma 和 Daniel）、CustomVoice 模型的内置说话人，以及作为快速 CPU
+  备选方案的 Piper
+- 点击“▶”试听音色；也可以用一段 5–15 秒的参考录音克隆自己的声音
+- 语速、比特率 128/192/256/320 kbit/s、MP3 质量、可选的响度标准化
+- 输出文件夹可自选，也可放在源文件旁边；文件已存在时：追加序号、覆盖或跳过
+- 拆分方式：每个文档一个 MP3、按标题、每 X 分钟或每 X 个字符
+
+**长文本与队列**
+- 分块顺序为 段落 → 句子 → 标点 → 万不得已才在词边界处切分；句子、段落和标题使用各自独立的停顿
+- 无缝拼接（去除静音、电平匹配、淡入淡出），中间文件无损，最后才生成 MP3
+- 队列显示状态、识别出的语言、以真实文本片段计的进度（“37 / 112”）、预计音频时长和结果；
+  另有总体进度、已用时间和剩余时间
+- 暂停、继续、取消当前文件、全部取消——已完成的 MP3 会保留；单个文件出错不会中断整批任务
+
+**运行与操作**
+- 最小化或在通知区域中继续工作；转换期间误关闭窗口会被拦截
+- GPU 检测并显示显卡、显存、设备和精度；显存不足时自动改用更小的批次
+- 浅色、深色或跟随 Windows 的主题；适应窄屏和竖屏
+- **界面支持 11 种语言**（默认为德语）；阿拉伯语和乌尔都语从右向左显示
+- 模型管理器：引导式下载、进度、存放位置、删除和切换模型
+- 每次启动生成详细的**调试日志**——不含文档内容，也不含个人路径
+
+## 截图
+
+| 主窗口（浅色） | 直接输入文本（深色） |
+|---|---|
+| ![主窗口，浅色](docs/images/zh/main-light.png) | ![文本输入](docs/images/zh/text-input.png) |
+
+| 设置：界面语言（已展开） | 模型管理器 |
+|---|---|
+| ![设置](docs/images/zh/settings.png) | ![模型管理器](docs/images/zh/models.png) |
+
+| 发音词典与实时测试 | 阿拉伯语（从右向左） |
+|---|---|
+| ![发音词典](docs/images/zh/pronunciation.png) | ![阿拉伯语界面](docs/images/ar/main-light.png) |
+
+> 截图由 `scripts/screenshots.py` 在 Windows 11 上直接从界面生成，使用虚构的示例文件、示例路径和示例进度，
+> 不含任何真实数据。每种文档语言都有相同的截图：[English](README.md) · [Deutsch](README.de.md) ·
+> [Français](README.fr.md) · [Русский](README.ru.md) · [हिन्दी](README.hi.md)。
+
+## 性能
+
+在 Windows 11 和 NVIDIA GeForce RTX 3090（24 GB）上测得：
+
+| | 数值 |
+|---|---|
+| Qwen3-TTS 1.7B 速度（bf16，CUDA Graphs） | 约为实时速度的 2.5–3 倍（14,133 个字符 → 851 秒音频，耗时 283 秒） |
+| 显存 | 约 4.3 GB（Base）或 8.5 GB（Base + CustomVoice） |
+| 模型加载 | 6–16 秒，每次会话一次 |
+| 完整性（用 Whisper 检查） | 词错误率 4.5–6.3 %，没有缺失片段，0 处杂音，0 处多余停顿 |
+
+全部测量结果和测试结果（德语）：[`docs/TESTBERICHT.md`](docs/TESTBERICHT.md)。
+
+## 安装
+
+[Releases](../../releases) 页面提供两种版本：
+
+- **`ADV-TTS-W01-V2-Setup.exe`**——无需管理员权限的安装程序，安装到
+  `%LOCALAPPDATA%\Programs\ADV TTS (W01 V2)`，并创建开始菜单快捷方式（可选桌面快捷方式）。
+- **`ADV-TTS-W01-V2-win64-portable.zip`**——解压后运行 `ADV-TTS.exe` 即可。
+
+首次启动时会打开**模型管理器**。点击“安装推荐组件”会下载以下内容（显示模型、大小、进度和目标位置）：
+
+- TTS 运行时（Python 3.12 + 支持 CUDA 12.8 的 PyTorch 2.8），约 3.5 GB
+- Qwen3-TTS 1.7B Base，约 4.3 GB
+- Piper 音色 Thorsten（德语）和 Lessac（英语），各约 110 MB
+
+所有内容都保存在 `%LOCALAPPDATA%\ADV TTS (W01)`；之后应用可以**完全离线**工作。模型不包含在 EXE 中。
+
+**系统要求：** 64 位 Windows 11（或 10）；建议使用显存不少于 8 GB、驱动版本 ≥ 570 的 NVIDIA 显卡；16 GB 内存
+（建议 32–64 GB）；约 15–20 GB 可用磁盘空间。没有支持 CUDA 的显卡时，语音合成会在 CPU 上运行（慢得多，
+应用会给出提示）；Piper 就是为这种情况准备的。
+
+SHA-256 校验和在 Release 的 `SHA256SUMS.txt` 中。安装程序没有代码签名，因此 Windows SmartScreen 在首次运行时可能会
+要求确认。
+
+**从 V1（“TextToMP3”）升级：** 安装程序会卸载旧版本。V2 首次启动时会接管旧的数据文件夹
+`%LOCALAPPDATA%\TextToMP3`，包括运行时、模型、自定义音色、设置和发音词典——无需重新下载。
+
+## 使用方法
+
+1. 把文件拖入窗口，或选择“添加文件…”/“添加文件夹…”——也可以在“输入文本”选项卡中粘贴文本。
+2. 可以点击“显示文本”，在预览中检查或编辑识别出的文本。
+3. 选择语言、TTS 模型和音色；用“▶”试听。
+4. 设置输出文件夹、比特率和拆分方式，然后点击**开始**。
+
+模型管理器中的可选项：用于内置说话人的 CustomVoice 模型（4.3 GB），以及用于旧版 `.doc` 文件的 LibreOffice
+（无需安装，直接解压）。
+
+| 问题 | 解决办法 |
+|---|---|
+| “TTS 运行时尚未安装” | 工具 → 模型管理器 → “安装推荐组件” |
+| “处理 .doc 文件需要 LibreOffice” | 模型管理器 → 附加组件 → “部署 LibreOffice” |
+| 非常慢，系统信息显示“CPU” | 更新 NVIDIA 驱动（≥ 570），重新安装运行时 |
+| “显存不足” | 关闭其他使用 GPU 的程序；设置 → GPU 和技术 → 减小批处理大小 |
+| 文本顺序错误（PDF）或手写识别有误 | 在文本预览中修正，然后开始 |
+| TTS 进程无法启动 | 运行 `ADV-TTS.exe --selftest-worker`；结果记录在调试日志中 |
+
+## 界面语言
+
+界面提供**德语**（安装后默认）、**英语**、**汉语（普通话）**、**印地语**、**西班牙语**、**法语**、
+**阿拉伯语（现代标准阿拉伯语）**、**孟加拉语**、**葡萄牙语**、**俄语**和**乌尔都语**。
+
+更改方式：*工具 → 设置 → 常规 → 界面语言*。该列表默认折叠，点击标题即可展开。新语言在重启后生效，应用会
+立即提供重启选项。阿拉伯语和乌尔都语从右向左显示；对于中文、印地语和孟加拉语，应用会选用合适的 Windows 字体。
+
+**语音朗读**本身仍然只支持德语和英语——界面语言只改变菜单、按钮和提示信息。如何翻译新文本：
+[`docs/UEBERSETZUNG.md`](docs/UEBERSETZUNG.md)（德语）。
+
+## 隐私与调试日志
+
+- 文档和文本只在本地处理；没有云端 TTS，没有遥测。只有当你在模型管理器中主动下载组件时才会联网。
+- 每次启动都会在 `%LOCALAPPDATA%\ADV TTS (W01)\logs` 中生成 `ADV-TTS_YYYY-MM-DD_HH-MM-SS.txt`，
+  内容包括应用和 Windows 版本、CPU、GPU、CUDA、显存、模型、文件名、提取步骤、字符数和片段数、耗时、警告和完整的错误信息。
+- **不含文档内容。** 用户文件夹、用户名和计算机名会被替换为 `%USERPROFILE%`、`%USERNAME%` 和
+  `%COMPUTERNAME%`，因此日志可以放心分享。
+- 菜单 *帮助 → 调试日志*：查看、打开、打开所在文件夹、导出、删除旧日志。
+
+## 技术实现
+
+```
+ADV-TTS.exe (PySide6, PyInstaller)                TTS 进程（独立的 Python 3.12 运行时）
+├─ 界面、队列、对话框                             ├─ Qwen3-TTS 1.7B，bf16，SDPA，CUDA Graphs
+├─ 导入：TXT · DOCX · DOC · PDF · SDOCX + OCR     │  （faster-qwen3-tts），声音克隆
+├─ 清理 → 语言检测 → 规范化                       └─ Piper（ONNX，CPU）
+├─ 分块 → 合成 ── 通过 stdin/stdout 传输 JSON 行 ──┘
+└─ 拼接（RF64 WAV）→ MP3（FFmpeg/LAME）
+```
+
+- **两个进程：** 合成期间界面保持流畅；TTS 进程中的 CUDA 错误或显存不足不会拖垮界面，相应片段会重试。
+  PyTorch 和 CUDA（数 GB）不在 EXE 中，而是放在单独管理的运行时里。
+- **Qwen3-TTS 1.7B**（Apache-2.0），使用 `faster-qwen3-tts` 的 CUDA Graphs；模型每次会话只加载一次。
+  对音频时长做合理性检查并重试；显存不足时使用更小的批次。
+- **语言检测**使用限定为德语/英语的 py3langid，并在文档、段落和句子层面结合常用词匹配；**规范化**使用
+  num2words 和按语言定制的规则。
+- **音频：** 去除静音、电平匹配（±9 dB，峰值 −1 dBFS）、淡入淡出、固定的停顿、无损的 RF64 WAV 中间文件，
+  MP3 由 libmp3lame 生成（44.1 kHz，CBR）。
+- **翻译：** 使用 `tr()`，以德语为源文本，每种语言一个 JSON 文件；脚本会检查完整性、占位符和遗漏的文本。
+
+详细说明（德语）：[`docs/ARCHITEKTUR.md`](docs/ARCHITEKTUR.md) · 模型选择：
+[`docs/MODELLE.md`](docs/MODELLE.md) · 测试：[`docs/TESTBERICHT.md`](docs/TESTBERICHT.md)。
+
+## 从源代码构建
+
+要求：Windows 11、Python 3.12、[uv](https://docs.astral.sh/uv/)，可选 Inno Setup 6。
+
+```powershell
+# 1. 构建环境
+uv venv build_env --python 3.12
+uv pip install --python build_env\Scripts\python.exe -r requirements-build.txt uv
+
+# 2. 把发布所需的工具（FFmpeg、带 deu/eng 的 Tesseract、uv）放入缓存
+#    （事先安装 Tesseract，例如 winget install UB-Mannheim.TesseractOCR）
+build_env\Scripts\python.exe build\ci\prepare_tools.py ..\toolcache ffmpeg uv tesseract
+
+# 3. 构建发布版（翻译检查、PyInstaller、worker、音色、工具、ZIP）
+powershell -ExecutionPolicy Bypass -File build\build_release.ps1 -BuildEnv build_env -ToolCache ..\toolcache -Out ..\release
+
+# 4. 安装程序（可选）
+ISCC.exe "/DSourceDir=..\release\dist\ADV TTS (W01 V2)" /DOutDir=..\release build\installer.iss
+```
+
+结果：`release\dist\ADV TTS (W01 V2)\ADV-TTS.exe`、`release\ADV-TTS-W01-V2-win64-portable.zip`
+和 `release\ADV-TTS-W01-V2-Setup.exe`。
+
+其他脚本：`scripts/i18n_extract.py`、`scripts/i18n_check.py`、`scripts/i18n_lint.py`、
+`scripts/i18n_ui_scan.py`（翻译），`scripts/screenshots.py`（截图），
+`build/ci/bench.py`（GPU 测量和 Whisper 检查），`tests/`（测试文档和测试运行；
+Samsung Notes 示例由 `tests/fetch_sdocx_samples.py` 下载）。
+
+## 项目结构
+
+```
+src/main.py                    入口（ADV-TTS.exe）
+src/advtts/
+  i18n/                        界面翻译（以 de 为源，10 个 JSON 文件）
+  text/                        导入器、OCR、清理、语言检测、规范化、分块、词典
+  tts/                         模型目录、下载、运行时管理、worker 客户端
+  audio/                       拼接、MP3 编码
+  jobs/                        队列与批处理
+  ui/                          PySide6 界面和对话框
+worker/ttsworker/              TTS 进程（在 TTS 运行时中运行），引擎：qwen3、piper
+assets/                        应用图标、内置音色（参考录音）
+build/                         PyInstaller 配置、发布脚本、安装程序、CI 辅助文件
+scripts/                       翻译工具、截图
+docs/                          架构、模型、测试报告、翻译、图片
+tests/                         测试文档和测试脚本
+third_party_bin/               sdocx-cli.exe（GPL-3.0），用于渲染手写的 Samsung 笔记
+```
+
+## 许可证与第三方组件
+
+源代码采用 [MIT 许可证](LICENSE)。模型、音色和随附程序保留各自的许可证——见
+[`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md)。需要注意：PyMuPDF（位于程序包中）采用 AGPL-3.0，
+FFmpeg 和 sdocx-cli 采用 GPL-3.0，Piper 音色“Lessac”仅限非商业用途；因此成品程序包仅供个人、非商业使用。
+内置的音色 Lena、Jonas、Emma 和 Daniel 是用 Qwen3-TTS-VoiceDesign 根据文字描述在本地生成的，并不代表真实的人。
+
+## 已知限制
+
+- 语音朗读只支持德语和英语（界面有 11 种语言）。
+- 手写 OCR（Samsung Notes）本质上容易出错——转换前请在预览中检查文本。
+- 版式非常复杂的 PDF，阅读顺序可能与视觉顺序不一致——可以在预览中修正。
+- 已锁定的 Samsung 笔记和有密码保护的 PDF 无法读取。
+- 更改界面语言需要重启后才会生效。

@@ -1,5 +1,16 @@
 # Änderungen
 
+## Nach 2.0.0 – Dokumentation und Darstellung (noch nicht in einem Release)
+- **Dokumentation in sechs Sprachen:** `README.md` ist jetzt Englisch (Hauptversion); dazu
+  `README.de.md`, `README.fr.md`, `README.ru.md`, `README.zh-CN.md` und `README.hi.md`, jeweils mit
+  Bildschirmfotos der Oberfläche in der jeweiligen Sprache (`docs/images/<Sprache>/`).
+- `scripts/screenshots.py`: Beispieldaten je Sprache (deutsche Dokumente bei deutscher Oberfläche,
+  sonst englische).
+- Darstellung: Die Überschrift der letzten Spalte der Modellverwaltung und die Spaltenköpfe
+  „Groß/Klein beachten“ und „Nur ganzes Wort“ im Aussprachewörterbuch werden nicht mehr abgeschnitten;
+  umbrechende Texte in der Modellverwaltung bekommen auch bei Schriften mit Ersatzschriftart (z. B. Hindi)
+  genug Höhe.
+
 ## 2.0.0 – ADV TTS (W01 V2) – 09.12.2026
 - **Neuer Name:** „ADV TTS (W01 V2)“ (vorher „TextToMP3“). Programm `ADV-TTS.exe`, installiert nach
   `%LOCALAPPDATA%\Programs\ADV TTS (W01 V2)`, Daten unter `%LOCALAPPDATA%\ADV TTS (W01)`.

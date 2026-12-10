@@ -34,7 +34,7 @@ Copy-Item "$root\third_party_bin\sdocx-LICENSE.txt" "$app\tools\sdocx\LICENSE.tx
 foreach ($t in 'ffmpeg','tesseract','uv') {
   if (Test-Path "$ToolCache\$t") { robocopy "$ToolCache\$t" "$app\tools\$t" /E /NFL /NDL /NJH /NJS | Out-Null } else { Write-Output "WARNUNG: $t fehlt im Werkzeug-Cache" }
 }
-Copy-Item "$root\README.md","$root\README.en.md","$root\CHANGELOG.md","$root\THIRD_PARTY_LICENSES.md","$root\LICENSE" $app -ErrorAction SilentlyContinue
+Copy-Item (Get-ChildItem "$root\README*.md").FullName,"$root\CHANGELOG.md","$root\THIRD_PARTY_LICENSES.md","$root\LICENSE" $app -ErrorAction SilentlyContinue
 robocopy "$root\docs" "$app\docs" /E /XD images /NFL /NDL /NJH /NJS | Out-Null
 Write-Output "== ZIP erstellen"
 $zip = Join-Path $Out ("ADV-TTS-W01-V2-win64-portable.zip")

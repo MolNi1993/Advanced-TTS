@@ -127,22 +127,33 @@ EN_TEXT = ("# Chapter 1 – Introduction\n\nThe project started on October 3, 20
 
 
 def demo_queue():
-    items = [
-        ("Jahresbericht 2025.pdf", "pdf", M.DONE, "de", 112, 112, 1384.0),
-        ("Kapitel 1 – Einleitung.docx", "docx", M.SYNTH, "de", 112, 37, 851.0),
-        ("Annual Report.pdf", "pdf", M.WAITING, "", 0, 0, 0.0),
-        ("Notizen Vortrag.sdocx", "sdocx", M.WAITING, "", 0, 0, 0.0),
-        ("Alte Briefe.doc", "doc", M.WAITING, "", 0, 0, 0.0),
-    ]
+    # Sprachausgabe gibt es nur auf Deutsch und Englisch: deutsche Oberfläche = deutsche Beispieldokumente,
+    # alle anderen Oberflächensprachen = englische Beispieldokumente.
+    if lang == "de":
+        items = [
+            ("Jahresbericht 2025.pdf", "pdf", M.DONE, "de", 112, 112, 1384.0),
+            ("Kapitel 1 – Einleitung.docx", "docx", M.SYNTH, "de", 112, 37, 851.0),
+            ("Vortrag Notizen.sdocx", "sdocx", M.WAITING, "", 0, 0, 0.0),
+            ("Alte Briefe.doc", "doc", M.WAITING, "", 0, 0, 0.0),
+            ("Zusammenfassung.txt", "txt", M.WAITING, "", 0, 0, 0.0),
+        ]
+    else:
+        items = [
+            ("Annual Report 2025.pdf", "pdf", M.DONE, "en", 112, 112, 1384.0),
+            ("Chapter 1 - Introduction.docx", "docx", M.SYNTH, "en", 112, 37, 851.0),
+            ("Lecture Notes.sdocx", "sdocx", M.WAITING, "", 0, 0, 0.0),
+            ("Old Letters.doc", "doc", M.WAITING, "", 0, 0, 0.0),
+            ("Summary.txt", "txt", M.WAITING, "", 0, 0, 0.0),
+        ]
     out = []
     for disp, fmt, st, lg, tot, done, aud in items:
-        it = JobItem(Path(f"C:/Beispiel/{disp}"), disp, fmt)
+        it = JobItem(Path(f"C:/Users/Beispiel/Documents/{disp}"), disp, fmt)
         it.status, it.lang, it.chunks_total, it.chunks_done = st, lg, tot, done
         it.est_audio_seconds = aud
         it.audio_seconds = aud if st == M.DONE else 0.0
-        it.extracted_text = EN_TEXT if disp.startswith("Annual") else DE_TEXT
+        it.extracted_text = DE_TEXT if lang == "de" else EN_TEXT
         if st == M.DONE:
-            it.outputs = [Path(rf"{s.output_dir}\Jahresbericht 2025.mp3")]
+            it.outputs = [Path(rf"{s.output_dir}\{Path(disp).stem}.mp3")]
         out.append(it)
     w.queue.add(out)
     w._batch_items = list(out)
@@ -173,7 +184,7 @@ def run():
     w.show_gpu_info([type("G", (), {"name": "NVIDIA GeForce RTX 3090", "memory_total_mb": 24576, "driver": "616.92"})()])
     if kind == "hauptfenster":
         items = demo_queue()
-        sel = 2 if lang not in ("de",) and os.environ.get("EN_DOC") else 1
+        sel = 1
         w.table.selectRow(sel)
         app.processEvents()
         w._show_item_text(items[sel])
@@ -201,7 +212,7 @@ def run():
         from advtts.ui.dialogs.models import ModelManagerDialog
 
         d = ModelManagerDialog(w, s, w.client, w.ctrl)
-        d.resize(1100, 820)
+        d.resize(1280, 820)
         d.show()
         app.processEvents()
         grab(d, name)
