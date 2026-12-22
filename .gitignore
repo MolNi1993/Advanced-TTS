@@ -2,10 +2,15 @@ __pycache__/
 *.pyc
 build_env/
 dist/
-build/work/
+packaging/work/
 release/
 tools/
 runtime/
 *.log
 # Samsung-Notes-Testdateien (nicht im Repository, siehe tests/fetch_sdocx_samples.py)
 tests/sdocx/
+*.zip
+*.exe
+!third_party_bin/*.exe
+# eigene Ausgabe mit anderem Namen: ersetzt Werte aus EDITION in src/advtts/__init__.py
+src/advtts/edition.json

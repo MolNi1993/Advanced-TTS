@@ -1,4 +1,4 @@
-"""Startpunkt von ADV TTS (W01 V2) (wird zu ADV-TTS.exe gebaut)."""
+"""Startpunkt der Anwendung (wird zur EXE gebaut)."""
 from __future__ import annotations
 
 import os
@@ -54,11 +54,12 @@ def main() -> int:
         from PySide6.QtCore import QLockFile, Qt, QTimer
         from PySide6.QtWidgets import QApplication, QMessageBox
 
-        from advtts import i18n, paths
+        from advtts import EDITION, i18n, paths
         from advtts.i18n import tr
         from advtts.settings import Settings
 
         # Oberflächensprache festlegen, BEVOR Oberflächenmodule importiert werden
+        first_start = not paths.settings_file().exists()
         settings = Settings.load()
         lang_override = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--lang=")), None)
         ui_lang = i18n.set_language(lang_override or settings.ui_language)
@@ -84,6 +85,8 @@ def main() -> int:
             from pathlib import Path
 
             files = [str(Path(a).resolve()) for a in sys.argv[1:] if not a.startswith("--")]
+            if "--tray" in sys.argv and not files:
+                return 0  # Autostart: läuft bereits
             try:
                 activate_file.write_text(json.dumps({"files": files}), encoding="utf-8")
                 for _ in range(30):
@@ -101,14 +104,34 @@ def main() -> int:
             pass
 
         apply_theme(app, settings.theme)
+        if first_start and EDITION["ask_language"] and "--tray" not in sys.argv and not lang_override:
+            from advtts.ui.first_start import LanguageDialog
+
+            dlg = LanguageDialog(settings.ui_language)
+            apply_titlebar(dlg)
+            if dlg.exec():
+                settings.ui_language = i18n.set_language(dlg.code())
+                settings.save()
+                i18n.apply_language_to_app(app)
+                apply_theme(app, settings.theme)
+                log.info("Sprache gewählt: %s", settings.ui_language)
         log_system_info()
 
         from advtts.ui.main_window import MainWindow, app_icon
 
         app.setWindowIcon(app_icon())
+        if "--allow-multiple" not in sys.argv:
+            from advtts.remote import inbox
+
+            inbox.clear()
         win = MainWindow(settings, app)
-        win.show()
+        # Autostart („--tray“): nur im Infobereich erscheinen, sofern dort ein Symbol sichtbar ist
+        if "--tray" in sys.argv and win.tray.isVisible():
+            log.info("Start im Infobereich")
+        else:
+            win.show()
         apply_titlebar(win)
+        win.remote.apply_settings()
 
         # Auf Änderungen des Windows-Designs reagieren
         try:
@@ -208,7 +231,7 @@ def _restart_self() -> None:
     else:
         cmd = [sys.executable, os.path.abspath(__file__)]
         cwd = os.path.dirname(os.path.abspath(__file__))
-    cmd += [a for a in sys.argv[1:] if a.startswith("--") and not a.startswith("--lang=")]
+    cmd += [a for a in sys.argv[1:] if a.startswith("--") and a != "--tray" and not a.startswith("--lang=")]
     flags = 0
     if sys.platform == "win32":
         flags = subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP

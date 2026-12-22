@@ -1,8 +1,23 @@
 # Änderungen
 
-## Nach 2.0.0 – Dokumentation und Darstellung (noch nicht in einem Release)
+## 3.0.0 – 21.12.2026
+- **Neuer Name:** „Advanced TTS“ (vorher „ADV TTS“). Programm `Advanced-TTS.exe`, Daten unter
+  `%LOCALAPPDATA%\Advanced TTS`. Der Installer entfernt Version 1 und 2; Modelle, TTS-Laufzeit, Stimmen und
+  Einstellungen übernimmt die App beim ersten Start.
+- **Sprachauswahl beim ersten Start** (Vorgabe Englisch); der Installer spricht sechs Sprachen.
+- **Fernzugriff mit dem Handy:** Die Android-App „[Advanced TTS Remote](https://github.com/MolNi1993/Advanced-TTS-Remote)“ sendet Dateien und Texte an den PC, steuert die
+  Umwandlung, ändert Stimme und Tempo und spielt fertige MP3-Dateien ab oder lädt sie herunter. Zu Hause direkt über
+  WLAN, unterwegs über Tailscale. Einschalten und Koppeln per QR-Code unter *Extras → Fernzugriff (Android)*;
+  Einzelheiten in `docs/FERNZUGRIFF.md`.
+- Vom Handy Gesendetes wird während einer laufenden Umwandlung eingereiht und startet direkt danach.
+- Autostart im Infobereich, Schutz vor dem Energiesparmodus und Firewall-Freigabe im Dialog „Fernzugriff“.
+- Kontrollkästchen sind auch im hellen Design klar zu erkennen, Auswahl- und Zahlenfelder haben saubere Pfeile.
+- Hindi und Bengalisch: Zeichen über der Grundlinie werden nicht mehr abgeschnitten.
+- **Lizenz:** ab dieser Version AGPL-3.0 statt MIT, weil das Programmpaket PyMuPDF (AGPL-3.0) enthält.
+
+### Außerdem enthalten (nach 2.0.0 entstanden)
 - **Dokumentation in sechs Sprachen:** `README.md` ist jetzt Englisch (Hauptversion); dazu
-  `README.de.md`, `README.fr.md`, `README.ru.md`, `README.zh-CN.md` und `README.hi.md`, jeweils mit
+  `README.de.md`, `README.fr.md`, `README.ru.md`, `README.zh.md` und `README.hi.md`, jeweils mit
   Bildschirmfotos der Oberfläche in der jeweiligen Sprache (`docs/images/<Sprache>/`).
 - `scripts/screenshots.py`: Beispieldaten je Sprache (deutsche Dokumente bei deutscher Oberfläche,
   sonst englische).
@@ -11,8 +26,8 @@
   umbrechende Texte in der Modellverwaltung bekommen auch bei Schriften mit Ersatzschriftart (z. B. Hindi)
   genug Höhe.
 
-## 2.0.0 – ADV TTS (W01 V2) – 09.12.2026
-- **Neuer Name:** „ADV TTS (W01 V2)“ (vorher „TextToMP3“). Programm `ADV-TTS.exe`, installiert nach
+## 2.0.0 – ADV TTS – 09.12.2026
+- **Neuer Name:** „ADV TTS“ (vorher „TextToMP3“). Programm `ADV-TTS.exe`, installiert nach
   `%LOCALAPPDATA%\Programs\ADV TTS (W01 V2)`, Daten unter `%LOCALAPPDATA%\ADV TTS (W01)`.
 - **Übernahme von V1:** Beim ersten Start wird der Datenordner der Vorgängerversion
   (`%LOCALAPPDATA%\TextToMP3`) mit TTS-Laufzeit, Modellen, Stimmen, Einstellungen und

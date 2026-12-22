@@ -47,6 +47,7 @@ class JobItem:
     started: float = 0.0
     finished: float = 0.0
     extracted_text: str | None = None  # Cache für die Vorschau
+    remote: bool = False  # von einem gekoppelten Gerät gesendet (Quelldatei liegt im Eingangsordner)
 
     @property
     def fraction(self) -> float:

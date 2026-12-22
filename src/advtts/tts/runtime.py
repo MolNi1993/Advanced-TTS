@@ -4,7 +4,7 @@ Die GUI selbst enthält kein PyTorch. Die KI-Inferenz läuft in einem separaten
 Prozess mit einer eigenen Python-Umgebung, die beim ersten Start geführt
 installiert wird (oder bereits im Programmordner mitgeliefert ist):
 
-    %LOCALAPPDATA%\\ADV TTS (W01)\\runtime\\venv\\Scripts\\python.exe
+    %LOCALAPPDATA%\\Advanced TTS\\runtime\\venv\\Scripts\\python.exe
 
 Für die Installation wird das mitgelieferte Werkzeug „uv“ verwendet.
 """

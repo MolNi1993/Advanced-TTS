@@ -7,6 +7,8 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor, QFont, QGuiApplication, QPalette
 from PySide6.QtWidgets import QApplication
 
+from .. import i18n, paths
+
 ACCENT = "#3b6fd8"
 
 
@@ -98,11 +100,15 @@ def apply_theme(app: QApplication, mode: str) -> bool:
     p.setColor(QPalette.Link, accent)
     app.setPalette(p)
 
-    font = QFont("Segoe UI Variable Text" if sys.platform == "win32" else app.font().family())
+    font = QFont(app.font())
+    if sys.platform == "win32":
+        font.setFamilies(i18n.font_families())
     font.setPointSizeF(9.75)
     app.setFont(font)
 
     a = accent.name()
+    ui = (paths.resource_dir() / "assets" / "ui").as_posix()
+    tone, box = ("dark", "#7d828a") if dark else ("light", "#9aa0a8")
     a_hover = accent.lighter(115).name() if dark else accent.darker(108).name()
     app.setStyleSheet(
         f"""
@@ -124,6 +130,18 @@ def apply_theme(app: QApplication, mode: str) -> bool:
             border: 1px solid {border}; border-radius: 6px; padding: 3px; background: palette(base);
         }}
         QComboBox {{ padding: 4px 8px; min-height: 20px; }}
+        QComboBox::drop-down {{ border: none; width: 22px; }}
+        QComboBox::down-arrow {{ image: url("{ui}/down-{tone}.png"); width: 12px; height: 12px; }}
+        QSpinBox::up-button, QDoubleSpinBox::up-button {{ subcontrol-origin: border; subcontrol-position: top right; width: 20px; border: none; margin-top: 2px; }}
+        QSpinBox::down-button, QDoubleSpinBox::down-button {{ subcontrol-origin: border; subcontrol-position: bottom right; width: 20px; border: none; margin-bottom: 2px; }}
+        QSpinBox::up-arrow, QDoubleSpinBox::up-arrow {{ image: url("{ui}/up-{tone}.png"); width: 10px; height: 10px; }}
+        QSpinBox::down-arrow, QDoubleSpinBox::down-arrow {{ image: url("{ui}/down-{tone}.png"); width: 10px; height: 10px; }}
+        QCheckBox {{ spacing: 8px; }}
+        QCheckBox::indicator, QTableView::indicator {{ width: 14px; height: 14px; border: 1px solid {box}; border-radius: 4px; background: palette(base); }}
+        QCheckBox::indicator:hover, QTableView::indicator:hover {{ border-color: {a}; }}
+        QCheckBox::indicator:checked, QTableView::indicator:checked {{ background: {a}; border-color: {a}; image: url("{ui}/check.png"); }}
+        QCheckBox::indicator:disabled, QTableView::indicator:disabled {{ border-color: {border}; }}
+        QCheckBox::indicator:checked:disabled {{ background: {box}; border-color: {box}; }}
         QPlainTextEdit {{ padding: 6px; }}
         QTabWidget::pane {{ border: 1px solid {border}; border-radius: 8px; top: -1px; background: {card}; }}
         QTabBar::tab {{ padding: 7px 16px; border: none; margin-right: 2px; }}

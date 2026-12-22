@@ -21,6 +21,8 @@ import logging
 import re
 from pathlib import Path
 
+from .. import EDITION
+
 log = logging.getLogger(__name__)
 
 # (Code, Name in der eigenen Sprache) – Reihenfolge = Anzeige in den Einstellungen
@@ -37,6 +39,7 @@ UI_LANGUAGES: list[tuple[str, str]] = [
     ("ru", "Русский"),
     ("ur", "اردو"),
 ]
+UI_LANGUAGES.sort(key=lambda x: (x[0] != EDITION["default_language"], x[0] != "en", x[0] != "de"))  # Vorgabe zuerst
 # Deutscher Name jeder Sprache (für Hinweise, z. B. „Englisch“)
 LANGUAGE_NAMES_DE = {
     "de": "Deutsch", "en": "Englisch", "zh": "Chinesisch (Mandarin)", "hi": "Hindi", "es": "Spanisch",
@@ -229,6 +232,12 @@ FONT_FAMILIES = {
     "ar": ["Segoe UI", "Tahoma"],
     "ur": ["Segoe UI", "Tahoma"],
 }
+
+
+def font_families(code: str | None = None) -> list[str]:
+    """Windows-Schriften für eine Sprache. Nur mit der passenden Hauptschrift stimmt die Zeilenhöhe (sonst werden z. B. in
+    Hindi die Zeichen über der Grundlinie abgeschnitten)."""
+    return list(FONT_FAMILIES.get(code or _current, ["Segoe UI Variable Text", "Segoe UI"]))
 
 
 def apply_language_to_app(app) -> None:

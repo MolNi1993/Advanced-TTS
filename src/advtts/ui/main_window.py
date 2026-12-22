@@ -1,4 +1,4 @@
-"""Hauptfenster von ADV TTS (W01 V2)."""
+"""Hauptfenster."""
 from __future__ import annotations
 
 import logging
@@ -49,6 +49,7 @@ from ..i18n import N_, fmt_num, tr
 from ..jobs import model as M
 from ..jobs.model import JobItem
 from ..jobs.processor import CPU_WARNING, default_output_dir
+from ..remote import inbox
 from ..settings import Settings
 from ..text.cleanup import CleanupOptions, clean_text
 from ..text.extract import SUPPORTED_EXTENSIONS, extract_document, is_supported
@@ -106,6 +107,7 @@ class MainWindow(QMainWindow):
         self._engine_info: dict = {}
         self._tasks: list[TaskRunner] = []
         self._batch_items: list[JobItem] = []
+        self._auto_items: list[JobItem] = []  # nach der laufenden Umwandlung automatisch starten (Fernzugriff)
 
         self.setWindowTitle(f"{APP_NAME}")
         self.setWindowIcon(app_icon())
@@ -120,6 +122,12 @@ class MainWindow(QMainWindow):
         self._load_settings_into_ui()
         self.refresh_engine_and_voices()
         self._update_controls()
+
+        from ..remote.bridge import RemoteBridge
+
+        self.remote = RemoteBridge(self)
+        self.remote.changed.connect(self._remote_changed)
+        self._remote_changed()
 
         self.timer = QTimer(self)
         self.timer.timeout.connect(self._tick)
@@ -151,6 +159,8 @@ class MainWindow(QMainWindow):
         self.act_settings = QAction(tr("Einstellungen …"), self, shortcut="Ctrl+,")
         m_tools.addActions([self.act_models, self.act_lexicon, self.act_voice_clone])
         m_tools.addSeparator()
+        self.act_remote = QAction(tr("Fernzugriff (Android) …"), self, shortcut="Ctrl+R")
+        m_tools.addAction(self.act_remote)
         m_tools.addAction(self.act_settings)
 
         m_view = mb.addMenu(tr("&Ansicht"))
@@ -427,6 +437,10 @@ class MainWindow(QMainWindow):
 
         self.setCentralWidget(central)
         self.setStatusBar(QStatusBar())
+        self.btn_remote = QToolButton()
+        self.btn_remote.setAutoRaise(True)
+        self.btn_remote.setCursor(Qt.PointingHandCursor)
+        self.statusBar().addPermanentWidget(self.btn_remote)
 
     @staticmethod
     def _hbox(*widgets) -> QWidget:
@@ -464,6 +478,8 @@ class MainWindow(QMainWindow):
         self.act_lexicon.triggered.connect(self.open_lexicon)
         self.act_voice_clone.triggered.connect(self.add_voice)
         self.act_settings.triggered.connect(self.open_settings)
+        self.act_remote.triggered.connect(self.open_remote)
+        self.btn_remote.clicked.connect(self.open_remote)
         self.act_logs_show.triggered.connect(self.open_logs)
         self.act_log_open.triggered.connect(self.open_current_log)
         self.act_log_folder.triggered.connect(lambda: self._open_path(paths.logs_dir()))
@@ -832,20 +848,21 @@ class MainWindow(QMainWindow):
         rows = sorted({i.row() for i in self.table.selectionModel().selectedRows()})
         active = set(id(x) for x in self._batch_items) if self.ctrl.running else set()
         rows = [r for r in rows if id(self.queue.items[r]) not in active or self.queue.items[r].status in M.FINAL_STATES]
-        if self._preview_item and self.queue.row_of(self._preview_item) in rows:
+        self.remove_items([self.queue.items[r] for r in rows])
+
+    def remove_items(self, items: list[JobItem]) -> None:
+        if self._preview_item is not None and self._preview_item in items:
             self._set_preview(None)
-        self.queue.remove_rows(rows)
+        self.queue.remove_rows([r for r in map(self.queue.row_of, items) if r >= 0])
+        self._auto_items = [it for it in self._auto_items if it not in items]
+        for it in items:
+            if it.remote:
+                inbox.discard(it.source)
         self._update_controls()
 
     def clear_queue(self) -> None:
-        if self.ctrl.running:
-            # nur abgeschlossene entfernen
-            rows = [i for i, it in enumerate(self.queue.items) if it.status in M.FINAL_STATES]
-            self.queue.remove_rows(rows)
-        else:
-            self._set_preview(None)
-            self.queue.clear()
-        self._update_controls()
+        # während einer Umwandlung nur abgeschlossene Einträge entfernen
+        self.remove_items([it for it in self.queue.items if not self.ctrl.running or it.status in M.FINAL_STATES])
 
     def requeue_selected(self) -> None:
         items = self.selected_items() or [it for it in self.queue.items if it.status in M.FINAL_STATES]
@@ -1033,13 +1050,20 @@ class MainWindow(QMainWindow):
         clean = sanitize_filename(name)
         if clean != name:
             self.statusBar().showMessage(tr("Ungültige Zeichen im Dateinamen ersetzt: „{name}.mp3“", name=clean), 8000)
-        it = JobItem(None, tr("{name}.mp3 (Texteingabe)", name=clean), "text", text_override=text, output_name=clean)
-        self.queue.add([it])
+        it = self.add_text_item(clean, text)
         self.tabs.setCurrentIndex(0)
         self.table.selectRow(len(self.queue.items) - 1)
         if start:
             # „Jetzt umwandeln“: nur diesen Text umwandeln, andere wartende Einträge bleiben in der Liste
             self.start_processing(only=[it])
+
+    def add_text_item(self, name: str, text: str) -> JobItem:
+        from ..jobs.output import sanitize_filename
+
+        clean = sanitize_filename(name)
+        it = JobItem(None, tr("{name}.mp3 (Texteingabe)", name=clean), "text", text_override=text, output_name=clean)
+        self.queue.add([it])
+        return it
 
     def _ask_text(self, title: str, label: str, default: str) -> tuple[str, bool]:
         from PySide6.QtWidgets import QInputDialog
@@ -1047,26 +1071,32 @@ class MainWindow(QMainWindow):
         return QInputDialog.getText(self, title, label, QLineEdit.Normal, default)
 
     # ================================================================ Verarbeitung
-    def start_processing(self, only: list[JobItem] | None = None) -> None:
+    def start_processing(self, only: list[JobItem] | None = None, interactive: bool = True) -> str:
+        """Startet die Umwandlung. Liefert "" oder den Grund, warum nicht gestartet wurde.
+
+        ``interactive=False`` (Fernzugriff): keine Rückfragen und Hinweise am PC öffnen.
+        """
         if self.ctrl.running:
-            return
+            return "busy"
         self._commit_preview()
         todo = list(only) if only else [it for it in self.queue.items if it.status not in (M.DONE, M.SKIPPED)]
         if not todo:
             if self.queue.items:
+                if not interactive:
+                    return "all_done"
                 r = QMessageBox.question(self, APP_NAME, tr("Alle Einträge sind bereits fertig. Erneut umwandeln?"))
                 if r != QMessageBox.Yes:
-                    return
+                    return "all_done"
                 todo = list(self.queue.items)
             else:
-                QMessageBox.information(self, APP_NAME, tr("Die Warteschlange ist leer. Bitte Dateien hinzufügen oder Text eingeben."))
-                return
-        for it in todo:
-            it.reset()
-            self.queue.refresh(it)
+                if interactive:
+                    QMessageBox.information(self, APP_NAME, tr("Die Warteschlange ist leer. Bitte Dateien hinzufügen oder Text eingeben."))
+                return "empty"
         if not runtime.status().installed or not any(
             catalog.is_installed(m) for m in catalog.models_for_engine(self.s.engine)
         ):
+            if not interactive:
+                return "not_ready"
             r = QMessageBox.question(
                 self,
                 APP_NAME,
@@ -1074,20 +1104,48 @@ class MainWindow(QMainWindow):
             )
             if r == QMessageBox.Yes:
                 self.open_models()
-            return
+            return "not_ready"
         out = Path(self.s.output_dir) if self.s.output_dir else default_output_dir()
-        if not self.s.output_next_to_source:
+        if not self.s.output_next_to_source or any(it.remote for it in todo):
             try:
                 out.mkdir(parents=True, exist_ok=True)
             except OSError as e:
-                QMessageBox.warning(self, APP_NAME, tr("Der Ausgabeordner kann nicht verwendet werden:\n{path}\n{error}",
-                                                       path=out, error=e.strerror))
-                return
+                if interactive:
+                    QMessageBox.warning(self, APP_NAME, tr("Der Ausgabeordner kann nicht verwendet werden:\n{path}\n{error}",
+                                                           path=out, error=e.strerror))
+                return "output_dir"
+        if self.ctrl.running:  # während einer der Rückfragen per Fernzugriff gestartet
+            return "busy"
+        todo = [it for it in todo if it in self.queue.items]
+        if not todo:
+            return "empty"
+        for it in todo:
+            it.reset()
+            self.queue.refresh(it)
         self._ui_changed()
         self._batch_items = todo
+        self._auto_items = [it for it in self._auto_items if it not in todo]
         self.ctrl.start(todo, self.s)
         log.info("Start: %d Einträge", len(todo))
         self._update_controls()
+        return ""
+
+    def start_or_enqueue(self, items: list[JobItem]) -> str:
+        """Sofort umwandeln oder, wenn gerade eine Umwandlung läuft, direkt danach."""
+        if not self.ctrl.running:
+            return self.start_processing(only=items, interactive=False)
+        self._auto_items += [it for it in items if it not in self._auto_items]
+        return ""
+
+    def _start_auto(self) -> None:
+        if self.ctrl.running:  # Thread der letzten Umwandlung läuft noch aus oder am PC wurde neu gestartet
+            return
+        items = [it for it in self._auto_items if it in self.queue.items and it.status not in M.FINAL_STATES]
+        self._auto_items = []
+        if items:
+            code = self.start_processing(only=items, interactive=False)
+            if code:
+                log.warning("Eingereihte Einträge konnten nicht gestartet werden: %s", code)
 
     def toggle_pause(self) -> None:
         if not self.ctrl.running or not self.ctrl.processor:
@@ -1105,6 +1163,7 @@ class MainWindow(QMainWindow):
 
     def cancel_all(self) -> None:
         if self.ctrl.running:
+            self._auto_items = []
             self.ctrl.cancel_all()
             self.statusBar().showMessage(tr("Batch wird abgebrochen … bereits fertige Dateien bleiben erhalten."), 8000)
 
@@ -1134,6 +1193,13 @@ class MainWindow(QMainWindow):
             self.tray.showMessage(APP_NAME, msg, QSystemTrayIcon.Information, 8000)
         self._update_controls()
         self._tick()
+        QTimer.singleShot(250, lambda t=self.ctrl.thread: self._after_batch(t))
+
+    def _after_batch(self, finished_thread) -> None:
+        if finished_thread is not None:
+            finished_thread.join(timeout=2)  # „fertig“ wird kurz vor dem Ende des Threads gemeldet
+        self._start_auto()
+        self._update_controls()
 
     def _tick(self) -> None:
         running = self.ctrl.running
@@ -1245,6 +1311,16 @@ class MainWindow(QMainWindow):
             if dlg.engine_settings_changed and not self.ctrl.running:
                 self.client.stop()
                 self.client.loaded = {}
+
+    def open_remote(self) -> None:
+        from .dialogs.remote import RemoteDialog
+
+        RemoteDialog(self, self.s, self.remote).exec()
+
+    def _remote_changed(self) -> None:
+        on = self.remote.runner.running
+        self.btn_remote.setVisible(on or bool(self.remote.error))
+        self.btn_remote.setText(tr("Fernzugriff aktiv") if on else tr("Fernzugriff: Fehler"))
 
     def _ask_restart_for_language(self, code: str) -> None:
         """Nach einem Sprachwechsel: Hinweis in der NEU gewählten Sprache, optional sofort neu starten."""
@@ -1441,6 +1517,7 @@ class MainWindow(QMainWindow):
         self.s.window_geometry = bytes(self.saveGeometry()).hex()
         self.s.save()
         player.stop()
+        self.remote.stop()
         try:
             self.client.stop()
         except Exception:

@@ -1,9 +1,9 @@
-# ADV TTS (W01 V2) – Technische Architektur
+# Advanced TTS – Technische Architektur
 
 ## Überblick
 
 ```
-┌──────────────────────────── ADV-TTS.exe (PyInstaller, PySide6) ─────────────────────────────┐
+┌───────────────────────── Advanced-TTS.exe (PyInstaller, PySide6) ───────────────────────────┐
 │  GUI-Thread (Qt)          Hintergrund-Threads                                                │
 │  ├ Hauptfenster           ├ BatchProcessor (jobs/processor.py)                               │
 │  ├ Dialoge                │   Extraktion → Bereinigung → Spracherkennung → Normalisierung    │
@@ -27,7 +27,7 @@
   Worker wird bei Bedarf automatisch neu gestartet und der Abschnitt wiederholt.
 * **Packaging**: PyTorch + CUDA (mehrere GB) müssen nicht in die EXE eingefroren werden. Die GUI-EXE
   bleibt klein und zuverlässig; die TTS-Laufzeit wird beim ersten Start geführt installiert
-  (`%LOCALAPPDATA%\ADV TTS (W01)\runtime`) und danach offline genutzt.
+  (`%LOCALAPPDATA%\Advanced TTS\runtime`) und danach offline genutzt.
 * **Austauschbarkeit**: Jede Engine ist ein eigenes Backend im Worker. Ein neues Modell erfordert nur
   einen Eintrag in `src/advtts/tts/catalog.py` und eine Klasse in `worker/ttsworker/engines/`.
 
@@ -76,14 +76,22 @@ Zusätzlich: `faulthandler` schreibt harte Abstürze in `*.fault.txt`.
 * Keine Cloud-TTS, keine Telemetrie. Der Worker setzt `HF_HUB_OFFLINE=1`, `TRANSFORMERS_OFFLINE=1`,
   `HF_HUB_DISABLE_TELEMETRY=1`, `GRADIO_ANALYTICS_ENABLED=False`.
 * Internetzugriff gibt es nur in der Modellverwaltung (Download von Laufzeit, Modellen, LibreOffice).
+* Der Fernzugriff ist ausgeschaltet, bis er im Programm eingeschaltet wird, und nimmt nur gekoppelte Geräte an.
 * Das Debug-Protokoll enthält keine Dokumentinhalte, nur Metadaten (Dateiname, Format, Zeichen-/Chunkanzahl).
   Benutzerordner, Benutzer- und Rechnername werden beim Schreiben durch `%USERPROFILE%`, `%USERNAME%`
   und `%COMPUTERNAME%` ersetzt (`logsetup.PrivacyFormatter`).
+
+## Fernzugriff (seit V3)
+
+Eingebauter HTTPS-Server für die Android-App „[Advanced TTS Remote](https://github.com/MolNi1993/Advanced-TTS-Remote)“ (`src/advtts/remote/`, standardmäßig aus):
+siehe `docs/FERNZUGRIFF.md`.
 
 ## Oberflächensprache (seit V2)
 
 * Quellsprache im Code ist Deutsch; jeder sichtbare Text läuft über `advtts.i18n.tr()`.
   Übersetzungen: `src/advtts/i18n/<code>.json` für en, zh, hi, es, fr, ar, bn, pt, ru, ur.
+* Beim allerersten Start fragt `ui/first_start.py` nach der Sprache (Vorgabe Englisch); wer von einer
+  älteren Version kommt, behält seine Einstellung.
 * Die Sprache wird in `main()` aus den Einstellungen gelesen und **vor** dem Import der Oberfläche
   gesetzt; ein Wechsel gilt nach einem Neustart (die App startet sich auf Wunsch selbst neu, nachdem
   die Einzelinstanz-Sperre freigegeben wurde).
@@ -96,23 +104,30 @@ Zusätzlich: `faulthandler` schreibt harte Abstürze in `*.fault.txt`.
   Platzhalter, Tastenkürzel – läuft auch im Release-Build), `scripts/i18n_lint.py` und
   `scripts/i18n_ui_scan.py` (Pseudosprache „qps“ findet nicht übersetzte sichtbare Texte).
 
-## Übernahme der Daten von V1
+## Name der Ausgabe
 
-Beim ersten Start sucht `paths.data_dir()` den alten Datenordner `%LOCALAPPDATA%\TextToMP3`. Existiert
-der neue Ordner noch nicht, wird der alte umbenannt (gleiches Laufwerk, sofort). Danach werden absolute
+Alle Namen (Fenster, EXE, Datenordner, Installer, Links) stehen in `EDITION` in `src/advtts/__init__.py`. Wer das
+Programm unter eigenem Namen baut, legt daneben eine `edition.json` mit den abweichenden Werten ab; Spezifikation,
+Release-Skript und Installer übernehmen sie. Die Datei ist in `.gitignore` eingetragen.
+
+## Übernahme der Daten früherer Versionen
+
+Beim ersten Start sucht `paths.data_dir()` die Datenordner der früheren Versionen: `%LOCALAPPDATA%\ADV TTS (W01)`
+(Version 2) und `%LOCALAPPDATA%\TextToMP3` (Version 1). Existiert der neue Ordner noch nicht, wird der alte umbenannt (gleiches Laufwerk, sofort). Danach werden absolute
 Pfade nachgezogen: `home` in `runtime\venv\pyvenv.cfg` zeigt auf den echten Interpreter-Ordner, und in
-`settings.json`/`runtime.json` gespeicherte Pfade werden umgeschrieben. Läuft V1 noch (Ordner gesperrt),
+`settings.json`/`runtime.json` gespeicherte Pfade werden umgeschrieben. Läuft die alte Version noch (Ordner gesperrt),
 wird für diese Sitzung der alte Ordner verwendet und die Übernahme beim nächsten Start wiederholt.
 
 ## Verzeichnisse
 
 | Pfad | Inhalt |
 |---|---|
-| `%LOCALAPPDATA%\ADV TTS (W01)\models` | TTS-Modelle |
-| `%LOCALAPPDATA%\ADV TTS (W01)\runtime` | TTS-Laufzeit (Python 3.12, PyTorch CUDA) |
-| `%LOCALAPPDATA%\ADV TTS (W01)\logs` | Debug-Protokolle |
-| `%LOCALAPPDATA%\ADV TTS (W01)\temp` | temporäre WAV-Abschnitte (werden aufgeräumt) |
-| `%LOCALAPPDATA%\ADV TTS (W01)\voices` | eigene Stimmen (Referenzaufnahmen) |
-| `%LOCALAPPDATA%\ADV TTS (W01)\tools` | bei Bedarf bereitgestelltes LibreOffice |
-| `%LOCALAPPDATA%\ADV TTS (W01)\settings.json` | Einstellungen |
-| `%LOCALAPPDATA%\ADV TTS (W01)\pronunciation.json` | Aussprachewörterbuch |
+| `%LOCALAPPDATA%\Advanced TTS\models` | TTS-Modelle |
+| `%LOCALAPPDATA%\Advanced TTS\runtime` | TTS-Laufzeit (Python 3.12, PyTorch CUDA) |
+| `%LOCALAPPDATA%\Advanced TTS\logs` | Debug-Protokolle |
+| `%LOCALAPPDATA%\Advanced TTS\temp` | temporäre WAV-Abschnitte (werden aufgeräumt) |
+| `%LOCALAPPDATA%\Advanced TTS\voices` | eigene Stimmen (Referenzaufnahmen) |
+| `%LOCALAPPDATA%\Advanced TTS\tools` | bei Bedarf bereitgestelltes LibreOffice |
+| `%LOCALAPPDATA%\Advanced TTS\remote` | Fernzugriff: Zertifikat, gekoppelte Geräte, Eingangsordner |
+| `%LOCALAPPDATA%\Advanced TTS\settings.json` | Einstellungen |
+| `%LOCALAPPDATA%\Advanced TTS\pronunciation.json` | Aussprachewörterbuch |

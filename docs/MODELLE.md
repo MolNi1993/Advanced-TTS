@@ -15,7 +15,7 @@
 
 Ausschlaggebend für Qwen3-TTS: beste Kombination aus deutscher und englischer Qualität, permissiver Lizenz,
 nativer Windows-Lauffähigkeit und vertretbarem VRAM-Bedarf. Die Geschwindigkeit des Standard-Pakets unter
-Windows ist der Schwachpunkt; deshalb nutzt ADV TTS die CUDA-Graph-Beschleunigung von
+Windows ist der Schwachpunkt; deshalb nutzt Advanced TTS die CUDA-Graph-Beschleunigung von
 `faster-qwen3-tts` (MIT), die die Python-Overhead-Last der autoregressiven Schleife beseitigt. Ist sie nicht
 verfügbar, fällt die Engine automatisch auf die Standard-Inferenz mit Stapelverarbeitung zurück.
 
@@ -29,7 +29,7 @@ verfügbar, fällt die Engine automatisch auf die Standard-Inferenz mit Stapelve
 | piper-de-kerstin-low (optional) | rhasspy/piper-voices (de_DE-kerstin-low) | 61 MB | CC0-1.0 |
 | piper-en-lessac-high | rhasspy/piper-voices (en_US-lessac-high) | 109 MB | Blizzard-2013 (nicht kommerziell) |
 
-Speicherort: `%LOCALAPPDATA%\ADV TTS (W01)\models\<Modell-ID>`. Nach dem Download wird nur noch lokal gelesen
+Speicherort: `%LOCALAPPDATA%\Advanced TTS\models\<Modell-ID>`. Nach dem Download wird nur noch lokal gelesen
 (`HF_HUB_OFFLINE=1`).
 
 ## Mitgelieferte Stimmen

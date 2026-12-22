@@ -4,7 +4,8 @@ Es werden nur Beispieldaten verwendet (eigener, leerer Datenordner, erfundene Da
 Beispielfortschritt). Aufruf:
     python scripts/screenshots.py <name> <sprache> <design> [breite höhe]
     z. B. python scripts/screenshots.py hauptfenster-hell de light 1400 900
-Namen: hauptfenster, texteingabe, einstellungen, modellverwaltung, aussprache
+Namen: hauptfenster, texteingabe, einstellungen, modellverwaltung, aussprache, fernzugriff, sprachwahl
+Dialoge stehen mittig über dem abgedunkelten Hauptfenster, damit alle Bilder gleich groß sind.
 """
 from __future__ import annotations
 
@@ -48,8 +49,8 @@ rt = HOME / "runtime"
 (rt / "runtime.json").write_text(json.dumps({"spec": 1, "variant": "cu128", "torch": "2.8.0", "python": "3.12"}), encoding="utf-8")
 
 # Anzeige mit neutralen Beispielpfaden statt der echten Pfade dieses Rechners
-DEMO_HOME = r"C:\Users\Beispiel\AppData\Local\ADV TTS (W01)"
-DEMO_APP = r"C:\Users\Beispiel\AppData\Local\Programs\ADV TTS (W01 V2)"
+DEMO_HOME = r"C:\Users\Beispiel\AppData\Local\Advanced TTS"
+DEMO_APP = r"C:\Users\Beispiel\AppData\Local\Programs\Advanced TTS"
 import advtts.text.doc_tools as _dt  # noqa: E402
 import advtts.text.extract_doc as _ed  # noqa: E402
 
@@ -173,14 +174,57 @@ def running_look(items):
     w.btn_cancel_all.setEnabled(True)
 
 
+def _save(pm, fname):
+    pm.save(str(OUT / f"{fname}.png"))
+    print("gespeichert:", OUT / f"{fname}.png", pm.width(), "x", pm.height(), flush=True)
+
+
 def grab(widget, fname):
     neutralize_paths(widget)
     QApplication.processEvents()
-    widget.grab().save(str(OUT / f"{fname}.png"))
-    print("gespeichert:", OUT / f"{fname}.png", flush=True)
+    _save(widget.grab(), fname)
+
+
+def grab_dialog(dlg, fname):
+    """Dialog mittig über dem abgedunkelten Hauptfenster: alle Bilder sind genau gleich groß."""
+    from PySide6.QtCore import QRectF
+    from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen
+
+    for x in (w, dlg):
+        neutralize_paths(x)
+    QApplication.processEvents()
+    base, pm = w.grab(), dlg.grab()
+    bar = 34.0
+    k = min(1.0, (W - 60) / dlg.width(), (H - 40 - bar) / dlg.height())
+    dw, dh = dlg.width() * k, dlg.height() * k
+    x, y = (W - dw) / 2, (H - dh - bar) / 2
+    dark = theme == "dark"
+    p = QPainter(base)
+    p.setRenderHints(QPainter.Antialiasing | QPainter.SmoothPixmapTransform | QPainter.TextAntialiasing)
+    p.fillRect(QRectF(0, 0, W, H), QColor(0, 0, 0, 120))
+    for i in range(12, 0, -2):  # weicher Schatten
+        sh = QPainterPath()
+        sh.addRoundedRect(QRectF(x - i, y - i + 4, dw + 2 * i, dh + bar + 2 * i), 10 + i, 10 + i)
+        p.fillPath(sh, QColor(0, 0, 0, 12))
+    frame = QPainterPath()
+    frame.addRoundedRect(QRectF(x, y, dw, dh + bar), 9, 9)
+    p.setClipPath(frame)
+    p.fillRect(QRectF(x, y, dw, bar), QColor("#202225" if dark else "#eef1f5"))
+    p.setPen(QColor("#e8eaed" if dark else "#1f2328"))
+    p.setFont(app.font())
+    rtl = app.layoutDirection() == Qt.RightToLeft
+    p.drawText(QRectF(x + 14, y, dw - 28, bar), (Qt.AlignRight if rtl else Qt.AlignLeft) | Qt.AlignVCenter, dlg.windowTitle())
+    p.drawPixmap(QRectF(x, y + bar, dw, dh), pm, QRectF(pm.rect()))
+    p.setClipping(False)
+    p.setPen(QPen(QColor("#4b5058" if dark else "#b9c0ca"), 1))
+    p.drawPath(frame)
+    p.end()
+    _save(base, fname)
 
 
 def run():
+    if kind not in ("hauptfenster", "texteingabe"):
+        demo_queue()
     w.show_gpu_info([type("G", (), {"name": "NVIDIA GeForce RTX 3090", "memory_total_mb": 24576, "driver": "616.92"})()])
     if kind == "hauptfenster":
         items = demo_queue()
@@ -191,6 +235,48 @@ def run():
         running_look(items)
         app.processEvents()
         grab(w, name)
+    elif kind == "fernzugriff":
+        import time
+
+        from advtts.remote import netinfo, winconf
+        from advtts.remote.store import Device
+        from advtts.ui.dialogs.remote import RemoteDialog
+
+        # erfundener Rechner, erfundene Adressen; der gezeigte QR-Code führt nirgendwohin
+        netinfo.host_name = lambda: "Beispiel-PC"
+        netinfo.addresses = lambda: {"lan": ["192.168.178.20"], "tailscale": ["100.101.102.103"]}
+        winconf.firewall_rule_present = lambda: True
+        winconf.autostart_enabled = lambda: True
+        os.environ["ADVTTS_REMOTE_LOCAL"] = "1"
+        import socket
+
+        from PySide6.QtWidgets import QLabel
+
+        with socket.socket() as probe:  # freier Port; angezeigt wird der Standardport
+            probe.bind(("127.0.0.1", 0))
+            port, s.remote_port = s.remote_port, probe.getsockname()[1]
+        s.remote_enabled, s.tray_on_close = True, True
+        w.remote.apply_settings()
+        w.remote.store._devices["demo"] = Device("demo", "Android", "", time.time() - 9e5, time.time() - 240, "tailscale")
+        d = RemoteDialog(w, s, w.remote)
+        d.show()
+        app.processEvents()
+        d._start_pairing()
+        d._refresh_devices()
+        app.processEvents()
+        d.spn_port.blockSignals(True)
+        d.spn_port.setValue(port)
+        for lab in d.findChildren(QLabel):
+            lab.setText(lab.text().replace(str(s.remote_port), str(port)))
+        grab_dialog(d, name)
+        w.remote.stop()
+    elif kind == "sprachwahl":
+        from advtts.ui.first_start import LanguageDialog
+
+        d = LanguageDialog(lang, w)
+        d.show()
+        app.processEvents()
+        grab_dialog(d, name)
     elif kind == "texteingabe":
         w.tabs.setCurrentIndex(1)
         w.direct_text.setPlainText(DE_TEXT.replace("# ", "") if lang == "de" else EN_TEXT.replace("# ", ""))
@@ -207,7 +293,7 @@ def run():
         d.show()
         app.processEvents()
         app.processEvents()
-        grab(d, name)
+        grab_dialog(d, name)
     elif kind == "modellverwaltung":
         from advtts.ui.dialogs.models import ModelManagerDialog
 
@@ -215,7 +301,7 @@ def run():
         d.resize(1280, 820)
         d.show()
         app.processEvents()
-        grab(d, name)
+        grab_dialog(d, name)
     elif kind == "aussprache":
         from advtts.ui.dialogs.lexicon import LexiconDialog
 
@@ -224,7 +310,7 @@ def run():
         d.show()
         d.test_in.setText("Das ADV-Treffen ist am 3.10. um 14:30 Uhr.")
         app.processEvents()
-        grab(d, name)
+        grab_dialog(d, name)
     w.client.stop()
     app.quit()
 

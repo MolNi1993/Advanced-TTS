@@ -1,5 +1,5 @@
 # -*- mode: python ; coding: utf-8 -*-
-# PyInstaller-Spezifikation für ADV TTS (W01 V2) (GUI). Aufruf: pyinstaller build/ADV-TTS.spec
+# PyInstaller-Spezifikation (GUI). Aufruf: pyinstaller packaging/app.spec (Namen aus src/advtts/__init__.py)
 import os
 import sys
 
@@ -8,10 +8,31 @@ from PyInstaller.utils.hooks import collect_data_files, collect_submodules
 ROOT = os.path.abspath(os.path.join(SPECPATH, ".."))
 SRC = os.path.join(ROOT, "src")
 sys.path.insert(0, SRC)
+import advtts
 
-datas = [(os.path.join(ROOT, "assets", "icon"), os.path.join("assets", "icon"))]
+# Versionsangaben der EXE
+VERSION_FILE = os.path.join(SPECPATH, "work", "version_info.txt")
+os.makedirs(os.path.dirname(VERSION_FILE), exist_ok=True)
+_v = tuple(int(x) for x in advtts.APP_VERSION.split(".")) + (0,)
+_strings = {
+    "CompanyName": advtts.APP_PUBLISHER, "FileDescription": advtts.APP_NAME, "FileVersion": advtts.APP_VERSION,
+    "InternalName": advtts.APP_SLUG, "LegalCopyright": f"Copyright 2026 {advtts.APP_PUBLISHER} - AGPL-3.0",
+    "OriginalFilename": advtts.APP_EXE, "ProductName": advtts.APP_NAME, "ProductVersion": advtts.APP_VERSION,
+}
+with open(VERSION_FILE, "w", encoding="utf-8") as f:
+    f.write(
+        f"VSVersionInfo(ffi=FixedFileInfo(filevers={_v}, prodvers={_v}, mask=0x3f, flags=0x0, OS=0x40004, fileType=0x1, "
+        f"subtype=0x0, date=(0, 0)), kids=[StringFileInfo([StringTable('040904B0', ["
+        + ", ".join(f"StringStruct({k!r}, {v!r})" for k, v in _strings.items())
+        + "])]), VarFileInfo([VarStruct('Translation', [0x0409, 1200])])])"
+    )
+
+datas = [(os.path.join(ROOT, "assets", d), os.path.join("assets", d)) for d in ("icon", "ui")]
 # Übersetzungen der Oberfläche (JSON je Sprache)
-datas += [(os.path.join(SRC, "advtts", "i18n"), os.path.join("advtts", "i18n"))]
+# Nur die JSON-Dateien, keine kompilierten Python-Dateien
+datas += [(os.path.join(SRC, "advtts", "i18n", "*.json"), os.path.join("advtts", "i18n"))]
+if os.path.exists(os.path.join(SRC, "advtts", "edition.json")):
+    datas += [(os.path.join(SRC, "advtts", "edition.json"), "advtts")]
 datas += collect_data_files("py3langid")
 datas += collect_data_files("rapidocr_onnxruntime")
 datas += collect_data_files("docx")
@@ -20,7 +41,7 @@ datas += collect_data_files("pymupdf")
 hiddenimports = []
 hiddenimports += collect_submodules("num2words")
 hiddenimports += collect_submodules("advtts")
-hiddenimports += ["py3langid", "charset_normalizer", "lxml.etree", "lxml._elementpath", "soundfile", "winsound"]
+hiddenimports += ["py3langid", "charset_normalizer", "lxml.etree", "lxml._elementpath", "soundfile", "winsound", "segno"]
 
 excludes = [
     "tkinter", "matplotlib", "IPython", "pytest", "notebook", "scipy", "pandas", "torch", "transformers",
@@ -51,11 +72,11 @@ exe = EXE(
     a.scripts,
     [],
     exclude_binaries=True,
-    name="ADV-TTS",
+    name=advtts.APP_SLUG,
     icon=os.path.join(ROOT, "assets", "icon", "app.ico"),
-    version=os.path.join(ROOT, "build", "version_info.txt"),
+    version=VERSION_FILE,
     console=False,
     disable_windowed_traceback=False,
     upx=False,
 )
-coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name="ADV-TTS")
+coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name=advtts.APP_SLUG)

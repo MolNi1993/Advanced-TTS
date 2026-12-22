@@ -28,7 +28,7 @@ OUT = Path(sys.argv[1] if len(sys.argv) > 1 else "bench_out")
 MODE = sys.argv[2] if len(sys.argv) > 2 else "all"
 OUT.mkdir(parents=True, exist_ok=True)
 REPORT: dict = {"started": time.strftime("%Y-%m-%d %H:%M:%S")}
-LOCAL = Path(os.environ["LOCALAPPDATA"]) / "ADV TTS (W01)" / "models"
+LOCAL = Path(os.environ["LOCALAPPDATA"]) / "Advanced TTS" / "models"
 
 
 def log(*a):

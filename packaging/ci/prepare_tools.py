@@ -10,7 +10,7 @@ from pathlib import Path
 logging.basicConfig(level=logging.INFO, stream=sys.stdout)
 CACHE = Path(sys.argv[1])
 CACHE.mkdir(parents=True, exist_ok=True)
-UA = {"User-Agent": "ADV-TTS-build"}
+UA = {"User-Agent": "Advanced-TTS-build"}
 
 
 def dl(url, dest: Path):

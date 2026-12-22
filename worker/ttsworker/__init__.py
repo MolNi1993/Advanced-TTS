@@ -1,4 +1,4 @@
-"""TTS-Worker-Prozess für ADV TTS (W01 V2).
+"""TTS-Worker-Prozess für Advanced TTS.
 
 Läuft in der separaten Python-Laufzeit (PyTorch/CUDA) und kommuniziert mit der
 GUI über JSON-Zeilen auf stdin/stdout. Dadurch blockieren sich GUI und

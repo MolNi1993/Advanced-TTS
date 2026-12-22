@@ -18,14 +18,14 @@ import urllib.request
 from pathlib import Path
 from typing import Callable
 
-from . import paths
+from . import APP_SLUG, APP_VERSION, paths
 from .i18n import tr
 from .proc import hidden_popen_kwargs
 
 log = logging.getLogger(__name__)
 
 LO_BASE = "https://download.documentfoundation.org/libreoffice/stable/"
-UA = {"User-Agent": "ADV-TTS/2.0"}
+UA = {"User-Agent": f"{APP_SLUG}/{APP_VERSION}"}
 
 
 def libreoffice_dir() -> Path:

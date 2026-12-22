@@ -1,6 +1,8 @@
 # Drittanbieter-Komponenten und Lizenzen
 
-Der Quellcode von ADV TTS steht unter der MIT-Lizenz (siehe `LICENSE`). Das fertige Programmpaket ist für die **private, nicht-kommerzielle Nutzung** zusammengestellt. Einige der unten genannten Modelle bzw. Stimmen erlauben ausschließlich nicht-kommerzielle Nutzung.
+Advanced TTS steht ab Version 3.0.0 unter der **GNU Affero General Public License 3.0** (siehe `LICENSE`), weil das Programmpaket PyMuPDF (AGPL-3.0) enthält. Version 2.0.0 wurde unter der MIT-Lizenz veröffentlicht.
+
+Die unten genannten Komponenten behalten ihre eigenen Lizenzen. Nur nicht-kommerziell nutzbar ist die Piper-Stimme „Lessac“ (Englisch); sie wird erst in der Modellverwaltung heruntergeladen, ist nicht Teil des Pakets und wird für die Sprachausgabe mit Qwen3-TTS nicht gebraucht.
 
 ## KI-Modelle (werden beim ersten Start heruntergeladen, nicht in der EXE enthalten)
 
@@ -21,15 +23,17 @@ Die mitgelieferten Stimmen (Ordner `voices`) wurden lokal mit Qwen3-TTS-VoiceDes
 
 | Komponente | Lizenz | Hinweis |
 |---|---|---|
-| Python 3.12 (in ADV-TTS.exe eingebettet) | PSF License | |
+| Python 3.12 (in Advanced-TTS.exe eingebettet) | PSF License | |
 | PySide6 / Qt 6 | LGPL-3.0 | dynamisch gelinkt (Qt-DLLs im Ordner `_internal`) |
-| PyMuPDF / MuPDF | AGPL-3.0 | private Nutzung; Quellcode: https://github.com/pymupdf/PyMuPDF |
+| PyMuPDF / MuPDF | AGPL-3.0 | Quellcode: https://github.com/pymupdf/PyMuPDF |
 | python-docx, lxml | MIT, BSD | |
 | charset-normalizer | MIT | |
 | py3langid | BSD-3 | |
 | num2words | LGPL-2.1 | |
 | soundfile / libsndfile | BSD-3, LGPL-2.1 | |
 | NumPy | BSD-3 | |
+| cryptography (Zertifikat für den Fernzugriff) | Apache-2.0 / BSD-3 | enthält OpenSSL (Apache-2.0) |
+| segno (QR-Code) | BSD-3 | |
 | onnxruntime, rapidocr_onnxruntime, OpenCV | MIT, Apache-2.0 | |
 | FFmpeg (tools\ffmpeg, Build von gyan.dev) | GPL-3.0 | eigenständiges Programm, Aufruf per Prozess |
 | Tesseract OCR (tools\tesseract, Build UB Mannheim) | Apache-2.0 | eigenständiges Programm |

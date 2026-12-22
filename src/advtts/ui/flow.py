@@ -161,7 +161,8 @@ def fit_wrapped_labels(root: QWidget) -> None:
         try:
             if not lab.wordWrap() or not lab.text():
                 continue
-            w = lab.width() - 2 * lab.margin()
+            cm = lab.contentsMargins()
+            w = lab.width() - 2 * lab.margin() - cm.left() - cm.right()
             if w < 50:
                 continue
             doc = QTextDocument()
@@ -171,8 +172,8 @@ def fit_wrapped_labels(root: QWidget) -> None:
             else:
                 doc.setPlainText(lab.text())
             doc.setTextWidth(w)
-            h = int(doc.size().height()) + 2 * lab.margin() + 4
-            if h > lab.minimumHeight():
+            h = int(doc.size().height()) + 2 * lab.margin() + cm.top() + cm.bottom() + 4
+            if h != lab.minimumHeight():
                 lab.setMinimumHeight(h)
         except Exception:
             pass

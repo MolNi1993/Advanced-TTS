@@ -359,7 +359,7 @@ class BatchProcessor:
 
     # ------------------------------------------------------------ Hilfen
     def _output_dir(self, item: M.JobItem) -> Path:
-        if self.s.output_next_to_source and item.source is not None:
+        if self.s.output_next_to_source and item.source is not None and not item.remote:
             return item.source.parent
         if self.s.output_dir:
             return Path(self.s.output_dir)

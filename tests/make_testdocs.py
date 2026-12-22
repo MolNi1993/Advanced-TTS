@@ -15,7 +15,7 @@ OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "data"
 OUT.mkdir(parents=True, exist_ok=True)
 
 DE_SHORT = (
-    "Willkommen bei ADV TTS. Dieses kurze Dokument prüft die deutsche Aussprache. "
+    "Willkommen bei Advanced TTS. Dieses kurze Dokument prüft die deutsche Aussprache. "
     "Am 3.10.2026 um 14:30 Uhr kostet ein Ticket 12,50 €, also etwa 87,5 % weniger als im Jahr 1999. "
     "Die ADV-Software ist z. B. ein Vorleseprogramm für Windows."
 )
@@ -110,7 +110,7 @@ def write_pdfs():
         if font:
             page.insert_font(fontname="dv", fontfile=font)
         fn = "dv" if font else "helv"
-        page.insert_text((50, 40), "Testbericht ADV TTS – vertraulich", fontsize=8, fontname=fn)
+        page.insert_text((50, 40), "Testbericht Advanced TTS – vertraulich", fontsize=8, fontname=fn)
         page.insert_text((280, 815), f"Seite {page_no}", fontsize=8, fontname=fn)
         y = 70
         if page_no == 1:
@@ -133,7 +133,7 @@ def write_pdfs():
     if font:
         page.insert_font(fontname="dv", fontfile=font)
     fn = "dv" if font else "helv"
-    page.insert_text((50, 40), "Testbericht ADV TTS – vertraulich", fontsize=8, fontname=fn)
+    page.insert_text((50, 40), "Testbericht Advanced TTS – vertraulich", fontsize=8, fontname=fn)
     page.insert_text((280, 815), f"Seite {page_no}", fontsize=8, fontname=fn)
     page.insert_textbox(pymupdf.Rect(50, 60, 545, 90), "Zweispaltiges Layout", fontsize=15, fontname=fn)
     page.insert_textbox(pymupdf.Rect(50, 100, 290, 780), "LINKE SPALTE. " + DE_LONG_PARAS[3] + " " + DE_LONG_PARAS[4], fontsize=10, fontname=fn)

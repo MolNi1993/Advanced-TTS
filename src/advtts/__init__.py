@@ -1,14 +1,41 @@
-"""ADV TTS (W01 V2) – lokale Text-zu-MP3-Sprachausgabe für Windows 11.
+"""Advanced TTS – lokale Text-zu-MP3-Sprachausgabe für Windows 11.
 
-Namensschema der Programmreihe: „W01“ = Programm Nr. 1, „V2“ = Version 2.
+Namen und Vorgaben dieser Ausgabe stehen in EDITION. Eine lokale Datei ``edition.json`` neben diesem Modul
+kann einzelne Werte ersetzen (eigene Ausgabe mit anderem Namen); sie gehört nicht ins Repository.
 """
+import json as _json
+from pathlib import Path as _Path
 
-APP_NAME = "ADV TTS (W01 V2)"      # Anzeigename (Fenster, Startmenü, Infobereich)
-APP_SHORT = "ADV TTS"              # Kurzname (Tags, Dateinamen)
-APP_VERSION = "2.0.0"
-APP_PUBLISHER = "dddddeerfs"
-APP_ID = "dddddeerfs.ADVTTS.W01"   # Windows-AppUserModelID (Taskleiste)
-APP_EXE = "ADV-TTS.exe"
-DATA_DIR_NAME = "ADV TTS (W01)"    # versionsunabhängig: Modelle und Laufzeit bleiben bei Updates erhalten
-LEGACY_DATA_DIR_NAMES = ("TextToMP3",)  # Datenordner der Vorgängerversion (V1 hieß „TextToMP3“)
-APP_AUTHOR = APP_PUBLISHER
+EDITION = {
+    "name": "Advanced TTS",                  # Anzeigename (Fenster, Startmenü, Infobereich)
+    "short": "Advanced TTS",                 # Kurzname (MP3-Tags, Ordner, Protokoll)
+    "exe": "Advanced-TTS.exe",
+    "publisher": "MolNi1993",
+    "app_id": "MolNi1993.AdvancedTTS",       # Windows-AppUserModelID (Taskleiste)
+    "data_dir": "Advanced TTS",              # versionsunabhängig: Modelle und Laufzeit bleiben bei Updates erhalten
+    "legacy_data_dirs": ["ADV TTS (W01)", "TextToMP3"],  # Datenordner von Version 2 und 1
+    "remote_app": "Advanced TTS Remote",     # Android-App
+    "remote_app_url": "https://github.com/MolNi1993/Advanced-TTS-Remote/releases/latest",
+    "firewall_rule": "Advanced TTS Remote",  # Name der Regel in der Windows-Firewall
+    "source_url": "https://github.com/MolNi1993/Advanced-TTS",
+    "default_language": "en",                # Oberflächensprache beim ersten Start
+    "ask_language": True,                    # beim ersten Start nach der Sprache fragen
+    # Installer (packaging/build_installer.ps1)
+    "installer_id": "{7C2E5B94-1F6A-4D38-9B0D-52A8E3C6F417}",
+    "installer_name": "Advanced-TTS-v{version}-Setup",
+    "portable_name": "Advanced-TTS-v{version}-portable",
+}
+try:
+    EDITION.update(_json.loads(_Path(__file__).with_name("edition.json").read_text(encoding="utf-8")))
+except FileNotFoundError:
+    pass
+
+APP_VERSION = "3.0.0"
+APP_NAME = EDITION["name"]
+APP_SHORT = EDITION["short"]
+APP_PUBLISHER = APP_AUTHOR = EDITION["publisher"]
+APP_ID = EDITION["app_id"]
+APP_EXE = EDITION["exe"]
+APP_SLUG = APP_EXE.rsplit(".", 1)[0]
+DATA_DIR_NAME = EDITION["data_dir"]
+LEGACY_DATA_DIR_NAMES = tuple(EDITION["legacy_data_dirs"])

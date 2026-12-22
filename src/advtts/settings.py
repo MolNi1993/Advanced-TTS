@@ -6,7 +6,7 @@ import logging
 from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 
-from . import paths
+from . import EDITION, paths
 
 log = logging.getLogger(__name__)
 
@@ -45,12 +45,18 @@ class Settings:
     pause_paragraph_ms: int = 750
     pause_heading_ms: int = 1100
     # Oberfläche
-    ui_language: str = "de"  # Sprache der Benutzeroberfläche (siehe i18n.UI_LANGUAGES), Standard Deutsch
+    ui_language: str = EDITION["default_language"]  # Sprache der Benutzeroberfläche (siehe i18n.UI_LANGUAGES)
     theme: str = "system"  # system | light | dark
     tray_on_close: bool = False
     show_tray_icon: bool = True
     notify_when_done: bool = True
     window_geometry: str = ""
+    # Fernzugriff (Android-App) – standardmäßig aus
+    remote_enabled: bool = False
+    remote_lan: bool = True  # Zugriff aus dem Heimnetz
+    remote_tailscale: bool = True  # Zugriff von unterwegs über Tailscale
+    remote_port: int = 47815
+    remote_keep_awake: bool = False  # Energiesparmodus verhindern, solange der Fernzugriff läuft
     # Technik
     device: str = "auto"  # auto | cuda | cpu
     precision: str = "auto"  # auto | bf16 | fp16 | fp32
@@ -90,14 +96,20 @@ class Settings:
             self.split_mode = "none"
         if self.theme not in ("system", "light", "dark"):
             self.theme = "system"
-        from .i18n import CODES, DEFAULT
+        from .i18n import CODES
 
         if self.ui_language not in CODES:
-            self.ui_language = DEFAULT
+            self.ui_language = EDITION["default_language"]
         try:
             self.speed = min(1.5, max(0.7, float(self.speed)))
         except (TypeError, ValueError):
             self.speed = 1.0
+        try:
+            self.remote_port = int(self.remote_port)
+        except (TypeError, ValueError):
+            self.remote_port = 0
+        if not 1024 <= self.remote_port <= 65535:
+            self.remote_port = 47815
         self.batch_size = max(1, min(16, int(self.batch_size or 1)))
         self.max_chunk_chars = max(120, min(600, int(self.max_chunk_chars or 300)))
 

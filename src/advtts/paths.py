@@ -1,11 +1,11 @@
 """Zentrale Pfadverwaltung.
 
-Alle veränderlichen Daten liegen unter %LOCALAPPDATA%\\ADV TTS (W01) (Windows)
-bzw. ~/.local/share/ADV TTS (W01) (andere Systeme, nur für Entwicklung/Tests).
+Alle veränderlichen Daten liegen unter %LOCALAPPDATA%\\Advanced TTS (Windows)
+bzw. ~/.local/share/Advanced TTS (andere Systeme, nur für Entwicklung/Tests).
 Die Umgebungsvariable ADVTTS_HOME überschreibt den Datenordner (Tests).
 
-Beim ersten Start wird der Datenordner der Vorgängerversion (%LOCALAPPDATA%\\TextToMP3) samt
-Modellen und TTS-Laufzeit übernommen (umbenannt), damit nichts erneut heruntergeladen werden muss.
+Beim ersten Start wird der Datenordner einer Vorgängerversion (LEGACY_DATA_DIR_NAMES) samt Modellen und
+TTS-Laufzeit übernommen (umbenannt), damit nichts erneut heruntergeladen werden muss.
 """
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ def is_frozen() -> bool:
 
 
 def install_dir() -> Path:
-    """Ordner, in dem ADV-TTS.exe (bzw. das Projekt) liegt."""
+    """Ordner, in dem die EXE (bzw. das Projekt) liegt."""
     if is_frozen():
         return Path(sys.executable).resolve().parent
     # src/advtts/paths.py -> Projektwurzel
@@ -67,6 +67,8 @@ def _migrate_legacy(root: Path, target: Path) -> Path:
         old = root / name
         if not (old / "settings.json").exists() and not (old / "models").exists():
             continue
+        if _used_by_other_edition(old):
+            continue
         try:
             os.rename(old, target)
         except OSError as e:
@@ -81,6 +83,14 @@ def _migrate_legacy(root: Path, target: Path) -> Path:
             migration_note = "legacy data folder moved"
         return target
     return target
+
+
+def _used_by_other_edition(folder: Path) -> bool:
+    """Ordner, die schon Version 3 oder neuer benutzt, gehören zu einer anderen Ausgabe und bleiben unberührt."""
+    try:
+        return "remote_enabled" in json.loads((folder / "settings.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
 
 
 def _repair_after_move(old: Path, new: Path) -> None:

@@ -1,4 +1,4 @@
-"""Debug-Protokoll: pro Programmstart eine neue Datei ADV-TTS_JJJJ-MM-TT_HH-MM-SS.txt.
+"""Debug-Protokoll: pro Programmstart eine neue Datei <Programm>_JJJJ-MM-TT_HH-MM-SS.txt.
 
 Aus Datenschutzgründen werden keine Dokumentinhalte protokolliert, nur
 Metadaten (Dateiname, Format, Zeichenanzahl, Chunk-Anzahl …). Der persönliche Benutzerordner
@@ -16,9 +16,9 @@ import traceback
 from datetime import datetime
 from pathlib import Path
 
-from . import APP_NAME, APP_VERSION, paths
+from . import APP_NAME, APP_SLUG, APP_VERSION, paths
 
-LOG_PREFIX = "ADV-TTS"
+LOG_PREFIX = APP_SLUG
 
 _log_path: Path | None = None
 _fault_file = None

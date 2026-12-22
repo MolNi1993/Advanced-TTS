@@ -1,26 +1,25 @@
 <p align="center">
-  <img src="docs/images/symbol.png" width="112" alt="ADV TTS (W01 V2)">
+  <img src="docs/icon.png" width="112" alt="Advanced TTS 应用图标">
 </p>
 
-<h1 align="center">ADV TTS (W01 V2)</h1>
+<h1 align="center">Advanced TTS</h1>
 
 <p align="center">
   <b>在 Windows 11 上，用自己的显卡在本地把文本和文档转换成自然语音 MP3</b><br>
-  Qwen3-TTS 1.7B（CUDA Graphs 加速）· TXT、PDF（含 OCR）、DOC、DOCX、Samsung Notes · 德语和英语朗读 · 完全离线
+  TXT、PDF（含 OCR）、DOC、DOCX、Samsung Notes · 德语和英语朗读 · 界面支持 11 种语言 · 安卓远程控制 · 完全离线
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img alt="许可证：MIT" src="https://img.shields.io/badge/License-MIT-blue"></a>
-  <img alt="Windows 11 x64" src="https://img.shields.io/badge/Windows-11%20x64-0078D4">
-  <img alt="版本 2.0.0" src="https://img.shields.io/badge/Version-2.0.0-success">
-  <img alt="GPU：NVIDIA CUDA" src="https://img.shields.io/badge/GPU-NVIDIA%20CUDA-76B900">
-  <img alt="界面：11 种语言" src="https://img.shields.io/badge/UI-11%20languages-orange">
+  <a href="LICENSE"><img alt="License: AGPL-3.0" src="https://img.shields.io/badge/License-AGPL--3.0-blue"></a>
+  <img alt="Windows 10/11 x64" src="https://img.shields.io/badge/Windows-10%2F11%20x64-0078D4">
+  <a href="../../releases/latest"><img alt="Version 3.0.0" src="https://img.shields.io/badge/Version-3.0.0-success"></a>
+  <img alt="Internet: model download only" src="https://img.shields.io/badge/Internet-model%20download%20only-lightgrey">
 </p>
 
 <p align="center">
   <a href="README.md">English</a> ·
-  <a href="README.de.md">Deutsch</a> ·
   <a href="README.fr.md">Français</a> ·
+  <a href="README.de.md">Deutsch</a> ·
   <a href="README.ru.md">Русский</a> ·
   <b>中文</b> ·
   <a href="README.hi.md">हिन्दी</a>
@@ -28,18 +27,39 @@
 
 ---
 
-ADV TTS 使用 AI 语音模型朗读文本和整份文档，并把结果保存为 MP3 文件。一切都在**本地**运行：语音合成由
+Advanced TTS 使用 AI 语音模型朗读文本和整份文档，并把结果保存为 MP3 文件。一切都在**本地**运行：语音合成由
 NVIDIA 显卡完成，没有云服务，也没有遥测。只有第一次下载 TTS 运行时和模型时才需要联网。
 
 这个应用专为**长文本**设计：它会把文档拆分成合理的片段，按段落（必要时按句子）判断应该用德语还是英语朗读，
 把数字、日期和缩写读成文字，最后把各片段拼接成一个没有杂音、没有空隙、音量平稳的 MP3。
 
-![转换过程中的主窗口（中文界面）](docs/images/zh/main-dark.png)
+**下载：** 安装程序在 [Releases 页面](../../releases/latest)。需要 64 位 Windows 11 或 10；建议使用显存不少于 8 GB 的 NVIDIA 显卡。
+
+## 截图
+
+![转换过程中的主窗口](docs/images/zh/main-dark.png)
+
+| 主窗口（浅色） | 直接输入文本（深色） |
+|---|---|
+| ![主窗口（浅色）](docs/images/zh/main-light.png) | ![直接输入文本（深色）](docs/images/zh/text-input.png) |
+
+| 用手机远程访问 | 模型管理器 |
+|---|---|
+| ![用手机远程访问](docs/images/zh/remote.png) | ![模型管理器](docs/images/zh/models.png) |
+
+| 设置：界面语言 | 发音词典与实时测试 |
+|---|---|
+| ![设置：界面语言](docs/images/zh/settings.png) | ![发音词典与实时测试](docs/images/zh/pronunciation.png) |
+
+| 首次启动时选择语言 | 阿拉伯语（从右向左） |
+|---|---|
+| ![首次启动时选择语言](docs/images/zh/first-start.png) | ![阿拉伯语（从右向左）](docs/images/ar/main-light.png) |
+
+> 截图由 `scripts/screenshots.py` 在 Windows 11 上直接从界面生成，使用虚构的示例文件、路径和地址，不含任何真实数据。
 
 ## 目录
 
 - [功能](#功能)
-- [截图](#截图)
 - [性能](#性能)
 - [安装](#安装)
 - [使用方法](#使用方法)
@@ -91,27 +111,14 @@ NVIDIA 显卡完成，没有云服务，也没有遥测。只有第一次下载 
 - 最小化或在通知区域中继续工作；转换期间误关闭窗口会被拦截
 - GPU 检测并显示显卡、显存、设备和精度；显存不足时自动改用更小的批次
 - 浅色、深色或跟随 Windows 的主题；适应窄屏和竖屏
-- **界面支持 11 种语言**（默认为德语）；阿拉伯语和乌尔都语从右向左显示
+- **界面支持 11 种语言**（首次启动时选择）；阿拉伯语和乌尔都语从右向左显示
 - 模型管理器：引导式下载、进度、存放位置、删除和切换模型
 - 每次启动生成详细的**调试日志**——不含文档内容，也不含个人路径
 
-## 截图
-
-| 主窗口（浅色） | 直接输入文本（深色） |
-|---|---|
-| ![主窗口，浅色](docs/images/zh/main-light.png) | ![文本输入](docs/images/zh/text-input.png) |
-
-| 设置：界面语言（已展开） | 模型管理器 |
-|---|---|
-| ![设置](docs/images/zh/settings.png) | ![模型管理器](docs/images/zh/models.png) |
-
-| 发音词典与实时测试 | 阿拉伯语（从右向左） |
-|---|---|
-| ![发音词典](docs/images/zh/pronunciation.png) | ![阿拉伯语界面](docs/images/ar/main-light.png) |
-
-> 截图由 `scripts/screenshots.py` 在 Windows 11 上直接从界面生成，使用虚构的示例文件、示例路径和示例进度，
-> 不含任何真实数据。每种文档语言都有相同的截图：[English](README.md) · [Deutsch](README.de.md) ·
-> [Français](README.fr.md) · [Русский](README.ru.md) · [हिन्दी](README.hi.md)。
+**用手机远程访问**
+- 安卓应用 [Advanced TTS Remote](https://github.com/MolNi1993/Advanced-TTS-Remote)：发送文件和文本、控制转换、更改音色和语速、收听或下载 MP3 文件
+- 在家直接通过 Wi-Fi，外出时通过 Tailscale（无需端口转发）
+- 连接加密，仅限通过二维码配对的设备，默认关闭（[详细说明，英语](docs/REMOTE-ACCESS.md)）
 
 ## 性能
 
@@ -128,11 +135,8 @@ NVIDIA 显卡完成，没有云服务，也没有遥测。只有第一次下载 
 
 ## 安装
 
-[Releases](../../releases) 页面提供两种版本：
-
-- **`ADV-TTS-W01-V2-Setup.exe`**——无需管理员权限的安装程序，安装到
-  `%LOCALAPPDATA%\Programs\ADV TTS (W01 V2)`，并创建开始菜单快捷方式（可选桌面快捷方式）。
-- **`ADV-TTS-W01-V2-win64-portable.zip`**——解压后运行 `ADV-TTS.exe` 即可。
+安装程序 **`Advanced-TTS-v3.0.0-Setup.exe`** 在 [Releases 页面](../../releases/latest)。无需管理员权限，安装到
+`%LOCALAPPDATA%\Programs\Advanced TTS`，并创建开始菜单快捷方式（可选桌面快捷方式）。
 
 首次启动时会打开**模型管理器**。点击“安装推荐组件”会下载以下内容（显示模型、大小、进度和目标位置）：
 
@@ -140,7 +144,7 @@ NVIDIA 显卡完成，没有云服务，也没有遥测。只有第一次下载 
 - Qwen3-TTS 1.7B Base，约 4.3 GB
 - Piper 音色 Thorsten（德语）和 Lessac（英语），各约 110 MB
 
-所有内容都保存在 `%LOCALAPPDATA%\ADV TTS (W01)`；之后应用可以**完全离线**工作。模型不包含在 EXE 中。
+所有内容都保存在 `%LOCALAPPDATA%\Advanced TTS`；之后应用可以**完全离线**工作。模型不包含在 EXE 中。
 
 **系统要求：** 64 位 Windows 11（或 10）；建议使用显存不少于 8 GB、驱动版本 ≥ 570 的 NVIDIA 显卡；16 GB 内存
 （建议 32–64 GB）；约 15–20 GB 可用磁盘空间。没有支持 CUDA 的显卡时，语音合成会在 CPU 上运行（慢得多，
@@ -149,8 +153,8 @@ NVIDIA 显卡完成，没有云服务，也没有遥测。只有第一次下载 
 SHA-256 校验和在 Release 的 `SHA256SUMS.txt` 中。安装程序没有代码签名，因此 Windows SmartScreen 在首次运行时可能会
 要求确认。
 
-**从 V1（“TextToMP3”）升级：** 安装程序会卸载旧版本。V2 首次启动时会接管旧的数据文件夹
-`%LOCALAPPDATA%\TextToMP3`，包括运行时、模型、自定义音色、设置和发音词典——无需重新下载。
+**从版本 2（“ADV TTS”）或版本 1（“TextToMP3”）升级：** 安装程序会卸载旧程序。首次启动时，应用会接管旧的数据文件夹
+（`%LOCALAPPDATA%\ADV TTS (W01)` 或 `%LOCALAPPDATA%\TextToMP3`），包括运行时、模型、自定义音色、设置和发音词典——无需重新下载。
 
 ## 使用方法
 
@@ -162,6 +166,8 @@ SHA-256 校验和在 Release 的 `SHA256SUMS.txt` 中。安装程序没有代码
 模型管理器中的可选项：用于内置说话人的 CustomVoice 模型（4.3 GB），以及用于旧版 `.doc` 文件的 LibreOffice
 （无需安装，直接解压）。
 
+**远程控制：** 在手机上安装 [Advanced TTS Remote](https://github.com/MolNi1993/Advanced-TTS-Remote)，在电脑上打开 *工具 → 远程访问（安卓）*，开启后扫描二维码。
+
 | 问题 | 解决办法 |
 |---|---|
 | “TTS 运行时尚未安装” | 工具 → 模型管理器 → “安装推荐组件” |
@@ -169,11 +175,11 @@ SHA-256 校验和在 Release 的 `SHA256SUMS.txt` 中。安装程序没有代码
 | 非常慢，系统信息显示“CPU” | 更新 NVIDIA 驱动（≥ 570），重新安装运行时 |
 | “显存不足” | 关闭其他使用 GPU 的程序；设置 → GPU 和技术 → 减小批处理大小 |
 | 文本顺序错误（PDF）或手写识别有误 | 在文本预览中修正，然后开始 |
-| TTS 进程无法启动 | 运行 `ADV-TTS.exe --selftest-worker`；结果记录在调试日志中 |
+| TTS 进程无法启动 | 运行 `Advanced-TTS.exe --selftest-worker`；结果记录在调试日志中 |
 
 ## 界面语言
 
-界面提供**德语**（安装后默认）、**英语**、**汉语（普通话）**、**印地语**、**西班牙语**、**法语**、
+首次启动时，应用会询问界面语言：**英语**、**德语**、**汉语（普通话）**、**印地语**、**西班牙语**、**法语**、
 **阿拉伯语（现代标准阿拉伯语）**、**孟加拉语**、**葡萄牙语**、**俄语**和**乌尔都语**。
 
 更改方式：*工具 → 设置 → 常规 → 界面语言*。该列表默认折叠，点击标题即可展开。新语言在重启后生效，应用会
@@ -185,7 +191,7 @@ SHA-256 校验和在 Release 的 `SHA256SUMS.txt` 中。安装程序没有代码
 ## 隐私与调试日志
 
 - 文档和文本只在本地处理；没有云端 TTS，没有遥测。只有当你在模型管理器中主动下载组件时才会联网。
-- 每次启动都会在 `%LOCALAPPDATA%\ADV TTS (W01)\logs` 中生成 `ADV-TTS_YYYY-MM-DD_HH-MM-SS.txt`，
+- 每次启动都会在 `%LOCALAPPDATA%\Advanced TTS\logs` 中生成 `Advanced-TTS_YYYY-MM-DD_HH-MM-SS.txt`，
   内容包括应用和 Windows 版本、CPU、GPU、CUDA、显存、模型、文件名、提取步骤、字符数和片段数、耗时、警告和完整的错误信息。
 - **不含文档内容。** 用户文件夹、用户名和计算机名会被替换为 `%USERPROFILE%`、`%USERNAME%` 和
   `%COMPUTERNAME%`，因此日志可以放心分享。
@@ -194,7 +200,7 @@ SHA-256 校验和在 Release 的 `SHA256SUMS.txt` 中。安装程序没有代码
 ## 技术实现
 
 ```
-ADV-TTS.exe (PySide6, PyInstaller)                TTS 进程（独立的 Python 3.12 运行时）
+Advanced-TTS.exe (PySide6, PyInstaller)           TTS 进程（独立的 Python 3.12 运行时）
 ├─ 界面、队列、对话框                             ├─ Qwen3-TTS 1.7B，bf16，SDPA，CUDA Graphs
 ├─ 导入：TXT · DOCX · DOC · PDF · SDOCX + OCR     │  （faster-qwen3-tts），声音克隆
 ├─ 清理 → 语言检测 → 规范化                       └─ Piper（ONNX，CPU）
@@ -226,37 +232,38 @@ uv pip install --python build_env\Scripts\python.exe -r requirements-build.txt u
 
 # 2. 把发布所需的工具（FFmpeg、带 deu/eng 的 Tesseract、uv）放入缓存
 #    （事先安装 Tesseract，例如 winget install UB-Mannheim.TesseractOCR）
-build_env\Scripts\python.exe build\ci\prepare_tools.py ..\toolcache ffmpeg uv tesseract
+build_env\Scripts\python.exe packaging\ci\prepare_tools.py ..\toolcache ffmpeg uv tesseract
 
 # 3. 构建发布版（翻译检查、PyInstaller、worker、音色、工具、ZIP）
-powershell -ExecutionPolicy Bypass -File build\build_release.ps1 -BuildEnv build_env -ToolCache ..\toolcache -Out ..\release
+powershell -ExecutionPolicy Bypass -File packaging\build_release.ps1 -BuildEnv build_env -ToolCache ..\toolcache -Out ..\release
 
 # 4. 安装程序（可选）
-ISCC.exe "/DSourceDir=..\release\dist\ADV TTS (W01 V2)" /DOutDir=..\release build\installer.iss
+powershell -ExecutionPolicy Bypass -File packaging\build_installer.ps1 -BuildEnv build_env -Out ..\release
 ```
 
-结果：`release\dist\ADV TTS (W01 V2)\ADV-TTS.exe`、`release\ADV-TTS-W01-V2-win64-portable.zip`
-和 `release\ADV-TTS-W01-V2-Setup.exe`。
+结果：`release\dist\Advanced TTS\Advanced-TTS.exe`、`release\Advanced-TTS-v3.0.0-portable.zip`
+和 `release\Advanced-TTS-v3.0.0-Setup.exe`。
 
 其他脚本：`scripts/i18n_extract.py`、`scripts/i18n_check.py`、`scripts/i18n_lint.py`、
 `scripts/i18n_ui_scan.py`（翻译），`scripts/screenshots.py`（截图），
-`build/ci/bench.py`（GPU 测量和 Whisper 检查），`tests/`（测试文档和测试运行；
+`packaging/ci/bench.py`（GPU 测量和 Whisper 检查），`tests/`（测试文档和测试运行；
 Samsung Notes 示例由 `tests/fetch_sdocx_samples.py` 下载）。
 
 ## 项目结构
 
 ```
-src/main.py                    入口（ADV-TTS.exe）
+src/main.py                    入口（Advanced-TTS.exe）
 src/advtts/
   i18n/                        界面翻译（以 de 为源，10 个 JSON 文件）
   text/                        导入器、OCR、清理、语言检测、规范化、分块、词典
   tts/                         模型目录、下载、运行时管理、worker 客户端
   audio/                       拼接、MP3 编码
   jobs/                        队列与批处理
+  remote/                      远程访问：HTTPS 服务器、配对、Windows 设置
   ui/                          PySide6 界面和对话框
 worker/ttsworker/              TTS 进程（在 TTS 运行时中运行），引擎：qwen3、piper
 assets/                        应用图标、内置音色（参考录音）
-build/                         PyInstaller 配置、发布脚本、安装程序、CI 辅助文件
+packaging/                     PyInstaller 配置、发布脚本、安装程序、CI 辅助文件
 scripts/                       翻译工具、截图
 docs/                          架构、模型、测试报告、翻译、图片
 tests/                         测试文档和测试脚本
@@ -265,10 +272,12 @@ third_party_bin/               sdocx-cli.exe（GPL-3.0），用于渲染手写�
 
 ## 许可证与第三方组件
 
-源代码采用 [MIT 许可证](LICENSE)。模型、音色和随附程序保留各自的许可证——见
-[`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md)。需要注意：PyMuPDF（位于程序包中）采用 AGPL-3.0，
-FFmpeg 和 sdocx-cli 采用 GPL-3.0，Piper 音色“Lessac”仅限非商业用途；因此成品程序包仅供个人、非商业使用。
-内置的音色 Lena、Jonas、Emma 和 Daniel 是用 Qwen3-TTS-VoiceDesign 根据文字描述在本地生成的，并不代表真实的人。
+Advanced TTS 是采用 [GNU Affero 通用公共许可证 3.0](LICENSE)（AGPL-3.0）的自由软件：你可以使用、修改和分享它；如果分发修改过的版本，
+则必须以相同的许可证公开其源代码。原因在于程序包中包含的 PyMuPDF 本身采用 AGPL-3.0。版本 2.0.0 以 MIT 许可证发布。
+
+模型、音色和随附程序保留各自的许可证——见 [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md)。FFmpeg 和 sdocx-cli 采用 GPL-3.0。
+只有可选的 Piper 音色“Lessac”仅限非商业用途，它不包含在程序包中。内置的音色 Lena、Jonas、Emma 和 Daniel 是用
+Qwen3-TTS-VoiceDesign 根据文字描述在本地生成的，并不代表真实的人。
 
 ## 已知限制
 

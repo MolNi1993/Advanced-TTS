@@ -1,0 +1,85 @@
+"""Prüft die gebaute Advanced-TTS.exe samt echter Sprachausgabe über den Fernzugriff (nur auf dem eigenen Rechner erreichbar).
+
+Aufruf: python tests/remote_exe_test.py <Advanced-TTS.exe> <Datenordner mit models und runtime> <Arbeitsordner>
+"""
+import hashlib
+import http.client
+import json
+import os
+import secrets
+import shutil
+import ssl
+import subprocess
+import sys
+import time
+from pathlib import Path
+from urllib.parse import quote
+
+exe, data, work = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
+PORT = 48790
+home = work / "home"
+for link in ("models", "runtime"):
+    if (home / link).exists():
+        os.rmdir(home / link)  # nur die Verknüpfung, nicht den Inhalt
+shutil.rmtree(work, ignore_errors=True)
+(home / "remote").mkdir(parents=True)
+for link in ("models", "runtime"):
+    subprocess.run(["cmd", "/c", "mklink", "/J", str(home / link), str(data / link)], check=True, capture_output=True)
+token = secrets.token_urlsafe(32)
+(home / "settings.json").write_text(json.dumps({"remote_enabled": True, "remote_port": PORT, "output_dir": str(work / "mp3"), "first_run_done": True}), encoding="utf-8")
+(home / "remote/devices.json").write_text(json.dumps({"server_id": "exe-test", "devices": [
+    {"id": "t", "name": "Test", "token_hash": hashlib.sha256(token.encode()).hexdigest(), "created": 1}]}), encoding="utf-8")
+env = {**os.environ, "ADVTTS_HOME": str(home), "ADVTTS_REMOTE_LOCAL": "1"}
+p = subprocess.Popen([str(exe), "--tray"], env=env)
+ctx = ssl._create_unverified_context()
+
+
+def req(method, path, body=None):
+    c = http.client.HTTPSConnection("127.0.0.1", PORT, context=ctx, timeout=60)
+    if isinstance(body, dict):
+        body = json.dumps(body).encode()
+    c.request(method, "/api/v1" + path, body, {"Authorization": "Bearer " + token})
+    r = c.getresponse()
+    return r.status, r.read()
+
+
+rc = 1
+try:
+    t0 = time.time()
+    while True:
+        try:
+            st, s = req("GET", "/state")
+            break
+        except OSError:
+            if time.time() - t0 > 60 or p.poll() is not None:
+                raise
+            time.sleep(1)
+    s = json.loads(s)
+    print(f"Server bereit nach {time.time() - t0:.0f} s, {s['app']} {s['version']}, bereit={s['ready']}, Stimmen={[v['name'] for v in s['options']['voices_de']][:4]}", flush=True)
+    text = "Dies ist ein Test des Fernzugriffs. Die Datei kam vom Handy, gesprochen wird sie auf dem PC. The last sentence is in English."
+    st, d = req("POST", f"/upload?name={quote('Prüfung vom Handy.txt')}&start=1", text.encode())
+    print("Upload", st, d.decode(), flush=True)
+    seen = []
+    t0 = time.time()
+    while time.time() - t0 < 300:
+        s = json.loads(req("GET", "/state")[1])
+        i = s["items"][0]
+        if i["status"] not in seen:
+            seen.append(i["status"])
+        if not s["running"] and i["status"] in ("done", "error"):
+            break
+        time.sleep(0.5)
+    print("Verlauf", seen, "Gerät", s["device"], s["gpu"], i["error"], f"{i['seconds']} s Audio", flush=True)
+    st, mp3 = req("GET", "/files/" + i["outputs"][0]["key"])
+    ok = i["status"] == "done" and st == 200 and mp3 == (work / "mp3" / i["outputs"][0]["name"]).read_bytes() and i["seconds"] >= 5
+    print("MP3", i["outputs"][0]["name"], len(mp3), "OK" if ok else "FEHLER", flush=True)
+    rc = 0 if ok else 1
+finally:
+    subprocess.run(["taskkill", "/PID", str(p.pid), "/T", "/F"], capture_output=True)
+    time.sleep(2)
+    for link in ("models", "runtime"):
+        try:
+            os.rmdir(home / link)
+        except OSError as e:
+            print("Verknüpfung bleibt:", e)
+sys.exit(rc)

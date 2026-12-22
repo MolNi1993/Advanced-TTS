@@ -24,7 +24,7 @@ setup_logging()
 from advtts.settings import Settings  # noqa: E402
 from advtts.ui.main_window import MainWindow  # noqa: E402
 
-ALLOWED = re.compile(r"^[\W\d_]*$|^(ADV TTS.*|Qwen3-TTS.*|Piper.*|CPU|GPU.*|CUDA.*|BF16|FP16|FP32|MP3|OCR|DE|EN|ADV|Lena|Jonas|Emma|Daniel|Aiden|Ryan|.*\.(mp3|pdf|txt|docx?|sdocx)|https?://.*|[A-Z]:\\.*|/.*)$")
+ALLOWED = re.compile(r"^[\W\d_]*$|^(Advanced TTS.*|Qwen3-TTS.*|Piper.*|CPU|GPU.*|CUDA.*|BF16|FP16|FP32|MP3|OCR|DE|EN|ADV|Lena|Jonas|Emma|Daniel|Aiden|Ryan|.*\.(mp3|pdf|txt|docx?|sdocx)|https?://.*|[A-Z]:\\.*|/.*)$")
 
 
 def texts(w: QWidget):

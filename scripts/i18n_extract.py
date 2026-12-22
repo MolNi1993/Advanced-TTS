@@ -42,7 +42,7 @@ def collect() -> tuple[dict[str, list[str]], list[str]]:
             arg = node.args[idx]
             if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
                 found.setdefault(arg.value, []).append(f"{rel}:{node.lineno}")
-            elif name != "tr" or not isinstance(arg, (ast.Name, ast.Attribute, ast.Subscript, ast.Call, ast.IfExp)):
+            elif name == "N_" or not isinstance(arg, (ast.Name, ast.Attribute, ast.Subscript, ast.Call, ast.IfExp)):
                 problems.append(f"{rel}:{node.lineno}: {name}() ohne festen Text ({ast.dump(arg)[:60]})")
             if isinstance(arg, ast.JoinedStr):
                 problems.append(f"{rel}:{node.lineno}: f-String in {name}() – Platzhalter verwenden")

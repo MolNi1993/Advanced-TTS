@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from PySide6.QtWidgets import QDialog, QMessageBox, QPushButton, QTextBrowser, QVBoxLayout
 
-from ... import APP_NAME, APP_VERSION, paths
+from ... import APP_NAME, APP_VERSION, EDITION, paths
 from ...i18n import tr
 from ...tts import catalog
 from ..theme import apply_titlebar
@@ -23,7 +23,8 @@ def show_about(parent, engine_info: dict) -> None:
             engine=ei.get("engine", "–"), device=ei.get("device", "–"), precision=ei.get("precision", "–"),
             torch=ei.get("torch", "–"), cuda=ei.get("cuda_version", "–"),
         )
-        + tr("<p>Daten: {path}</p>", path=paths.data_dir()),
+        + tr("<p>Daten: {path}</p>", path=paths.data_dir())
+        + (tr("<p>Freie Software unter der AGPL-3.0. Quellcode: <a href='{url}'>{url}</a></p>", url=EDITION["source_url"]) if EDITION["source_url"] else ""),
     )
 
 

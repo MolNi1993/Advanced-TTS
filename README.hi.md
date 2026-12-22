@@ -1,46 +1,66 @@
 <p align="center">
-  <img src="docs/images/symbol.png" width="112" alt="ADV TTS (W01 V2)">
+  <img src="docs/icon.png" width="112" alt="Advanced TTS ऐप का आइकन">
 </p>
 
-<h1 align="center">ADV TTS (W01 V2)</h1>
+<h1 align="center">Advanced TTS</h1>
 
 <p align="center">
   <b>टेक्स्ट और दस्तावेज़ों को स्वाभाविक आवाज़ में MP3 बनाएँ – Windows 11 पर, स्थानीय रूप से, अपने ही GPU पर</b><br>
-  CUDA ग्राफ़ के साथ Qwen3-TTS 1.7B · TXT, PDF (OCR सहित), DOC, DOCX, Samsung Notes · जर्मन और अंग्रेज़ी में वाचन · पूरी तरह ऑफ़लाइन
+  TXT, PDF (OCR सहित), DOC, DOCX, Samsung Notes · जर्मन और अंग्रेज़ी में वाचन · 11 भाषाओं में इंटरफ़ेस · Android से नियंत्रण · पूरी तरह ऑफ़लाइन
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img alt="लाइसेंस: MIT" src="https://img.shields.io/badge/License-MIT-blue"></a>
-  <img alt="Windows 11 x64" src="https://img.shields.io/badge/Windows-11%20x64-0078D4">
-  <img alt="संस्करण 2.0.0" src="https://img.shields.io/badge/Version-2.0.0-success">
-  <img alt="GPU: NVIDIA CUDA" src="https://img.shields.io/badge/GPU-NVIDIA%20CUDA-76B900">
-  <img alt="इंटरफ़ेस: 11 भाषाएँ" src="https://img.shields.io/badge/UI-11%20languages-orange">
+  <a href="LICENSE"><img alt="License: AGPL-3.0" src="https://img.shields.io/badge/License-AGPL--3.0-blue"></a>
+  <img alt="Windows 10/11 x64" src="https://img.shields.io/badge/Windows-10%2F11%20x64-0078D4">
+  <a href="../../releases/latest"><img alt="Version 3.0.0" src="https://img.shields.io/badge/Version-3.0.0-success"></a>
+  <img alt="Internet: model download only" src="https://img.shields.io/badge/Internet-model%20download%20only-lightgrey">
 </p>
 
 <p align="center">
   <a href="README.md">English</a> ·
-  <a href="README.de.md">Deutsch</a> ·
   <a href="README.fr.md">Français</a> ·
+  <a href="README.de.md">Deutsch</a> ·
   <a href="README.ru.md">Русский</a> ·
-  <a href="README.zh-CN.md">中文</a> ·
+  <a href="README.zh.md">中文</a> ·
   <b>हिन्दी</b>
 </p>
 
 ---
 
-ADV TTS एक AI वाक् मॉडल से टेक्स्ट और पूरे दस्तावेज़ पढ़कर सुनाता है और नतीजा MP3 फ़ाइल में सहेजता है।
+Advanced TTS एक AI वाक् मॉडल से टेक्स्ट और पूरे दस्तावेज़ पढ़कर सुनाता है और नतीजा MP3 फ़ाइल में सहेजता है।
 सब कुछ **स्थानीय रूप से** चलता है: वाक् संश्लेषण NVIDIA ग्राफ़िक्स कार्ड पर होता है, कोई क्लाउड सेवा नहीं है और कोई
 टेलीमेट्री भी नहीं। इंटरनेट की ज़रूरत केवल एक बार पड़ती है – TTS रनटाइम और मॉडल डाउनलोड करने के लिए।
 
 यह ऐप **लंबे टेक्स्ट** के लिए बना है: यह दस्तावेज़ों को सार्थक खंडों में बाँटता है, हर अनुच्छेद (और ज़रूरत पड़ने पर हर वाक्य) के लिए पहचानता है कि जर्मन
 बोलनी है या अंग्रेज़ी, संख्याओं, तिथियों और संक्षिप्त रूपों को शब्दों में लिखता है, और सभी खंडों को बिना क्लिक, बिना खाली अंतराल और बिना आवाज़ के उतार-चढ़ाव के एक MP3 में जोड़ देता है।
 
-![रूपांतरण के दौरान मुख्य विंडो (हिन्दी इंटरफ़ेस)](docs/images/hi/main-dark.png)
+**डाउनलोड:** इंस्टॉलर [Releases पेज](../../releases/latest) पर है। 64-बिट Windows 11 या 10 चाहिए; कम से कम 8 GB VRAM वाला NVIDIA GPU अनुशंसित है।
+
+## स्क्रीनशॉट
+
+![रूपांतरण के दौरान मुख्य विंडो](docs/images/hi/main-dark.png)
+
+| मुख्य विंडो (हल्का) | सीधा टेक्स्ट इनपुट (गहरा) |
+|---|---|
+| ![मुख्य विंडो (हल्का)](docs/images/hi/main-light.png) | ![सीधा टेक्स्ट इनपुट (गहरा)](docs/images/hi/text-input.png) |
+
+| फ़ोन से रिमोट एक्सेस | मॉडल प्रबंधक |
+|---|---|
+| ![फ़ोन से रिमोट एक्सेस](docs/images/hi/remote.png) | ![मॉडल प्रबंधक](docs/images/hi/models.png) |
+
+| सेटिंग्स: इंटरफ़ेस की भाषा | लाइव परीक्षण के साथ उच्चारण शब्दकोश |
+|---|---|
+| ![सेटिंग्स: इंटरफ़ेस की भाषा](docs/images/hi/settings.png) | ![लाइव परीक्षण के साथ उच्चारण शब्दकोश](docs/images/hi/pronunciation.png) |
+
+| पहली शुरुआत पर भाषा का चुनाव | अरबी (दाएँ से बाएँ) |
+|---|---|
+| ![पहली शुरुआत पर भाषा का चुनाव](docs/images/hi/first-start.png) | ![अरबी (दाएँ से बाएँ)](docs/images/ar/main-light.png) |
+
+> स्क्रीनशॉट `scripts/screenshots.py` Windows 11 पर सीधे इंटरफ़ेस से बनाता है – काल्पनिक फ़ाइलों, पथों और पतों के साथ, असली डेटा के बिना।
 
 ## विषय-सूची
 
 - [सुविधाएँ](#features)
-- [स्क्रीनशॉट](#screenshots)
 - [प्रदर्शन](#performance)
 - [इंस्टॉलेशन](#installation)
 - [उपयोग](#usage)
@@ -94,29 +114,14 @@ ADV TTS एक AI वाक् मॉडल से टेक्स्ट और 
 - छोटा करके या अधिसूचना क्षेत्र में भी काम करता रहता है; रूपांतरण के दौरान गलती से बंद करना रोक लिया जाता है
 - GPU की पहचान, जिसमें GPU, VRAM, डिवाइस और परिशुद्धता दिखती है; मेमोरी कम पड़ने पर अपने-आप छोटे बैच
 - हल्का, गहरा या Windows थीम; संकरी और खड़ी (पोर्ट्रेट) स्क्रीन के अनुसार ढल जाता है
-- **11 भाषाओं में इंटरफ़ेस** (डिफ़ॉल्ट जर्मन); अरबी और उर्दू दाएँ से बाएँ
+- **11 भाषाओं में इंटरफ़ेस** (पहली शुरुआत पर चुनी जाती है); अरबी और उर्दू दाएँ से बाएँ
 - मॉडल प्रबंधक: निर्देशित डाउनलोड, प्रगति, संग्रह स्थान, मॉडल हटाना और बदलना
 - हर शुरुआत पर विस्तृत **डीबग लॉग** – दस्तावेज़ों की सामग्री और निजी पथों के बिना
 
-<a id="screenshots"></a>
-## स्क्रीनशॉट
-
-| मुख्य विंडो (हल्का) | सीधा टेक्स्ट इनपुट (गहरा) |
-|---|---|
-| ![मुख्य विंडो, हल्का](docs/images/hi/main-light.png) | ![टेक्स्ट इनपुट](docs/images/hi/text-input.png) |
-
-| सेटिंग्स: इंटरफ़ेस की भाषा (सूची खुली हुई) | मॉडल प्रबंधक |
-|---|---|
-| ![सेटिंग्स](docs/images/hi/settings.png) | ![मॉडल प्रबंधक](docs/images/hi/models.png) |
-
-| लाइव परीक्षण के साथ उच्चारण शब्दकोश | अरबी (दाएँ से बाएँ) |
-|---|---|
-| ![उच्चारण शब्दकोश](docs/images/hi/pronunciation.png) | ![अरबी इंटरफ़ेस](docs/images/ar/main-light.png) |
-
-> स्क्रीनशॉट `scripts/screenshots.py` Windows 11 पर सीधे इंटरफ़ेस से बनाता है – काल्पनिक नमूना फ़ाइलों, नमूना पथों और नमूना प्रगति के साथ,
-> असली डेटा के बिना। दस्तावेज़ीकरण की हर भाषा में यही स्क्रीनशॉट उपलब्ध हैं:
-> [English](README.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Русский](README.ru.md) ·
-> [中文](README.zh-CN.md)।
+**फ़ोन से रिमोट एक्सेस**
+- Android ऐप [Advanced TTS Remote](https://github.com/MolNi1993/Advanced-TTS-Remote): फ़ाइलें और टेक्स्ट भेजें, रूपांतरण नियंत्रित करें, आवाज़ और गति बदलें, MP3 फ़ाइलें सुनें या डाउनलोड करें
+- घर पर सीधे Wi-Fi से, बाहर Tailscale के ज़रिए (पोर्ट फ़ॉरवर्डिंग की ज़रूरत नहीं)
+- कनेक्शन एन्क्रिप्टेड है, केवल QR कोड से जोड़े गए डिवाइस के लिए, और डिफ़ॉल्ट रूप से बंद ([विवरण, अंग्रेज़ी में](docs/REMOTE-ACCESS.md))
 
 <a id="performance"></a>
 ## प्रदर्शन
@@ -135,11 +140,8 @@ NVIDIA GeForce RTX 3090 (24 GB) के साथ Windows 11 पर मापा 
 <a id="installation"></a>
 ## इंस्टॉलेशन
 
-[Releases](../../releases) पेज पर दो रूप मिलते हैं:
-
-- **`ADV-TTS-W01-V2-Setup.exe`** – बिना व्यवस्थापक अधिकारों वाला इंस्टॉलर; यह
-  `%LOCALAPPDATA%\Programs\ADV TTS (W01 V2)` में इंस्टॉल होता है और स्टार्ट मेनू शॉर्टकट (वैकल्पिक रूप से डेस्कटॉप शॉर्टकट) बनाता है।
-- **`ADV-TTS-W01-V2-win64-portable.zip`** – अनज़िप करें और `ADV-TTS.exe` चलाएँ।
+इंस्टॉलर **`Advanced-TTS-v3.0.0-Setup.exe`** [Releases पेज](../../releases/latest) पर है। इसे व्यवस्थापक अधिकार नहीं चाहिए; यह
+`%LOCALAPPDATA%\Programs\Advanced TTS` में इंस्टॉल होता है और स्टार्ट मेनू शॉर्टकट (वैकल्पिक रूप से डेस्कटॉप शॉर्टकट) बनाता है।
 
 पहली बार चलाने पर **मॉडल प्रबंधक** खुलता है। “अनुशंसित घटक इंस्टॉल करें” नीचे दी चीज़ें डाउनलोड करता है
 (मॉडल, आकार, प्रगति और गंतव्य दिखाते हुए):
@@ -148,7 +150,7 @@ NVIDIA GeForce RTX 3090 (24 GB) के साथ Windows 11 पर मापा 
 - Qwen3-TTS 1.7B Base, लगभग 4.3 GB
 - Piper आवाज़ें Thorsten (जर्मन) और Lessac (अंग्रेज़ी), हर एक लगभग 110 MB
 
-सब कुछ `%LOCALAPPDATA%\ADV TTS (W01)` में रखा जाता है; इसके बाद ऐप **पूरी तरह ऑफ़लाइन** काम करता है।
+सब कुछ `%LOCALAPPDATA%\Advanced TTS` में रखा जाता है; इसके बाद ऐप **पूरी तरह ऑफ़लाइन** काम करता है।
 मॉडल EXE का हिस्सा नहीं हैं।
 
 **आवश्यकताएँ:** 64-बिट Windows 11 (या 10); अनुशंसित: कम से कम 8 GB VRAM और ड्राइवर ≥ 570 वाला NVIDIA GPU; 16 GB RAM
@@ -158,9 +160,9 @@ NVIDIA GeForce RTX 3090 (24 GB) के साथ Windows 11 पर मापा 
 SHA-256 चेकसम रिलीज़ में `SHA256SUMS.txt` फ़ाइल में हैं। इंस्टॉलर पर कोड हस्ताक्षर नहीं है, इसलिए
 पहली बार चलाने पर Windows SmartScreen पुष्टि माँग सकता है।
 
-**V1 (“TextToMP3”) से अपग्रेड:** इंस्टॉलर पुराना प्रोग्राम हटा देता है। पहली बार शुरू करने पर V2 पुराने डेटा फ़ोल्डर
-`%LOCALAPPDATA%\TextToMP3` को रनटाइम, मॉडल, अपनी आवाज़ों, सेटिंग्स और उच्चारण शब्दकोश के साथ अपना लेता है – कुछ भी दोबारा
-डाउनलोड नहीं करना पड़ता।
+**संस्करण 2 (“ADV TTS”) या 1 (“TextToMP3”) से अपग्रेड:** इंस्टॉलर पुराना प्रोग्राम हटा देता है। पहली बार शुरू करने पर ऐप पुराने डेटा
+फ़ोल्डर (`%LOCALAPPDATA%\ADV TTS (W01)` या `%LOCALAPPDATA%\TextToMP3`) को रनटाइम, मॉडल, अपनी आवाज़ों, सेटिंग्स और उच्चारण शब्दकोश के साथ
+अपना लेता है – कुछ भी दोबारा डाउनलोड नहीं करना पड़ता।
 
 <a id="usage"></a>
 ## उपयोग
@@ -173,6 +175,9 @@ SHA-256 चेकसम रिलीज़ में `SHA256SUMS.txt` फ़ा�
 मॉडल प्रबंधक में वैकल्पिक: अंतर्निहित वक्ताओं के लिए CustomVoice मॉडल (4.3 GB) और पुरानी `.doc` फ़ाइलों के लिए LibreOffice
 (बिना इंस्टॉलेशन के खोला जाता है)।
 
+**फ़ोन से नियंत्रण:** फ़ोन पर [Advanced TTS Remote](https://github.com/MolNi1993/Advanced-TTS-Remote) इंस्टॉल करें, PC पर *टूल्स → रिमोट एक्सेस (Android)* खोलें, उसे चालू करें और QR कोड
+स्कैन करें।
+
 | समस्या | समाधान |
 |---|---|
 | “TTS रनटाइम अभी इंस्टॉल नहीं है” | टूल्स → मॉडल प्रबंधक → “अनुशंसित घटक इंस्टॉल करें” |
@@ -180,13 +185,13 @@ SHA-256 चेकसम रिलीज़ में `SHA256SUMS.txt` फ़ा�
 | बहुत धीमा, सिस्टम डिस्प्ले में “CPU” | NVIDIA ड्राइवर अपडेट करें (≥ 570), रनटाइम फिर से इंस्टॉल करें |
 | “पर्याप्त ग्राफ़िक्स मेमोरी नहीं है” | अन्य GPU प्रोग्राम बंद करें; सेटिंग्स → GPU और तकनीकी → बैच आकार घटाएँ |
 | टेक्स्ट गलत क्रम में (PDF) या हस्तलिपि गलत पहचानी गई | टेक्स्ट पूर्वावलोकन में ठीक करें, फिर शुरू करें |
-| TTS प्रोसेस शुरू नहीं होता | `ADV-TTS.exe --selftest-worker` चलाएँ; नतीजा डीबग लॉग में मिलता है |
+| TTS प्रोसेस शुरू नहीं होता | `Advanced-TTS.exe --selftest-worker` चलाएँ; नतीजा डीबग लॉग में मिलता है |
 
 <a id="ui-language"></a>
 ## इंटरफ़ेस की भाषा
 
-इंटरफ़ेस **जर्मन** (इंस्टॉलेशन के बाद डिफ़ॉल्ट), **अंग्रेज़ी**, **मंदारिन चीनी**, **हिन्दी**, **स्पेनिश**,
-**फ़्रेंच**, **अरबी (आधुनिक मानक अरबी)**, **बांग्ला**, **पुर्तगाली**, **रूसी** और **उर्दू** में उपलब्ध है।
+पहली शुरुआत पर ऐप इंटरफ़ेस की भाषा पूछता है: **अंग्रेज़ी**, **जर्मन**, **मंदारिन चीनी**, **हिन्दी**, **स्पेनिश**, **फ़्रेंच**,
+**अरबी (आधुनिक मानक अरबी)**, **बांग्ला**, **पुर्तगाली**, **रूसी** और **उर्दू**।
 
 बदलने के लिए: *टूल्स → सेटिंग्स → सामान्य → इंटरफ़ेस की भाषा*। सूची डिफ़ॉल्ट रूप से सिमटी रहती है और शीर्षक पर क्लिक करने से
 खुलती है। नई भाषा पुनः आरंभ करने के बाद लागू होती है, जिसका विकल्प ऐप तुरंत देता है। अरबी और उर्दू दाएँ से बाएँ दिखाई जाती हैं;
@@ -200,7 +205,7 @@ SHA-256 चेकसम रिलीज़ में `SHA256SUMS.txt` फ़ा�
 
 - दस्तावेज़ और टेक्स्ट केवल स्थानीय रूप से संसाधित होते हैं; कोई क्लाउड TTS नहीं, कोई टेलीमेट्री नहीं। इंटरनेट का उपयोग तभी होता है जब आप
   मॉडल प्रबंधक में खुद घटक डाउनलोड करते हैं।
-- हर शुरुआत पर `%LOCALAPPDATA%\ADV TTS (W01)\logs` में `ADV-TTS_YYYY-MM-DD_HH-MM-SS.txt` बनती है: ऐप और Windows का संस्करण,
+- हर शुरुआत पर `%LOCALAPPDATA%\Advanced TTS\logs` में `Advanced-TTS_YYYY-MM-DD_HH-MM-SS.txt` बनती है: ऐप और Windows का संस्करण,
   CPU, GPU, CUDA, VRAM, मॉडल, फ़ाइल नाम, निष्कर्षण के चरण, अक्षरों और खंडों की संख्या, समय, चेतावनियाँ और त्रुटियों का पूरा ब्योरा।
 - **दस्तावेज़ों की सामग्री नहीं।** उपयोगकर्ता फ़ोल्डर, उपयोगकर्ता नाम और कंप्यूटर नाम की जगह `%USERPROFILE%`, `%USERNAME%` और
   `%COMPUTERNAME%` लिखा जाता है, ताकि लॉग साझा किया जा सके।
@@ -210,7 +215,7 @@ SHA-256 चेकसम रिलीज़ में `SHA256SUMS.txt` फ़ा�
 ## तकनीकी जानकारी
 
 ```
-ADV-TTS.exe (PySide6, PyInstaller)                TTS प्रोसेस (अपना Python 3.12 रनटाइम)
+Advanced-TTS.exe (PySide6, PyInstaller)           TTS प्रोसेस (अपना Python 3.12 रनटाइम)
 ├─ इंटरफ़ेस, कतार, डायलॉग                         ├─ Qwen3-TTS 1.7B, bf16, SDPA, CUDA ग्राफ़
 ├─ आयात: TXT · DOCX · DOC · PDF · SDOCX + OCR     │  (faster-qwen3-tts), आवाज़ क्लोनिंग
 ├─ सफ़ाई → भाषा की पहचान → सामान्यीकरण            └─ Piper (ONNX, CPU)
@@ -243,38 +248,39 @@ uv pip install --python build_env\Scripts\python.exe -r requirements-build.txt u
 
 # 2. रिलीज़ के औज़ार (FFmpeg, deu/eng वाला Tesseract, uv) कैश में रखें
 #    (Tesseract पहले इंस्टॉल करें, जैसे winget install UB-Mannheim.TesseractOCR)
-build_env\Scripts\python.exe build\ci\prepare_tools.py ..\toolcache ffmpeg uv tesseract
+build_env\Scripts\python.exe packaging\ci\prepare_tools.py ..\toolcache ffmpeg uv tesseract
 
 # 3. रिलीज़ बनाएँ (अनुवादों की जाँच, PyInstaller, worker, आवाज़ें, औज़ार, ZIP)
-powershell -ExecutionPolicy Bypass -File build\build_release.ps1 -BuildEnv build_env -ToolCache ..\toolcache -Out ..\release
+powershell -ExecutionPolicy Bypass -File packaging\build_release.ps1 -BuildEnv build_env -ToolCache ..\toolcache -Out ..\release
 
 # 4. इंस्टॉलर (वैकल्पिक)
-ISCC.exe "/DSourceDir=..\release\dist\ADV TTS (W01 V2)" /DOutDir=..\release build\installer.iss
+powershell -ExecutionPolicy Bypass -File packaging\build_installer.ps1 -BuildEnv build_env -Out ..\release
 ```
 
-नतीजा: `release\dist\ADV TTS (W01 V2)\ADV-TTS.exe`, `release\ADV-TTS-W01-V2-win64-portable.zip`
-और `release\ADV-TTS-W01-V2-Setup.exe`।
+नतीजा: `release\dist\Advanced TTS\Advanced-TTS.exe`, `release\Advanced-TTS-v3.0.0-portable.zip`
+और `release\Advanced-TTS-v3.0.0-Setup.exe`।
 
 अन्य स्क्रिप्ट: `scripts/i18n_extract.py`, `scripts/i18n_check.py`, `scripts/i18n_lint.py`,
 `scripts/i18n_ui_scan.py` (अनुवाद), `scripts/screenshots.py` (स्क्रीनशॉट),
-`build/ci/bench.py` (GPU माप और Whisper जाँच), `tests/` (परीक्षण दस्तावेज़ और परीक्षण रन;
+`packaging/ci/bench.py` (GPU माप और Whisper जाँच), `tests/` (परीक्षण दस्तावेज़ और परीक्षण रन;
 Samsung Notes के नमूने `tests/fetch_sdocx_samples.py` डाउनलोड करती है)।
 
 <a id="structure"></a>
 ## प्रोजेक्ट की संरचना
 
 ```
-src/main.py                    प्रवेश बिंदु (ADV-TTS.exe)
+src/main.py                    प्रवेश बिंदु (Advanced-TTS.exe)
 src/advtts/
   i18n/                        इंटरफ़ेस के अनुवाद (de स्रोत है, 10 JSON फ़ाइलें)
   text/                        आयातक, OCR, सफ़ाई, भाषा की पहचान, सामान्यीकरण, खंड बनाना, शब्दकोश
   tts/                         मॉडल सूची, डाउनलोड, रनटाइम प्रबंधन, worker क्लाइंट
   audio/                       जोड़ना, MP3 एन्कोडिंग
   jobs/                        कतार और बैच प्रोसेसिंग
+  remote/                      रिमोट एक्सेस: HTTPS सर्वर, डिवाइस जोड़ना, Windows सेटिंग्स
   ui/                          PySide6 इंटरफ़ेस और डायलॉग
 worker/ttsworker/              TTS प्रोसेस (TTS रनटाइम में चलता है), इंजन: qwen3, piper
 assets/                        ऐप आइकन, साथ आने वाली आवाज़ें (संदर्भ रिकॉर्डिंग)
-build/                         PyInstaller विनिर्देश, रिलीज़ स्क्रिप्ट, इंस्टॉलर, CI सहायक फ़ाइलें
+packaging/                     PyInstaller विनिर्देश, रिलीज़ स्क्रिप्ट, इंस्टॉलर, CI सहायक फ़ाइलें
 scripts/                       अनुवाद के औज़ार, स्क्रीनशॉट
 docs/                          आर्किटेक्चर, मॉडल, परीक्षण रिपोर्ट, अनुवाद, चित्र
 tests/                         परीक्षण दस्तावेज़ और परीक्षण स्क्रिप्ट
@@ -284,11 +290,13 @@ third_party_bin/               sdocx-cli.exe (GPL-3.0), हस्तलिखि
 <a id="license"></a>
 ## लाइसेंस और तृतीय-पक्ष घटक
 
-सोर्स कोड [MIT लाइसेंस](LICENSE) के अंतर्गत है। मॉडल, आवाज़ें और साथ आने वाले प्रोग्राम अपने-अपने लाइसेंस बनाए रखते हैं –
-देखें [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md)। ध्यान दें: PyMuPDF (प्रोग्राम पैकेज में) AGPL-3.0 के अंतर्गत है, FFmpeg और
-sdocx-cli GPL-3.0 के अंतर्गत हैं, और Piper की आवाज़ “Lessac” केवल गैर-व्यावसायिक उपयोग के लिए है; इसलिए तैयार प्रोग्राम पैकेज निजी,
-गैर-व्यावसायिक उपयोग के लिए है। साथ आने वाली आवाज़ें Lena, Jonas, Emma और Daniel को Qwen3-TTS-VoiceDesign से पाठ विवरणों के आधार पर
-स्थानीय रूप से बनाया गया है और वे किसी वास्तविक व्यक्ति का प्रतिनिधित्व नहीं करतीं।
+Advanced TTS [GNU Affero General Public License 3.0](LICENSE) (AGPL-3.0) के तहत मुक्त सॉफ़्टवेयर है: आप इसका उपयोग कर सकते हैं, इसे बदल सकते हैं
+और साझा कर सकते हैं; जो कोई बदला हुआ संस्करण आगे देता है, उसे उसका सोर्स कोड इसी लाइसेंस के तहत प्रकाशित करना होता है। कारण PyMuPDF है, जो प्रोग्राम पैकेज
+का हिस्सा है और खुद AGPL-3.0 के तहत है। संस्करण 2.0.0 MIT लाइसेंस के तहत जारी हुआ था।
+
+मॉडल, आवाज़ें और साथ आने वाले प्रोग्राम अपने-अपने लाइसेंस के तहत रहते हैं – देखें [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md)। FFmpeg और sdocx-cli
+GPL-3.0 के तहत हैं। केवल वैकल्पिक Piper आवाज़ “Lessac” गैर-व्यावसायिक उपयोग तक सीमित है; वह पैकेज का हिस्सा नहीं है। साथ आने वाली आवाज़ें Lena, Jonas, Emma और
+Daniel, Qwen3-TTS-VoiceDesign से पाठ विवरणों के आधार पर स्थानीय रूप से बनाई गई हैं और किसी वास्तविक व्यक्ति का प्रतिनिधित्व नहीं करतीं।
 
 <a id="limitations"></a>
 ## ज्ञात सीमाएँ

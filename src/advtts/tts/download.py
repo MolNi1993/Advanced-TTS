@@ -17,13 +17,14 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
+from .. import APP_SLUG, APP_VERSION
 from ..i18n import tr
 from .catalog import MARKER, ModelDef
 
 log = logging.getLogger(__name__)
 
 HF = "https://huggingface.co"
-USER_AGENT = "ADV-TTS/2.0 (model download)"
+USER_AGENT = f"{APP_SLUG}/{APP_VERSION} (model download)"
 
 
 class DownloadError(Exception):

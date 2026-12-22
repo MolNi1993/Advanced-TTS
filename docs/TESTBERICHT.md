@@ -1,7 +1,8 @@
-# Testbericht – ADV TTS (W01 V2)
+# Testbericht – Advanced TTS
 
 Abschnitte 1–5 stammen aus den Tests der Version 1 (damals „TextToMP3“ 1.0.0); die Sprach- und
-Audio-Engine ist in V2 unverändert. Die Tests der Version 2 stehen in Abschnitt 6.
+Audio-Engine ist seitdem unverändert. Die Tests der Version 2 (damals „ADV TTS“) stehen in Abschnitt 6, die der
+Version 3 in Abschnitt 7.
 
 Testsystem: Windows 11 Pro 25H2 (Build 26200), AMD Ryzen 9 3900X, 64 GB RAM,
 NVIDIA GeForce RTX 3090 (24 GB, Treiber 616.92), TTS-Laufzeit Python 3.12 + PyTorch 2.8.0 (CUDA 12.8).
@@ -151,7 +152,24 @@ Gefundene und behobene Fehler bei diesen Tests:
   gelesen und der getippte Text dadurch ersetzt – jetzt bleibt der getippte Text erhalten.
 
 
-## 7. Bekannte Einschränkungen
+## 7. Version 3.0.0
+
+**Fernzugriff** (`tests/remote_test.py`, 54 Prüfungen, auf Windows 11 und Linux bestanden): Kopplung (Einmalcode, Ablauf, Sperre nach
+Fehlversuchen), Zugangsschlüssel, Hochladen mit Umlauten und Größengrenze, doppelte Sendungen, alle Steuerbefehle, Einstellungen,
+Bibliothek, MP3-Abruf mit Teilbereichen, Abweisen öffentlicher Absenderadressen, Neustart des Servers, belegter Port.
+
+**Ausgabe und Datenübernahme** (`tests/edition_test.py`): Daten von Version 1 und 2 werden übernommen und Pfade angepasst, der
+Datenordner einer anders benannten Ausgabe bleibt unberührt, Sprachauswahl beim ersten Start in allen 11 Sprachen.
+
+**Gebautes Programm auf dem Testsystem** (`tests/remote_exe_test.py`): Datei über die Schnittstelle gesendet, mit Qwen3-TTS auf der
+RTX 3090 gesprochen, MP3 über die Schnittstelle abgeholt und mit der Datei auf dem PC verglichen – identisch.
+
+**Installer:** Installation ohne Administratorrechte, erster Start mit Sprachauswahl, vollständige Deinstallation.
+
+**Oberfläche:** Kontrollkästchen ohne Haken waren unter Windows im hellen Design kaum zu erkennen, Pfeile in Auswahl- und
+Zahlenfeldern wurden verzerrt gezeichnet; beides ist behoben.
+
+## 8. Bekannte Einschränkungen
 
 * Handschrift-OCR (Samsung Notes) ist naturgemäß fehleranfällig; Text vor der Umwandlung in der Vorschau prüfen.
 * Die Lesereihenfolge sehr komplexer PDF-Layouts (Tabellen, verschachtelte Spalten) kann von der

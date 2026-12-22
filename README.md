@@ -1,34 +1,33 @@
 <p align="center">
-  <img src="docs/images/symbol.png" width="112" alt="ADV TTS (W01 V2)">
+  <img src="docs/icon.png" width="112" alt="Advanced TTS app icon">
 </p>
 
-<h1 align="center">ADV TTS (W01 V2)</h1>
+<h1 align="center">Advanced TTS</h1>
 
 <p align="center">
   <b>Turn text and documents into natural speech as MP3 – locally on Windows 11, on your own GPU</b><br>
-  Qwen3-TTS 1.7B with CUDA graphs · TXT, PDF (with OCR), DOC, DOCX, Samsung Notes · German and English speech · fully offline
+  TXT, PDF (with OCR), DOC, DOCX, Samsung Notes · German and English speech · 11 UI languages · Android remote control · fully offline
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-blue"></a>
-  <img alt="Windows 11 x64" src="https://img.shields.io/badge/Windows-11%20x64-0078D4">
-  <img alt="Version 2.0.0" src="https://img.shields.io/badge/Version-2.0.0-success">
-  <img alt="GPU: NVIDIA CUDA" src="https://img.shields.io/badge/GPU-NVIDIA%20CUDA-76B900">
-  <img alt="UI: 11 languages" src="https://img.shields.io/badge/UI-11%20languages-orange">
+  <a href="LICENSE"><img alt="License: AGPL-3.0" src="https://img.shields.io/badge/License-AGPL--3.0-blue"></a>
+  <img alt="Windows 10/11 x64" src="https://img.shields.io/badge/Windows-10%2F11%20x64-0078D4">
+  <a href="../../releases/latest"><img alt="Version 3.0.0" src="https://img.shields.io/badge/Version-3.0.0-success"></a>
+  <img alt="Internet: model download only" src="https://img.shields.io/badge/Internet-model%20download%20only-lightgrey">
 </p>
 
 <p align="center">
   <b>English</b> ·
-  <a href="README.de.md">Deutsch</a> ·
   <a href="README.fr.md">Français</a> ·
+  <a href="README.de.md">Deutsch</a> ·
   <a href="README.ru.md">Русский</a> ·
-  <a href="README.zh-CN.md">中文</a> ·
+  <a href="README.zh.md">中文</a> ·
   <a href="README.hi.md">हिन्दी</a>
 </p>
 
 ---
 
-ADV TTS reads texts and whole documents aloud with an AI speech model and saves the result as an MP3
+Advanced TTS reads texts and whole documents aloud with an AI speech model and saves the result as an MP3
 file. Everything runs **locally**: speech synthesis is computed on the NVIDIA graphics card, there are
 no cloud services and no telemetry. Internet access is only needed once, to download the TTS runtime
 and the models.
@@ -37,12 +36,34 @@ The app is built for **long texts**: it splits documents into sensible segments,
 (and per sentence where needed) whether German or English must be spoken, spells out numbers, dates and
 abbreviations, and joins the segments into one MP3 without clicks, gaps or volume jumps.
 
-![Main window during a conversion (English UI)](docs/images/en/main-dark.png)
+**Download:** the installer is on the [Releases page](../../releases/latest). Requires Windows 11 or 10 (64-bit); an NVIDIA GPU with at least 8 GB VRAM is recommended.
+
+## Screenshots
+
+![Main window during a conversion](docs/images/en/main-dark.png)
+
+| Main window (light) | Direct text input (dark) |
+|---|---|
+| ![Main window (light)](docs/images/en/main-light.png) | ![Direct text input (dark)](docs/images/en/text-input.png) |
+
+| Remote access from the phone | Model manager |
+|---|---|
+| ![Remote access from the phone](docs/images/en/remote.png) | ![Model manager](docs/images/en/models.png) |
+
+| Settings: user-interface language | Pronunciation dictionary with live test |
+|---|---|
+| ![Settings: user-interface language](docs/images/en/settings.png) | ![Pronunciation dictionary with live test](docs/images/en/pronunciation.png) |
+
+| Language selection on first start | Arabic (right-to-left) |
+|---|---|
+| ![Language selection on first start](docs/images/en/first-start.png) | ![Arabic (right-to-left)](docs/images/ar/main-light.png) |
+
+> The screenshots are produced on Windows 11 by `scripts/screenshots.py` straight from the UI, with invented sample files, paths and
+> addresses – no real data.
 
 ## Contents
 
 - [Features](#features)
-- [Screenshots](#screenshots)
 - [Performance](#performance)
 - [Installation](#installation)
 - [Usage](#usage)
@@ -97,28 +118,15 @@ abbreviations, and joins the segments into one MP3 without clicks, gaps or volum
 - Keeps working minimised or in the notification area; accidental closing during a conversion is caught
 - GPU detection showing GPU, VRAM, device and precision; smaller batches automatically when memory runs short
 - Light, dark or Windows theme; adapts to narrow and portrait screens
-- **User interface in 11 languages** (German by default); Arabic and Urdu right-to-left
+- **User interface in 11 languages** (chosen on first start); Arabic and Urdu right-to-left
 - Model manager with guided download, progress, location, deleting and switching models
 - Detailed **debug log** per start – without document contents and without personal paths
 
-## Screenshots
-
-| Main window (light) | Direct text input (dark) |
-|---|---|
-| ![Main window, light](docs/images/en/main-light.png) | ![Text input](docs/images/en/text-input.png) |
-
-| Settings: user-interface language (expanded) | Model manager |
-|---|---|
-| ![Settings](docs/images/en/settings.png) | ![Model manager](docs/images/en/models.png) |
-
-| Pronunciation dictionary with live test | Arabic (right-to-left) |
-|---|---|
-| ![Pronunciation dictionary](docs/images/en/pronunciation.png) | ![Arabic UI](docs/images/ar/main-light.png) |
-
-> The screenshots are produced on Windows 11 by `scripts/screenshots.py` straight from the UI, with
-> invented sample files, sample paths and sample progress – no real data. The same screenshots exist in
-> every documentation language: [Deutsch](README.de.md) · [Français](README.fr.md) · [Русский](README.ru.md) ·
-> [中文](README.zh-CN.md) · [हिन्दी](README.hi.md).
+**Remote access from your phone**
+- Android app [Advanced TTS Remote](https://github.com/MolNi1993/Advanced-TTS-Remote): send files and text, control the conversion, change voice and speed,
+  listen to or download the MP3 files
+- At home directly over Wi-Fi, on the go via Tailscale (no port forwarding needed)
+- Encrypted, only for devices paired by QR code, turned off by default ([details](docs/REMOTE-ACCESS.md))
 
 ## Performance
 
@@ -135,11 +143,8 @@ All measurements and test results (German): [`docs/TESTBERICHT.md`](docs/TESTBER
 
 ## Installation
 
-[Releases](../../releases) offers two variants:
-
-- **`ADV-TTS-W01-V2-Setup.exe`** – installer without admin rights, installs to
-  `%LOCALAPPDATA%\Programs\ADV TTS (W01 V2)` with a Start-menu and optional desktop shortcut.
-- **`ADV-TTS-W01-V2-win64-portable.zip`** – unzip and start `ADV-TTS.exe`.
+The installer **`Advanced-TTS-v3.0.0-Setup.exe`** is on the [Releases page](../../releases/latest). It needs no admin rights, installs to
+`%LOCALAPPDATA%\Programs\Advanced TTS` and adds a Start-menu and an optional desktop shortcut.
 
 On first start the **model manager** opens. "Install Recommended Components" downloads (showing model,
 size, progress and target):
@@ -148,7 +153,7 @@ size, progress and target):
 - Qwen3-TTS 1.7B Base, about 4.3 GB
 - Piper voices Thorsten (German) and Lessac (English), about 110 MB each
 
-Everything is stored in `%LOCALAPPDATA%\ADV TTS (W01)`; afterwards the app works **fully offline**.
+Everything is stored in `%LOCALAPPDATA%\Advanced TTS`; afterwards the app works **fully offline**.
 The models are not part of the EXE.
 
 **Requirements:** Windows 11 (or 10) 64-bit; recommended an NVIDIA GPU with at least 8 GB VRAM and
@@ -158,9 +163,9 @@ synthesis runs on the CPU (much slower, the app tells you); Piper is meant for t
 SHA-256 checksums are in `SHA256SUMS.txt` in the release. The installer is not code-signed, so Windows
 SmartScreen may ask for confirmation on first start.
 
-**Upgrading from V1 ("TextToMP3"):** the installer removes the old program. On first start V2 takes over
-the old data folder `%LOCALAPPDATA%\TextToMP3` with runtime, models, custom voices, settings and
-pronunciation dictionary – nothing has to be downloaded again.
+**Upgrading from version 2 ("ADV TTS") or 1 ("TextToMP3"):** the installer removes the old program. On first start the app
+takes over the old data folder (`%LOCALAPPDATA%\ADV TTS (W01)` or `%LOCALAPPDATA%\TextToMP3`) with runtime, models, custom
+voices, settings and pronunciation dictionary – nothing has to be downloaded again.
 
 ## Usage
 
@@ -172,6 +177,9 @@ pronunciation dictionary – nothing has to be downloaded again.
 Optional in the model manager: the CustomVoice model (4.3 GB) for built-in speakers and LibreOffice for
 old `.doc` files (unpacked without installation).
 
+**Remote control:** install [Advanced TTS Remote](https://github.com/MolNi1993/Advanced-TTS-Remote) on the phone, open *Tools → Remote access (Android)* on the PC, turn it
+on and scan the QR code.
+
 | Problem | Solution |
 |---|---|
 | "The TTS runtime is not installed yet" | Tools → Model Manager → "Install Recommended Components" |
@@ -179,13 +187,12 @@ old `.doc` files (unpacked without installation).
 | Very slow, "CPU" in the system display | update the NVIDIA driver (≥ 570), reinstall the runtime |
 | "Not enough graphics memory" | close other GPU programs, Settings → GPU & Advanced → reduce the batch size |
 | Text in the wrong order (PDF) or handwriting misread | correct it in the text preview, then start |
-| TTS process does not start | run `ADV-TTS.exe --selftest-worker`; the result is in the debug log |
+| TTS process does not start | run `Advanced-TTS.exe --selftest-worker`; the result is in the debug log |
 
 ## User-interface language
 
-The interface is available in **German** (default after installation), **English**, **Mandarin
-Chinese**, **Hindi**, **Spanish**, **French**, **Arabic (Modern Standard)**, **Bengali**,
-**Portuguese**, **Russian** and **Urdu**.
+On first start the app asks for the interface language: **English**, **German**, **Mandarin Chinese**, **Hindi**,
+**Spanish**, **French**, **Arabic (Modern Standard)**, **Bengali**, **Portuguese**, **Russian** and **Urdu**.
 
 Change it under *Tools → Settings → General → User-interface language*. The list is collapsed by
 default and opens with a click on its heading. The new language applies after a restart, which the app
@@ -199,7 +206,7 @@ and messages. How to translate new texts: [`docs/UEBERSETZUNG.md`](docs/UEBERSET
 
 - Documents and texts are processed locally only; no cloud TTS, no telemetry. Internet access happens
   only when you actively download components in the model manager.
-- Each start writes `ADV-TTS_YYYY-MM-DD_HH-MM-SS.txt` to `%LOCALAPPDATA%\ADV TTS (W01)\logs` with app and
+- Each start writes `Advanced-TTS_YYYY-MM-DD_HH-MM-SS.txt` to `%LOCALAPPDATA%\Advanced TTS\logs` with app and
   Windows version, CPU, GPU, CUDA, VRAM, model, file names, extraction steps, character and segment
   counts, timings, warnings and full error traces.
 - **No document contents.** The user folder, user name and computer name are replaced by
@@ -209,7 +216,7 @@ and messages. How to translate new texts: [`docs/UEBERSETZUNG.md`](docs/UEBERSET
 ## Technology
 
 ```
-ADV-TTS.exe (PySide6, PyInstaller)                TTS process (own Python 3.12 runtime)
+Advanced-TTS.exe (PySide6, PyInstaller)           TTS process (own Python 3.12 runtime)
 ├─ UI, queue, dialogs                             ├─ Qwen3-TTS 1.7B, bf16, SDPA, CUDA graphs
 ├─ Import: TXT · DOCX · DOC · PDF · SDOCX + OCR   │  (faster-qwen3-tts), voice cloning
 ├─ Cleanup → language detection → normalisation   └─ Piper (ONNX, CPU)
@@ -243,37 +250,38 @@ uv pip install --python build_env\Scripts\python.exe -r requirements-build.txt u
 
 # 2. Put the release tools (FFmpeg, Tesseract with deu/eng, uv) into a cache
 #    (install Tesseract first, e.g. winget install UB-Mannheim.TesseractOCR)
-build_env\Scripts\python.exe build\ci\prepare_tools.py ..\toolcache ffmpeg uv tesseract
+build_env\Scripts\python.exe packaging\ci\prepare_tools.py ..\toolcache ffmpeg uv tesseract
 
 # 3. Build the release (translation check, PyInstaller, worker, voices, tools, ZIP)
-powershell -ExecutionPolicy Bypass -File build\build_release.ps1 -BuildEnv build_env -ToolCache ..\toolcache -Out ..\release
+powershell -ExecutionPolicy Bypass -File packaging\build_release.ps1 -BuildEnv build_env -ToolCache ..\toolcache -Out ..\release
 
 # 4. Installer (optional)
-ISCC.exe "/DSourceDir=..\release\dist\ADV TTS (W01 V2)" /DOutDir=..\release build\installer.iss
+powershell -ExecutionPolicy Bypass -File packaging\build_installer.ps1 -BuildEnv build_env -Out ..\release
 ```
 
-Result: `release\dist\ADV TTS (W01 V2)\ADV-TTS.exe`, `release\ADV-TTS-W01-V2-win64-portable.zip`
-and `release\ADV-TTS-W01-V2-Setup.exe`.
+Result: `release\dist\Advanced TTS\Advanced-TTS.exe`, `release\Advanced-TTS-v3.0.0-portable.zip`
+and `release\Advanced-TTS-v3.0.0-Setup.exe`.
 
 More scripts: `scripts/i18n_extract.py`, `scripts/i18n_check.py`, `scripts/i18n_lint.py`,
 `scripts/i18n_ui_scan.py` (translations), `scripts/screenshots.py` (screenshots),
-`build/ci/bench.py` (GPU measurement and Whisper check), `tests/` (test documents and test runs;
+`packaging/ci/bench.py` (GPU measurement and Whisper check), `tests/` (test documents and test runs;
 `tests/fetch_sdocx_samples.py` downloads the Samsung Notes samples).
 
 ## Project structure
 
 ```
-src/main.py                    entry point (ADV-TTS.exe)
+src/main.py                    entry point (Advanced-TTS.exe)
 src/advtts/
   i18n/                        UI translations (de as source, 10 JSON files)
   text/                        importers, OCR, cleanup, language detection, normalisation, chunking, dictionary
   tts/                         model catalogue, downloads, runtime management, worker client
   audio/                       joining, MP3 encoding
   jobs/                        queue and batch processing
+  remote/                      remote access: HTTPS server, pairing, Windows settings
   ui/                          PySide6 interface and dialogs
 worker/ttsworker/              TTS process (runs in the TTS runtime), engines: qwen3, piper
 assets/                        app icon, bundled voices (reference recordings)
-build/                         PyInstaller spec, release script, installer, CI helpers
+packaging/                     PyInstaller spec, release script, installer, CI helpers
 scripts/                       translation tools, screenshots
 docs/                          architecture, models, test report, translation, images
 tests/                         test documents and test scripts
@@ -282,12 +290,14 @@ third_party_bin/               sdocx-cli.exe (GPL-3.0) for rendering handwritten
 
 ## License and third-party components
 
-The source code is under the [MIT License](LICENSE). Models, voices and bundled programs keep their own
-licenses – see [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md). PyMuPDF (in the program package) is
-AGPL-3.0, FFmpeg and sdocx-cli are GPL-3.0, and the Piper voice "Lessac" is non-commercial only; the
-finished program package is therefore meant for private, non-commercial use. The bundled voices Lena,
-Jonas, Emma and Daniel were generated locally with Qwen3-TTS-VoiceDesign from text descriptions and do
-not represent real people.
+Advanced TTS is free software under the [GNU Affero General Public License 3.0](LICENSE) (AGPL-3.0): you may use, change and
+share it, and whoever passes on a changed version has to publish its source code under the same license. The reason is
+PyMuPDF, which is part of the program package and is itself AGPL-3.0. Version 2.0.0 was released under the MIT License.
+
+Models, voices and bundled programs keep their own licenses – see [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md). FFmpeg
+and sdocx-cli are GPL-3.0. Only the optional Piper voice "Lessac" is limited to non-commercial use; it is not part of the
+package. The bundled voices Lena, Jonas, Emma and Daniel were generated locally with Qwen3-TTS-VoiceDesign from text
+descriptions and do not represent real people.
 
 ## Known limitations
 
