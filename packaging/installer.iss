@@ -92,6 +92,10 @@ begin
   Result := '';
   if (FindWindowByWindowName('ADV TTS (W01 V2)') <> 0) or (FindWindowByWindowName('TextToMP3') <> 0) then
     Result := CustomMessage('OldRunning');
+#if ReplacesWindow != ""
+  if FindWindowByWindowName('{#ReplacesWindow}') <> 0 then
+    Result := CustomMessage('OldRunning');
+#endif
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
@@ -100,5 +104,8 @@ begin
   begin
     RemoveOld('{6B0C6E2A-4F7B-4C8E-9C61-7E1A4D2B9F10}');
     RemoveOld('{3F5D8C21-7B4E-4A9F-B2C6-0D1E5A7F9C43}');
+#if ReplacesId != ""
+    RemoveOld('{#ReplacesId}');
+#endif
   end;
 end;

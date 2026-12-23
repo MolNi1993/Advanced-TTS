@@ -44,7 +44,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from .. import APP_NAME, APP_VERSION, paths
+from .. import APP_NAME, APP_VERSION, langs, paths
 from ..i18n import N_, fmt_num, tr
 from ..jobs import model as M
 from ..jobs.model import JobItem
@@ -64,12 +64,6 @@ from .theme import apply_theme, apply_titlebar
 
 log = logging.getLogger(__name__)
 
-PREVIEW_TEXT = {
-    "de": "Hallo! So klinge ich, wenn ich Ihre Dokumente vorlese. Am 3. Oktober um 14:30 Uhr geht es los.",
-    "en": "Hello! This is how I sound when I read your documents aloud. We start on October 3rd at 2:30 PM.",
-}
-
-
 def icon_path() -> Path:
     return paths.assets_dir() / "icon" / "app.ico" if sys.platform == "win32" else paths.assets_dir() / "icon" / "app_256.png"
 
@@ -88,6 +82,21 @@ def app_icon() -> QIcon:
 
 class DropArea(QWidget):
     """Hinweisfläche für Drag & Drop (gesamtes Fenster akzeptiert Drops)."""
+
+
+def follow_text_direction(edit: QPlainTextEdit) -> None:
+    """Arabischen und Urdu-Text rechtsbündig zeigen, alles andere linksbündig – unabhängig von der Oberfläche."""
+    from ..text.langdetect import script_counts
+
+    def update():
+        counts = script_counts(edit.toPlainText()[:2000])
+        want = Qt.AlignRight if counts["arabic"] > sum(counts.values()) / 2 else Qt.AlignLeft
+        opt = edit.document().defaultTextOption()
+        if opt.alignment() != want:
+            opt.setAlignment(want)
+            edit.document().setDefaultTextOption(opt)
+
+    edit.document().contentsChanged.connect(update)  # kommt auch, wenn die Signale des Feldes gesperrt sind
 
 
 class MainWindow(QMainWindow):
@@ -307,21 +316,22 @@ class MainWindow(QMainWindow):
         gl.setLabelAlignment(Qt.AlignLeft)
         self.cmb_lang = QComboBox()
         self.cmb_lang.addItem(tr("Automatisch erkennen"), "auto")
-        self.cmb_lang.addItem(tr("Deutsch"), "de")
-        self.cmb_lang.addItem(tr("Englisch"), "en")
+        for code in langs.sorted_codes():
+            self.cmb_lang.addItem(langs.name(code), code)
         gl.addRow(tr("Sprache:"), self.cmb_lang)
         self.cmb_engine = QComboBox()
         gl.addRow(tr("TTS-Modell:"), self.cmb_engine)
-        self.cmb_voice_de = QComboBox()
-        self.btn_test_de = QToolButton(text="▶")
-        self.btn_test_de.setToolTip(tr("Stimme testen (Deutsch)"))
-        self.row_de = self._hbox(self.cmb_voice_de, self.btn_test_de)
-        gl.addRow(tr("Stimme Deutsch:"), self.row_de)
-        self.cmb_voice_en = QComboBox()
-        self.btn_test_en = QToolButton(text="▶")
-        self.btn_test_en.setToolTip(tr("Stimme testen (Englisch)"))
-        self.row_en = self._hbox(self.cmb_voice_en, self.btn_test_en)
-        gl.addRow(tr("Stimme Englisch:"), self.row_en)
+        # Je Sprache eine eigene Stimme: links die Sprache wählen, darunter ihre Stimme
+        self.cmb_voice_lang = QComboBox()
+        self.cmb_voice_lang.setToolTip(tr("Für jede Sprache kann eine eigene Stimme gewählt werden."))
+        for code in langs.sorted_codes():
+            self.cmb_voice_lang.addItem(langs.name(code), code)
+        self.lbl_voice_lang = QLabel(tr("Stimme für:"))
+        gl.addRow(self.lbl_voice_lang, self.cmb_voice_lang)
+        self.cmb_voice = QComboBox()
+        self.btn_test_voice = QToolButton(text="▶")
+        self.btn_test_voice.setToolTip(tr("Stimme testen"))
+        gl.addRow(tr("Stimme:"), self._hbox(self.cmb_voice, self.btn_test_voice))
         self.lbl_voice_desc = QLabel("")
         self.lbl_voice_desc.setWordWrap(True)
         self.lbl_voice_desc.setObjectName("hint")
@@ -501,6 +511,8 @@ class MainWindow(QMainWindow):
         self.btn_apply_cleanup.clicked.connect(self.apply_cleanup)
         self.btn_discard_edit.clicked.connect(self.discard_edit)
         self.preview.textChanged.connect(self._preview_changed)
+        follow_text_direction(self.preview)
+        follow_text_direction(self.direct_text)
         self.direct_text.textChanged.connect(lambda: self.lbl_direct_count.setText(
             tr("{n} Zeichen", n=fmt_num(len(self.direct_text.toPlainText())))))
         self.btn_direct_queue.clicked.connect(lambda: self.queue_direct_text(start=False))
@@ -508,12 +520,11 @@ class MainWindow(QMainWindow):
 
         self.cmb_lang.currentIndexChanged.connect(self._ui_changed)
         self.cmb_engine.currentIndexChanged.connect(self._engine_changed)
-        self.cmb_voice_de.currentIndexChanged.connect(self._ui_changed)
-        self.cmb_voice_en.currentIndexChanged.connect(self._ui_changed)
+        self.cmb_voice_lang.currentIndexChanged.connect(self._fill_voices)
+        self.cmb_voice.currentIndexChanged.connect(self._voice_changed)
         self.sld_speed.valueChanged.connect(self._speed_changed)
         self.cmb_express.currentIndexChanged.connect(self._ui_changed)
-        self.btn_test_de.clicked.connect(lambda: self.test_voice("de"))
-        self.btn_test_en.clicked.connect(lambda: self.test_voice("en"))
+        self.btn_test_voice.clicked.connect(self.test_voice)
         self.btn_add_voice.clicked.connect(self.add_voice)
         self.btn_outdir.clicked.connect(self.choose_outdir)
         self.btn_open_outdir.clicked.connect(self.open_output_dir)
@@ -572,13 +583,11 @@ class MainWindow(QMainWindow):
 
     def _ui_changed(self, *_):
         s = self.s
-        s.language = self.cmb_lang.currentData()
+        if s.language != self.cmb_lang.currentData():
+            s.language = self.cmb_lang.currentData()
+            self._language_changed()
         if self.cmb_engine.currentData():
             s.engine = self.cmb_engine.currentData()
-        if self.cmb_voice_de.currentData():
-            s.voice_de = self.cmb_voice_de.currentData()
-        if self.cmb_voice_en.currentData():
-            s.voice_en = self.cmb_voice_en.currentData()
         s.speed = self.sld_speed.value() / 100
         s.extra["temperature"] = float(self.cmb_express.currentData())
         s.output_dir = self.ed_outdir.text().strip()
@@ -594,8 +603,6 @@ class MainWindow(QMainWindow):
         s.loudness_normalize = self.chk_loudnorm.isChecked()
         s.recursive = self.chk_recursive.isChecked()
         self.ed_outdir.setEnabled(not s.output_next_to_source)
-        self._update_voice_rows()
-        self._update_voice_desc()
         s.save()
 
     def _speed_changed(self, v: int):
@@ -634,69 +641,86 @@ class MainWindow(QMainWindow):
             self.cmb_engine.setItemData(self.cmb_engine.count() - 1, e.description, Qt.ToolTipRole)
         self._set_combo(self.cmb_engine, self.s.engine)
         self.cmb_engine.blockSignals(False)
-        self._fill_voices()
+        self._language_changed()
 
     def _engine_changed(self, *_):
         self.s.engine = self.cmb_engine.currentData()
         self._fill_voices()
         self._ui_changed()
 
-    def _fill_voices(self) -> None:
+    def voice_for(self, lang: str) -> catalog.Voice | None:
+        """Stimme, mit der diese Sprache vorgelesen wird."""
+        return catalog.voice_for(self.s.engine, lang, self.s.voices.get(lang, ""))
+
+    def set_voice(self, lang: str, voice_id: str) -> None:
+        self.s.voices[lang] = voice_id
+        self.s.save()
+        if lang == self.cmb_voice_lang.currentData():
+            self._fill_voices()
+
+    def _language_changed(self) -> None:
+        """Bei fester Sprache wird nur ihre Stimme angeboten, bei automatischer Erkennung die jeder Sprache."""
+        lang = self.cmb_lang.currentData()
+        fixed = lang != "auto"
+        self.cmb_voice_lang.blockSignals(True)
+        if fixed:
+            self._set_combo(self.cmb_voice_lang, lang)
+        self.cmb_voice_lang.blockSignals(False)
+        self.cmb_voice_lang.setEnabled(not fixed)
+        self._fill_voices()
+
+    def _voice_changed(self, *_) -> None:
+        if self.cmb_voice.currentData():
+            self.s.voices[self.cmb_voice_lang.currentData()] = self.cmb_voice.currentData()
+            self.s.save()
+        self._update_voice_desc()
+
+    def _fill_voices(self, *_) -> None:
         engine = self.cmb_engine.currentData() or self.s.engine
+        lang = self.cmb_voice_lang.currentData()
+        cmb = self.cmb_voice
+        cmb.blockSignals(True)
+        cmb.clear()
+        voices = catalog.voices_for(engine, lang)
+        several = len({v.engine for v in voices}) > 1
+        for v in voices:
+            own = v.source == "user"
+            if v.native(lang):
+                label = tr("{name} · eigene", name=v.name) if own else v.name
+                if several and v.engine == catalog.FALLBACK_ENGINE:
+                    label += " · Libra-TTS"
+            elif own:
+                label = tr("{name} – Muttersprache {language} · eigene", name=v.name, language=langs.name(v.lang))
+            else:
+                label = tr("{name} – Muttersprache {language}", name=v.name, language=langs.name(v.lang))
+            cmb.addItem(label, v.id)
+            cmb.setItemData(cmb.count() - 1, v.description, Qt.ToolTipRole)
+        if not voices:
+            cmb.addItem(tr("(keine Stimme installiert)"), "")
+        cur = catalog.voice_for(engine, lang, self.s.voices.get(lang, ""))
+        cmb.setCurrentIndex(max(0, cmb.findData(cur.id) if cur else 0))
+        cmb.blockSignals(False)
         edef = catalog.ENGINES.get(engine)
-        lang_names = {"de": tr("Deutsch"), "en": tr("Englisch"), "zh": tr("Chinesisch"), "ja": tr("Japanisch"),
-                      "ko": tr("Koreanisch")}
-        for cmb, lang, attr in ((self.cmb_voice_de, "de", "voice_de"), (self.cmb_voice_en, "en", "voice_en")):
-            cmb.blockSignals(True)
-            cmb.clear()
-            voices = catalog.voices_for(engine, lang)
-            for v in voices:
-                own = v.source == "user"
-                if v.lang == lang:
-                    label = tr("{name} · eigene", name=v.name) if own else v.name
-                else:
-                    native = lang_names.get(v.lang, v.lang)
-                    if own:
-                        label = tr("{name} – Muttersprache {language} · eigene", name=v.name, language=native)
-                    else:
-                        label = tr("{name} – Muttersprache {language}", name=v.name, language=native)
-                cmb.addItem(label, v.id)
-                cmb.setItemData(cmb.count() - 1, v.description, Qt.ToolTipRole)
-            if not voices:
-                cmb.addItem(tr("(keine Stimme installiert)"), "")
-            cur = getattr(self.s, attr)
-            i = cmb.findData(cur)
-            if i < 0:
-                dv = catalog.default_voice(engine, lang)
-                i = cmb.findData(dv.id) if dv else 0
-            cmb.setCurrentIndex(max(0, i))
-            cmb.blockSignals(False)
         cloning = bool(edef and edef.supports_cloning)
         self.btn_add_voice.setVisible(cloning)
         self.act_voice_clone.setEnabled(cloning)
         show_express = bool(edef and "expressiveness" in edef.tunables)
         self.cmb_express.setVisible(show_express)
         self.lbl_express.setVisible(show_express)
-        self._update_voice_rows()
         self._update_voice_desc()
 
-    def _update_voice_rows(self) -> None:
-        lang = self.cmb_lang.currentData()
-        self.row_de.setEnabled(lang in ("auto", "de"))
-        self.row_en.setEnabled(lang in ("auto", "en"))
-
     def _update_voice_desc(self) -> None:
-        parts = []
-        lang = self.cmb_lang.currentData()
-        for l, cmb in (("de", self.cmb_voice_de), ("en", self.cmb_voice_en)):
-            if lang not in ("auto", l):
-                continue
-            v = catalog.voice_by_id(cmb.currentData() or "")
-            if v:
-                m = catalog.model_by_id(v.model)
-                parts.append(tr("{lang}: {description} · Modell: {model}", lang="DE" if l == "de" else "EN",
-                                description=v.description, model=m.name if m else v.model))
-        self.lbl_voice_desc.setText("\n".join(parts))
+        lang = self.cmb_voice_lang.currentData()
+        v = catalog.voice_by_id(self.cmb_voice.currentData() or "")
+        if v:
+            m = catalog.model_by_id(v.model)
+            text = tr("{description} · Modell: {model}", description=v.description, model=m.name if m else v.model)
+        elif catalog.engine_for(self.s.engine, lang) == catalog.FALLBACK_ENGINE:
+            text = tr("Für {language} wird das Modell Libra-TTS benötigt (rund 1 GB). Bitte unter „Modelle“ herunterladen.",
+                      language=langs.name(lang))
+        else:
+            text = ""
+        self.lbl_voice_desc.setText(text)
         QTimer.singleShot(0, self._fit_wrapped_labels)
 
     def _fit_wrapped_labels(self) -> None:
@@ -707,35 +731,26 @@ class MainWindow(QMainWindow):
             if h > 0:
                 lab.setMinimumHeight(h)
 
-    def load_args_for_engine(self, engine: str, needed_roles: list[str] | None = None) -> dict:
-        if engine == "qwen3":
-            models = {}
-            for m in catalog.models_for_engine("qwen3"):
-                if catalog.is_installed(m):
-                    models[m.role] = str(m.local_dir)
-            return {"models": models, "device": self.s.device, "precision": self.s.precision, "preload": needed_roles or ["base"]}
-        return {}
-
-    def test_voice(self, lang: str) -> None:
+    def test_voice(self, *_) -> None:
         if self.ctrl.running:
             QMessageBox.information(self, APP_NAME, tr("Der Stimmtest ist während einer laufenden Umwandlung nicht möglich."))
             return
-        cmb = self.cmb_voice_de if lang == "de" else self.cmb_voice_en
-        v = catalog.voice_by_id(cmb.currentData() or "")
+        lang = self.cmb_voice_lang.currentData()
+        v = catalog.voice_by_id(self.cmb_voice.currentData() or "")
         if v is None:
             QMessageBox.warning(self, APP_NAME, tr("Keine Stimme ausgewählt bzw. installiert. Bitte zuerst in der Modellverwaltung ein Modell installieren."))
             return
         if not runtime.status().installed:
             QMessageBox.warning(self, APP_NAME, tr("Die TTS-Laufzeit ist noch nicht installiert. Bitte die Modellverwaltung öffnen."))
             return
-        btn = self.btn_test_de if lang == "de" else self.btn_test_en
+        btn = self.btn_test_voice
         btn.setEnabled(False)
         btn.setText("…")
         self.statusBar().showMessage(tr("Hörprobe wird erzeugt … (beim ersten Mal wird das Modell geladen)"))
         role = catalog.model_by_id(v.model).role
         task = TaskRunner(
-            synth_preview, self.client, self.ctrl.busy_lock, v.engine, self.load_args_for_engine(v.engine, [role]), v.spec,
-            PREVIEW_TEXT[lang], lang, self.s.speed, parent=self,
+            synth_preview, self.client, self.ctrl.busy_lock, v.engine, catalog.load_args(v.engine, self.s, [role]), v.spec,
+            langs.PREVIEW[lang], lang, self.s.speed, parent=self,
         )
 
         def done(path):
@@ -763,7 +778,7 @@ class MainWindow(QMainWindow):
         if str(dev).startswith("cuda"):
             dev_txt = f"GPU (CUDA {i.get('cuda_version', '')})"
         else:
-            dev_txt = tr("CPU – deutlich langsamer!") if i.get("engine") == "qwen3" else "CPU"
+            dev_txt = tr("CPU – deutlich langsamer!") if i.get("engine") in ("qwen3", "libra") else "CPU"
         eng = catalog.ENGINES.get(i.get("engine", ""), None)
         self.lbl_engine_state.setText(tr(
             "TTS-Engine: {engine}\n"
@@ -1092,9 +1107,7 @@ class MainWindow(QMainWindow):
                 if interactive:
                     QMessageBox.information(self, APP_NAME, tr("Die Warteschlange ist leer. Bitte Dateien hinzufügen oder Text eingeben."))
                 return "empty"
-        if not runtime.status().installed or not any(
-            catalog.is_installed(m) for m in catalog.models_for_engine(self.s.engine)
-        ):
+        if not runtime.status().installed or not catalog.engine_ready(self.s.engine, self.s.language):
             if not interactive:
                 return "not_ready"
             r = QMessageBox.question(
@@ -1248,8 +1261,7 @@ class MainWindow(QMainWindow):
         self.btn_load_preview.setEnabled(has_sel)
         self.btn_apply_cleanup.setEnabled(self._preview_item is not None)
         self.btn_discard_edit.setEnabled(self._preview_item is not None and self._preview_item.text_override is not None)
-        self.btn_test_de.setEnabled(not running)
-        self.btn_test_en.setEnabled(not running)
+        self.btn_test_voice.setEnabled(not running)
         self.cmb_engine.setEnabled(not running)
         self.drop_hint.setVisible(not self.queue.items)
 
@@ -1274,10 +1286,30 @@ class MainWindow(QMainWindow):
         QDesktopServices.openUrl(QUrl.fromLocalFile(str(p)))
 
     # ================================================================ Dialoge
-    def open_models(self) -> None:
+    def offer_language_model(self) -> None:
+        """Nach dem Update von Version 3: einmalig das Modell für die neuen Sprachen anbieten."""
+        m = catalog.model_by_id("libra-tts")
+        if catalog.is_installed(m) or self.s.extra.get("libra_offered"):
+            return
+        self.s.extra["libra_offered"] = True
+        self.s.save()
+        r = QMessageBox.question(
+            self,
+            APP_NAME,
+            tr(
+                "Neu: Texte können jetzt in allen elf Sprachen der Oberfläche vorgelesen werden.\n\nFür Hindi, Arabisch, Bengalisch und Urdu "
+                "wird einmalig das Modell Libra-TTS heruntergeladen (rund 1 GB). Jetzt herunterladen?"
+            ),
+        )
+        if r == QMessageBox.Yes:
+            self.open_models(download=m)
+
+    def open_models(self, *_, download: catalog.ModelDef | None = None) -> None:
         from .dialogs.models import ModelManagerDialog
 
         dlg = ModelManagerDialog(self, self.s, self.client, self.ctrl)
+        if download is not None:
+            QTimer.singleShot(0, lambda: dlg.download_model(download))
         dlg.exec()
         self.refresh_engine_and_voices()
         self._ui_changed()
@@ -1310,7 +1342,6 @@ class MainWindow(QMainWindow):
                 self.tray.hide()
             if dlg.engine_settings_changed and not self.ctrl.running:
                 self.client.stop()
-                self.client.loaded = {}
 
     def open_remote(self) -> None:
         from .dialogs.remote import RemoteDialog

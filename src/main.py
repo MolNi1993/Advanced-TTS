@@ -167,6 +167,8 @@ def main() -> int:
                 )
                 ModelManagerDialog(win, settings, win.client, win.ctrl, first_run=True).exec()
                 win.refresh_engine_and_voices()
+            elif "--no-setup" not in sys.argv and "--tray" not in sys.argv:
+                win.offer_language_model()
             args = [a for a in sys.argv[1:] if not a.startswith("--")]
             if args:
                 from pathlib import Path

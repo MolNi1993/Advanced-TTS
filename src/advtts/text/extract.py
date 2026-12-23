@@ -38,15 +38,20 @@ def extract_document(
     except OSError as e:
         raise ExtractionError(tr("Auf „{name}“ kann nicht zugegriffen werden.", name=path.name), repr(e)) from e
 
+    def ocr_languages() -> str:
+        from .ocr import languages_for
+
+        return languages_for(settings.language) if settings.ocr_languages == "auto" else settings.ocr_languages
+
     def tess():
         from .ocr import TesseractOCR
 
-        return TesseractOCR(settings.tesseract_path, settings.ocr_languages)
+        return TesseractOCR(settings.tesseract_path, ocr_languages())
 
     def handwriting():
         from .ocr import make_handwriting_ocr
 
-        return make_handwriting_ocr(settings.tesseract_path, settings.ocr_languages)
+        return make_handwriting_ocr(settings.tesseract_path, ocr_languages())
 
     try:
         if ext == ".txt":

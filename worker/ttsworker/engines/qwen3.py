@@ -18,11 +18,12 @@ import time
 import numpy as np
 
 from ..server import WorkerError, _is_oom
-from . import BaseEngine, expected_seconds, plausibility, write_wav
+from . import BaseEngine, density, expected_seconds, plausibility, write_wav
 
 log = logging.getLogger("ttsworker.qwen3")
 
-LANG_NAMES = {"de": "German", "en": "English"}
+LANG_NAMES = {"de": "German", "en": "English", "fr": "French", "es": "Spanish", "pt": "Portuguese", "ru": "Russian", "zh": "Chinese",
+              "it": "Italian", "ja": "Japanese", "ko": "Korean"}
 TOKENS_PER_SECOND = 12.5
 
 
@@ -208,9 +209,9 @@ class Qwen3Engine(BaseEngine):
         voice = batch[0]["voice"]
         texts = [it["text"] for it in batch]
         langs = [LANG_NAMES.get(it.get("lang", "de"), "Auto") for it in batch]
-        max_chars = max(len(t) for t in texts)
-        max_new = int(TOKENS_PER_SECOND * (max_chars / 7.0 + 5.0)) + 24
-        kwargs = dict(max_new_tokens=min(max_new, 4096))
+        # Obergrenze der Tokens je Text aus der erwarteten Sprechdauer
+        limits = [min(4096, int(TOKENS_PER_SECOND * (len(it["text"]) / density(it.get("lang", "de")) / 7.0 + 5.0)) + 24) for it in batch]
+        kwargs = dict(max_new_tokens=max(limits))
         for k in ("temperature", "top_p", "top_k", "repetition_penalty"):
             if k in gen_opts and gen_opts[k] is not None:
                 kwargs[k] = gen_opts[k]
@@ -225,8 +226,7 @@ class Qwen3Engine(BaseEngine):
         if fast is not None:
             outs = []
             g = {k: kwargs[k] for k in ("temperature", "top_p", "top_k", "repetition_penalty") if k in kwargs}
-            for t, lg in zip(texts, langs):
-                n_tok = min(4096, int(TOKENS_PER_SECOND * (len(t) / 7.0 + 5.0)) + 24)
+            for t, lg, n_tok in zip(texts, langs, limits):
                 if kind == "custom":
                     wavs, sr = fast.generate_custom_voice(text=t, speaker=voice["speaker"], language=lg, instruct=voice.get("instruct") or None, max_new_tokens=n_tok, **g)
                 else:
@@ -292,7 +292,8 @@ class Qwen3Engine(BaseEngine):
             elapsed = time.time() - t0
             for it, (wav, sr) in zip(batch, outs):
                 dur = len(wav) / sr
-                problem = plausibility(it["text"], dur)
+                lang = it.get("lang", "de")
+                problem = plausibility(it["text"], dur, lang)
                 attempt = 0
                 best = (wav, sr, problem)
                 while problem and attempt < max_retries and not cancel_flag.is_set():
@@ -306,8 +307,8 @@ class Qwen3Engine(BaseEngine):
                             break
                         raise
                     dur2 = len(wav2) / sr2
-                    p2 = plausibility(it["text"], dur2)
-                    if p2 is None or abs(dur2 - expected_seconds(it["text"])) < abs(len(best[0]) / best[1] - expected_seconds(it["text"])):
+                    p2 = plausibility(it["text"], dur2, lang)
+                    if p2 is None or abs(dur2 - expected_seconds(it["text"], lang)) < abs(len(best[0]) / best[1] - expected_seconds(it["text"], lang)):
                         best = (wav2, sr2, p2)
                     problem = p2
                     dur = dur2

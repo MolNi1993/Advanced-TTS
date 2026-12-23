@@ -1,8 +1,8 @@
 # Testbericht – Advanced TTS
 
-Abschnitte 1–5 stammen aus den Tests der Version 1 (damals „TextToMP3“ 1.0.0); die Sprach- und
-Audio-Engine ist seitdem unverändert. Die Tests der Version 2 (damals „ADV TTS“) stehen in Abschnitt 6, die der
-Version 3 in Abschnitt 7.
+Abschnitte 1–5 stammen aus den Tests der Version 1 (damals „TextToMP3“ 1.0.0); Qwen3-TTS und die
+Audioverarbeitung sind seitdem unverändert. Die Tests der Version 2 (damals „ADV TTS“) stehen in Abschnitt 6, die der
+Version 3 in Abschnitt 7 und die der Version 4 (elf Vorlesesprachen, Libra-TTS) in Abschnitt 8.
 
 Testsystem: Windows 11 Pro 25H2 (Build 26200), AMD Ryzen 9 3900X, 64 GB RAM,
 NVIDIA GeForce RTX 3090 (24 GB, Treiber 616.92), TTS-Laufzeit Python 3.12 + PyTorch 2.8.0 (CUDA 12.8).
@@ -169,9 +169,45 @@ RTX 3090 gesprochen, MP3 über die Schnittstelle abgeholt und mit der Datei auf 
 **Oberfläche:** Kontrollkästchen ohne Haken waren unter Windows im hellen Design kaum zu erkennen, Pfeile in Auswahl- und
 Zahlenfeldern wurden verzerrt gezeichnet; beides ist behoben.
 
-## 8. Bekannte Einschränkungen
+## 8. Version 4.0.0
+
+**Geschwindigkeit und VRAM von Libra-TTS** (RTX 3090, bf16): 22 Aufnahmen in elf Sprachen, 535 s Audio in 111 s, also rund 4,8× schneller
+als Echtzeit, ohne nennenswerten Unterschied zwischen den Sprachen. Modell laden 1–3 s, höchstens 1,6 GB VRAM. Zusammen mit beiden
+Qwen3-Modellen sind 9,6 GB belegt; bei weniger als 10 GB VRAM hält die App nur eine Engine gleichzeitig geladen.
+
+**Verständlichkeit:** je Sprache fünf Sätze mit zwei Stimmen, mit Whisper und MMS-1B zurückerkannt. Ergebnisse je Sprache in
+[`MODELLE.md`](MODELLE.md). Kein Satz fehlte und keiner war abgeschnitten. Aussprache und Klang wurden nicht von Muttersprachlern beurteilt.
+
+**Spracherkennung und Textaufbereitung** (`tests/language_test.py`, 69 Prüfungen, auf Windows 11 und Linux bestanden): Erkennung je Absatz
+und Satz, Satzenden für Chinesisch, Hindi, Bengalisch, Arabisch und Urdu, Zahlen, Daten, Uhrzeiten, Beträge und Einheiten in allen elf
+Sprachen, indische, bengalische und arabische Ziffern, Textdateien in kyrillischen, chinesischen und arabischen Windows-Zeichensätzen,
+Aussprachewörterbuch, Übernahme der Stimmen aus Version 3.
+
+**Texterkennung in gescannten PDFs** (`tests/ocr_test.py`, je zwei Seiten in 11 und 16 Punkt, Sprache nicht vorgegeben): in allen elf
+Sprachen richtig erkannt. Gefundene und behobene Fehler:
+* Tesseract übersprang oder verdrehte auf chinesischen, bengalischen und arabischen Seiten je nach Schriftgröße ganze Zeilen
+  (Chinesisch in 16 Punkt: nur 39 % des Textes gelesen). Seiten in chinesischer, indischer und arabischer Schrift werden jetzt
+  mehrmals gelesen (verkleinert und mit anderer Seitenanalyse) und zeilenweise zusammengeführt. Das dauert je Seite einige Sekunden länger.
+* Kurze oder gemischte Seiten wurden vereinzelt der falschen Schrift zugeordnet; im Zweifel entscheidet jetzt eine Leseprobe.
+* Das Hindi-Satzzeichen „।“ kam als „|“ an, die Sätze wurden dadurch nicht getrennt.
+
+Übereinstimmung der Zeichen auf 90 Seiten mit Windows-Schriften (9 bis 19 Punkt, 300 dpi): Hindi 99,9 %, Urdu 99,7 %, Arabisch 99,2 %,
+Chinesisch 99,0 %, Bengalisch 98,7 %; schlechteste Seite 96 %.
+
+**Fernzugriff** (`tests/remote_test.py`, 56 Prüfungen, auf Windows 11 und Linux bestanden): Sprachen und Stimmen je Sprache über die
+Schnittstelle, die alten Felder für Version 1 der Handy-App werden weiter bedient. Handy-App im Emulator (Android 15): öffentliche und
+private Ausgabe je 32 von 32 Prüfungen, darunter Update von Version 1 mit erhaltener Kopplung und Stimmenwahl für Hindi.
+
+**Gebautes Programm auf dem Testsystem** (`tests/remote_exe_test.py`): Text in elf Sprachen gesendet, jede Sprache richtig erkannt, mit
+Qwen3-TTS und Libra-TTS auf der RTX 3090 gesprochen, elf MP3-Dateien in 40 s.
+
+**Installer:** Version 3.0.0 installiert, Version 4.0.0 darüber installiert (gleicher Ordner), erster Start, vollständige Deinstallation.
+
+## 9. Bekannte Einschränkungen
 
 * Handschrift-OCR (Samsung Notes) ist naturgemäß fehleranfällig; Text vor der Umwandlung in der Vorschau prüfen.
 * Die Lesereihenfolge sehr komplexer PDF-Layouts (Tabellen, verschachtelte Spalten) kann von der
   Original-Optik abweichen – Korrektur in der Textvorschau möglich.
+* Mehrspaltige gescannte Seiten in chinesischer, indischer oder arabischer Schrift werden nicht zuverlässig Spalte für Spalte gelesen
+  (lateinische und kyrillische schon); die Reihenfolge lässt sich in der Textvorschau korrigieren.
 * Gesperrte (verschlüsselte) Samsung-Notizen und kennwortgeschützte PDFs können nicht gelesen werden.

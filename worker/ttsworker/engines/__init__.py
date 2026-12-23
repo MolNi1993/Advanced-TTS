@@ -30,13 +30,21 @@ def write_wav(path: str, audio: np.ndarray, sr: int) -> float:
     return len(a) / sr
 
 
-def expected_seconds(text: str) -> float:
-    return max(0.6, len(text) / 14.0)
+# Zeichen je Sekunde im Verhältnis zu Deutsch/Englisch (rund 14); Chinesisch schreibt z. B. eine Silbe je Zeichen
+_DENSITY = {"zh": 0.31, "ja": 0.36, "ko": 0.42, "ar": 0.7, "hi": 0.84, "bn": 0.91, "ur": 0.89}
 
 
-def plausibility(text: str, seconds: float) -> str | None:
+def density(lang: str) -> float:
+    return _DENSITY.get(lang, 1.0)
+
+
+def expected_seconds(text: str, lang: str = "de") -> float:
+    return max(0.6, len(text) / (14.0 * density(lang)))
+
+
+def plausibility(text: str, seconds: float, lang: str = "de") -> str | None:
     """Prüft, ob die erzeugte Audiodauer zur Textlänge passt."""
-    n = len(text)
+    n = len(text) / density(lang)
     if seconds <= 0.05:
         return "leer"
     if seconds > n / 6.0 + 4.0:

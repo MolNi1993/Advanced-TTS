@@ -23,6 +23,7 @@ from .. import APP_SHORT, paths
 from ..audio.assembler import StreamingAssembler
 from ..audio.encode import EncodeError, encode_mp3, find_ffmpeg
 from ..i18n import N_, tr
+from ..langs import CHARS_PER_SECOND, name as lang_name
 from ..settings import Settings
 from ..text.cleanup import CleanupOptions, clean_text
 from ..text.extract import extract_document
@@ -38,8 +39,6 @@ log = logging.getLogger(__name__)
 
 # Warnung, die zusätzlich als Meldungsfenster erscheint (siehe MainWindow._warn)
 CPU_WARNING = N_("Keine CUDA-fähige GPU verfügbar – die Sprachsynthese läuft auf der CPU und ist deutlich langsamer.")
-
-CHARS_PER_SECOND = {"de": 14.0, "en": 15.0}
 
 
 class ItemCancelled(Exception):
@@ -126,6 +125,8 @@ class BatchProcessor:
         self.paused = False
         self.rate_chars_per_sec: float | None = None  # gemessene Synthesegeschwindigkeit
         self.started = 0.0
+        self._t_synth = 0.0  # Sprechzeit und Zeichen des laufenden Dokuments (für die Restzeit)
+        self._chars_done = 0
 
     # ------------------------------------------------------------ Steuerung
     def pause(self) -> None:
@@ -270,6 +271,7 @@ class BatchProcessor:
             lexicon=self.lexicon if self.s.use_lexicon else None,
             split_mode=self.s.split_mode,
             split_chars=self.s.split_chars,
+            fallback_language=self.s.ui_language if self.s.ui_language in CHARS_PER_SECOND else "de",
         )
         if not plan.chunks:
             raise UserError(tr("Im Text wurde nichts Sprechbares gefunden."))
@@ -294,13 +296,19 @@ class BatchProcessor:
         for lg, v in voices.items():
             log.info("Stimme %s: %s (%s)", lg, v.id, v.model)
 
-        # 4) Engine laden
-        self._ensure_engine(item, voices)
-        self._checkpoint()
-
-        # 5) Synthese
-        self._set(item, M.SYNTH)
-        wav_paths = self._synthesize(item, plan.chunks, voices, tmp)
+        # 4) und 5) Je Engine: Modell laden, dann alle Abschnitte ihrer Sprachen sprechen. So wird bei
+        # gemischten Texten auch mit wenig Grafikspeicher höchstens einmal je Engine geladen.
+        wav_paths = [tmp / f"chunk_{c.index:05d}.wav" for c in plan.chunks]
+        self._t_synth, self._chars_done = 0.0, 0
+        for engine in dict.fromkeys(voices[c.lang].engine for c in plan.chunks):
+            mine = {lg: v for lg, v in voices.items() if v.engine == engine}
+            self._ensure_engine(item, list(mine.values()))
+            self._checkpoint()
+            self._set(item, M.SYNTH)
+            self._synthesize(item, plan.chunks, [c for c in plan.chunks if c.lang in mine], mine, wav_paths)
+        missing = [p for p in wav_paths if not p.exists()]
+        if missing:
+            raise UserError(tr("{n} Textabschnitte konnten nicht erzeugt werden.", n=len(missing)))
 
         # 6) Zusammensetzen
         self._set(item, M.ENCODING)
@@ -338,7 +346,7 @@ class BatchProcessor:
             if total == 1:
                 name = base_name
             else:
-                suffix = f" - Teil {seg.index + 1:02d}"
+                suffix = " - " + sanitize_filename(tr("Teil {n}", n=f"{seg.index + 1:02d}"))
                 if seg.title:
                     suffix += " - " + sanitize_filename(seg.title)[:60]
                 name = base_name + suffix
@@ -366,54 +374,45 @@ class BatchProcessor:
         return default_output_dir()
 
     def _voice_for(self, lang: str) -> catalog.Voice:
-        vid = self.s.voice_de if lang == "de" else self.s.voice_en
-        v = catalog.voice_by_id(vid) if vid else None
-        if v is not None and v.engine != self.s.engine:
-            v = None
-        if v is not None:
-            m = catalog.model_by_id(v.model)
-            if m is None or not catalog.is_installed(m):
-                log.warning("Gewählte Stimme %s benötigt nicht installiertes Modell %s", v.id, v.model)
-                v = None
+        want = self.s.voices.get(lang, "")
+        v = catalog.voice_for(self.s.engine, lang, want)
         if v is None:
-            v = catalog.default_voice(self.s.engine, lang)
-        if v is None:
+            if catalog.engine_for(self.s.engine, lang) == catalog.FALLBACK_ENGINE:
+                raise UserError(
+                    tr(
+                        "Für {language} wird das Modell Libra-TTS benötigt (rund 1 GB). Bitte unter „Modelle“ herunterladen.",
+                        language=lang_name(lang),
+                    )
+                )
             raise UserError(
                 tr(
                     "Für die gewählte TTS-Engine ist kein Modell bzw. keine Stimme installiert. "
                     "Bitte unter „Modelle“ das Modell herunterladen."
                 )
             )
+        if want and v.id != want:
+            log.warning("Gewählte Stimme %s ist nicht verfügbar – %s wird verwendet", want, v.id)
         return v
 
-    def _load_args(self, voices: dict[str, catalog.Voice]) -> dict:
-        if self.s.engine == "qwen3":
-            models = {}
-            for mid in ("qwen3-base-1.7b", "qwen3-custom-1.7b"):
-                m = catalog.model_by_id(mid)
-                if m and catalog.is_installed(m):
-                    models[m.role] = str(m.local_dir)
-            needed = sorted({catalog.model_by_id(v.model).role for v in voices.values()})
-            return {"models": models, "device": self.s.device, "precision": self.s.precision, "preload": needed}
-        return {}
-
-    def _ensure_engine(self, item: M.JobItem, voices: dict[str, catalog.Voice]) -> None:
+    def _ensure_engine(self, item: M.JobItem, voices: list[catalog.Voice]) -> str:
+        """Lädt die Engine der übergebenen Stimmen (alle von derselben Engine)."""
+        engine = voices[0].engine
         prev = item.status
         try:
             if not self.client.is_alive():
                 self._set(item, M.LOADING)
                 self.cb.status(tr("TTS-Laufzeit wird gestartet …"))
                 hello = self.client.start()
-                if not hello.get("cuda_available") and self.s.engine == "qwen3":
+                if not hello.get("cuda_available") and engine == "qwen3":
                     self.cb.warning(tr(CPU_WARNING))
-            args = self._load_args(voices)
-            if not self.client.loaded or self.client.loaded.get("engine") != self.s.engine:
+            args = catalog.load_args(engine, self.s, sorted({catalog.model_by_id(v.model).role for v in voices}))
+            if engine not in self.client.engines:
                 self._set(item, M.LOADING)
                 self.cb.status(tr("TTS-Modell wird geladen …"))
-            info = self.client.ensure_engine(self.s.engine, args)
+            info = self.client.ensure_engine(engine, args)
             self.cb.engine_info({**self.client.hello, **info})
-            for v in voices.values():
-                self.client.request("prepare_voice", {"engine": self.s.engine, "voice": v.spec}, timeout=600)
+            for v in voices:
+                self.client.request("prepare_voice", {"engine": engine, "voice": v.spec}, timeout=600)
         except WorkerUnavailable as e:
             raise UserError(tr("{error} Bitte unter „Modelle“ die TTS-Laufzeit installieren.", error=str(e))) from e
         except WorkerRequestError as e:
@@ -424,6 +423,7 @@ class BatchProcessor:
             if item.status == M.LOADING:
                 item.status = prev
         self.cb.status("")
+        return engine
 
     @staticmethod
     def _explain(e: WorkerRequestError) -> str:
@@ -437,15 +437,16 @@ class BatchProcessor:
             return tr("CUDA-Fehler bei der Sprachsynthese: {message}", message=e.message)
         return e.message
 
-    def _synthesize(self, item: M.JobItem, chunks: list[Chunk], voices: dict, tmp: Path) -> list[Path]:
-        wav_paths = [tmp / f"chunk_{c.index:05d}.wav" for c in chunks]
-        pending = [c for c in chunks]
-        batch_size = self.s.batch_size if self.s.engine == "qwen3" else 1
+    def _synthesize(self, item: M.JobItem, chunks: list[Chunk], todo: list[Chunk], voices: dict, wav_paths: list[Path]) -> None:
+        """Spricht die Abschnitte „todo“ (alle mit derselben Engine); chunks sind alle Abschnitte des Dokuments."""
+        pending = list(todo)
+        engine = next(iter(voices.values())).engine
+        # Libra-TTS rechnet auf der GPU in größeren Stapeln kaum langsamer als einzeln
+        batch_size = {"qwen3": self.s.batch_size, "libra": max(8, self.s.batch_size)}.get(engine, 1)
         req_size = max(batch_size * 2, 4)
         crash_retries = 0
         oom_mode = False
-        t_synth = time.monotonic()
-        chars_done = 0
+        t_synth = time.monotonic() - self._t_synth  # Sprechzeit der vorherigen Engine mitzählen
         while pending:
             self._checkpoint()
             group = pending[:req_size]
@@ -456,16 +457,15 @@ class BatchProcessor:
             done_ids: set[int] = set()
 
             def on_event(msg, _group=group):
-                nonlocal chars_done
                 if msg.get("event") == "item_done":
                     cid = int(msg["item_id"])
                     done_ids.add(cid)
                     item.chunks_done += 1
                     ch = chunks[cid]
-                    chars_done += len(ch.text)
-                    elapsed = time.monotonic() - t_synth
-                    if elapsed > 2 and chars_done > 0:
-                        self.rate_chars_per_sec = chars_done / elapsed
+                    self._chars_done += len(ch.text)
+                    self._t_synth = time.monotonic() - t_synth
+                    if self._t_synth > 2:
+                        self.rate_chars_per_sec = self._chars_done / self._t_synth
                     if msg.get("warning"):
                         log.warning("Abschnitt %d: Auffällige Audiodauer (%s) – bester Versuch wird verwendet", cid, msg["warning"])
                     self.cb.item_changed(item)
@@ -475,7 +475,7 @@ class BatchProcessor:
 
             opts = {"batch_size": 1 if oom_mode else batch_size, "retries": 2, "seed": 1234 + item.id}
             try:
-                res = self.client.request("synth", {"engine": self.s.engine, "items": items, "options": opts}, timeout=None, on_event=on_event)
+                res = self.client.request("synth", {"engine": engine, "items": items, "options": opts}, timeout=None, on_event=on_event)
                 if res.get("oom_downgrades"):
                     log.warning("%d OOM-Rückfälle in diesem Stapel", res["oom_downgrades"])
             except WorkerRequestError as e:
@@ -492,7 +492,7 @@ class BatchProcessor:
                 if crash_retries > 2:
                     raise UserError(tr("Der TTS-Prozess ist wiederholt abgestürzt. Details im Debug-Protokoll."), str(e)) from e
                 self.client.stop(force=True)
-                self._ensure_engine(item, voices)
+                self._ensure_engine(item, list(voices.values()))
                 self._set(item, M.SYNTH)
                 pending = [c for c in pending if c.index not in done_ids]
                 continue
@@ -501,10 +501,6 @@ class BatchProcessor:
                 self._checkpoint()
             if res.get("cancelled"):
                 self._checkpoint()
-        missing = [p for p in wav_paths if not p.exists()]
-        if missing:
-            raise UserError(tr("{n} Textabschnitte konnten nicht erzeugt werden.", n=len(missing)))
-        return wav_paths
 
     def eta_seconds(self) -> float | None:
         item = self.current

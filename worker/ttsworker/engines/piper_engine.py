@@ -64,7 +64,7 @@ class PiperEngine(BaseEngine):
                 parts.append(np.zeros(int(sr * 0.25), dtype=np.float32))
             audio = np.concatenate(parts) if parts else np.zeros(0, np.float32)
             dur = write_wav(it["out"], audio, sr)
-            warn = plausibility(it["text"], dur)
+            warn = plausibility(it["text"], dur, it.get("lang", "de"))
             res = {"item_id": it["id"], "duration": dur, "seconds": round(time.time() - t0, 3), "warning": warn}
             results.append(res)
             self.server.event(req_id, "item_done", **res)

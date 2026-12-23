@@ -1,6 +1,7 @@
 """Prüft die gebaute Advanced-TTS.exe samt echter Sprachausgabe über den Fernzugriff (nur auf dem eigenen Rechner erreichbar).
 
-Aufruf: python tests/remote_exe_test.py <Advanced-TTS.exe> <Datenordner mit models und runtime> <Arbeitsordner>
+Aufruf: python tests/remote_exe_test.py <Advanced-TTS.exe> <Datenordner mit models und runtime> <Arbeitsordner> [Ordner mit Libra-TTS]
+Mit Libra-TTS wird zusätzlich in jeder der elf Sprachen ein Text vorgelesen.
 """
 import hashlib
 import http.client
@@ -18,13 +19,28 @@ from urllib.parse import quote
 exe, data, work = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
 PORT = 48790
 home = work / "home"
-for link in ("models", "runtime"):
-    if (home / link).exists():
-        os.rmdir(home / link)  # nur die Verknüpfung, nicht den Inhalt
+libra = Path(sys.argv[4]) if len(sys.argv) > 4 else data / "models" / "libra-tts"
+# Verknüpfungen auf Laufzeit und Modelle: beim Aufräumen immer nur die Verknüpfung entfernen, nie den Inhalt
+LINKS = {home / "runtime": data / "runtime", **{home / "models" / d.name: d for d in (data / "models").iterdir() if d.is_dir() and d.name != "libra-tts"}}
+if libra.is_dir():
+    LINKS[home / "models" / "libra-tts"] = libra
+
+
+def unlink():
+    for link in LINKS:
+        try:
+            if link.exists():
+                os.rmdir(link)
+        except OSError as e:
+            sys.exit(f"Verknüpfung bleibt: {e}")
+
+
+unlink()
 shutil.rmtree(work, ignore_errors=True)
 (home / "remote").mkdir(parents=True)
-for link in ("models", "runtime"):
-    subprocess.run(["cmd", "/c", "mklink", "/J", str(home / link), str(data / link)], check=True, capture_output=True)
+(home / "models").mkdir()
+for link, target in LINKS.items():
+    subprocess.run(["cmd", "/c", "mklink", "/J", str(link), str(target)], check=True, capture_output=True)
 token = secrets.token_urlsafe(32)
 (home / "settings.json").write_text(json.dumps({"remote_enabled": True, "remote_port": PORT, "output_dir": str(work / "mp3"), "first_run_done": True}), encoding="utf-8")
 (home / "remote/devices.json").write_text(json.dumps({"server_id": "exe-test", "devices": [
@@ -73,13 +89,27 @@ try:
     st, mp3 = req("GET", "/files/" + i["outputs"][0]["key"])
     ok = i["status"] == "done" and st == 200 and mp3 == (work / "mp3" / i["outputs"][0]["name"]).read_bytes() and i["seconds"] >= 5
     print("MP3", i["outputs"][0]["name"], len(mp3), "OK" if ok else "FEHLER", flush=True)
+    if libra.is_dir():
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+        from advtts.langs import CODES, PREVIEW
+
+        t0 = time.time()
+        for lg in CODES:
+            st, d = req("POST", "/text", json.dumps({"name": f"Sprache {lg}", "text": PREVIEW[lg], "start": True, "upload_id": f"lang-{lg}"}).encode())
+            ok = ok and st == 200
+        while time.time() - t0 < 600:
+            s = json.loads(req("GET", "/state")[1])
+            if not s["running"] and all(i["status"] in ("done", "error") for i in s["items"]) and len(s["items"]) == 1 + len(CODES):
+                break
+            time.sleep(0.5)
+        for lg, i in zip(CODES, s["items"][1:]):
+            good = i["status"] == "done" and i["lang"] == lg and i["seconds"] >= 3
+            ok = ok and good
+            print(f"  {lg}: erkannt {i['lang']}, {i['seconds']} s Audio", "OK" if good else f"FEHLER {i['status']} {i['error']}", flush=True)
+        print(f"Elf Sprachen in {time.time() - t0:.0f} s", flush=True)
     rc = 0 if ok else 1
 finally:
     subprocess.run(["taskkill", "/PID", str(p.pid), "/T", "/F"], capture_output=True)
     time.sleep(2)
-    for link in ("models", "runtime"):
-        try:
-            os.rmdir(home / link)
-        except OSError as e:
-            print("Verknüpfung bleibt:", e)
+    unlink()
 sys.exit(rc)

@@ -16,6 +16,7 @@ $defs = @(
   "/DAppName=$name", "/DAppShort=$(Info 'advtts.APP_SHORT')", "/DAppVersion=$(Info 'advtts.APP_VERSION')", "/DAppExe=$(Info 'advtts.APP_EXE')",
   "/DAppPublisher=$(Info 'advtts.APP_PUBLISHER')", "/DAppUserModel=$(Info 'advtts.APP_ID')", "/DAppUrl=$(Info "advtts.EDITION['source_url']")",
   "/DAppGuid=$(Info "advtts.EDITION['installer_id']")", "/DSetupName=$(Info "advtts.EDITION['installer_name'].format(version=advtts.APP_VERSION)")",
+  "/DReplacesId=$(Info "advtts.EDITION['replaces_id']")", "/DReplacesWindow=$(Info "advtts.EDITION['replaces_window']")",
   "/DSourceDir=$(Join-Path $Out "dist\$name")", "/DOutDir=$Out"
 )
 & $Iscc /Q @defs "$root\packaging\installer.iss" 2>&1 | ForEach-Object { "$_" }

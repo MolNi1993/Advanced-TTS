@@ -17,12 +17,11 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
-from ...i18n import N_, tr
+from ... import langs
+from ...i18n import tr
 from ...text.lexicon import Lexicon, LexiconEntry
 from ...text.normalize import normalize
 from ..theme import apply_titlebar
-
-LANGS = [(N_("Beide"), "both"), (N_("Deutsch"), "de"), (N_("Englisch"), "en")]
 
 
 class LexiconDialog(QDialog):
@@ -34,7 +33,7 @@ class LexiconDialog(QDialog):
         v = QVBoxLayout(self)
         info = QLabel(tr(
             "Hier legen Sie fest, wie bestimmte Wörter, Namen oder Abkürzungen gesprochen werden sollen. "
-            "Beispiel: „{original}“ → „{spoken}“. Regeln können nur für Deutsch, nur für Englisch oder für beide gelten.",
+            "Beispiel: „{original}“ → „{spoken}“. Jede Regel gilt für alle Sprachen oder nur für eine bestimmte.",
             original="ADV", spoken="A De Fau",
         ))
         info.setWordWrap(True)
@@ -75,8 +74,8 @@ class LexiconDialog(QDialog):
         self.test_in = QLineEdit()
         self.test_in.setPlaceholderText(tr("Beispielsatz eingeben …"))
         self.test_lang = QComboBox()
-        self.test_lang.addItem(tr("Deutsch"), "de")
-        self.test_lang.addItem(tr("Englisch"), "en")
+        for code in langs.sorted_codes():
+            self.test_lang.addItem(langs.name(code), code)
         bl.addWidget(self.test_in, 2)
         bl.addWidget(self.test_lang)
         v.addLayout(bl)
@@ -112,8 +111,9 @@ class LexiconDialog(QDialog):
         self.table.setItem(r, 1, QTableWidgetItem(e.original))
         self.table.setItem(r, 2, QTableWidgetItem(e.replacement))
         cmb = QComboBox()
-        for label, val in LANGS:
-            cmb.addItem(tr(label), val)
+        cmb.addItem(tr("Alle Sprachen"), "both")
+        for code in langs.sorted_codes():
+            cmb.addItem(langs.name(code), code)
         cmb.setCurrentIndex(max(0, cmb.findData(e.lang)))
         cmb.currentIndexChanged.connect(lambda *_: self._test())
         self.table.setCellWidget(r, 3, cmb)

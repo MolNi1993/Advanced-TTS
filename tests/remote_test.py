@@ -154,8 +154,16 @@ def run():
     v = s["options"]["voices_de"][-1]["id"]
     st, _ = c.req("POST", "/settings", {"speed": 1.2, "voice_de": v, "bitrate": 128, "split_mode": "none"})
     s = wait(c, lambda s: s["settings"]["speed"] == 1.2)
-    ok("Einstellungen übernommen", st == 200 and s["settings"]["voice_de"] == v and w.s.voice_de == v and w.s.bitrate_kbps == 128
+    ok("Einstellungen übernommen", st == 200 and s["settings"]["voice_de"] == v and w.s.voices["de"] == v and w.s.bitrate_kbps == 128
        and gui(lambda: w.sld_speed.value()) == 120)
+    st, _ = c.req("POST", "/settings", {"voices": {"hi": "libra/omar", "fr": "libra/sofia"}, "language": "hi"})
+    s = wait(c, lambda s: s["settings"]["language"] == "hi")
+    ok("Stimmen und Sprache für alle elf Sprachen", st == 200 and s["settings"]["voices"]["hi"] == "libra/omar" and w.s.voices["fr"] == "libra/sofia"
+       and len(s["options"]["languages"]) == 11 and all(s["options"]["voices"][lg] for lg in s["options"]["languages"]), s["settings"])
+    ok("falsche Stimme oder Sprache abgelehnt", c.req("POST", "/settings", {"voices": {"hi": "gibt-es-nicht"}})[0] == 400
+       and c.req("POST", "/settings", {"voices": {"xx": "libra/omar"}})[0] == 400 and c.req("POST", "/settings", {"language": "xx"})[0] == 400)
+    c.req("POST", "/settings", {"language": "auto"})
+    s = wait(c, lambda s: s["settings"]["language"] == "auto")
     ok("ungültige Einstellungen abgelehnt", c.req("POST", "/settings", {"speed": 9})[0] == 400
        and c.req("POST", "/settings", {"output_dir": "C:/"})[0] == 400 and w.s.speed == 1.2 and w.s.output_dir == str(OUT))
 

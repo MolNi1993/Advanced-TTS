@@ -50,9 +50,9 @@ def list_files(m: ModelDef) -> list[RemoteFile]:
     if m.files:
         out = []
         for f in m.files:
-            out.append(RemoteFile(f, _remote_size(m.hf_repo, f)))
+            out.append(RemoteFile(f, _remote_size(m, f)))
         return out
-    url = f"{HF}/api/models/{m.hf_repo}/tree/main?recursive=true"
+    url = f"{HF}/api/models/{m.hf_repo}/tree/{m.revision}?recursive=true"
     try:
         with _open(url) as r:
             data = json.loads(r.read().decode("utf-8"))
@@ -70,8 +70,8 @@ def list_files(m: ModelDef) -> list[RemoteFile]:
     return files
 
 
-def _remote_size(repo: str, path: str) -> int:
-    url = f"{HF}/{repo}/resolve/main/{urllib.parse.quote(path)}"
+def _remote_size(m: ModelDef, path: str) -> int:
+    url = f"{HF}/{m.hf_repo}/resolve/{m.revision}/{urllib.parse.quote(path)}"
     try:
         req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": USER_AGENT})
         with urllib.request.urlopen(req, timeout=30) as r:
@@ -99,7 +99,7 @@ def download_model(m: ModelDef, progress: ProgressCb | None = None, cancelled: C
                 progress(done, total, f.path)
             continue
         part = dest.with_name(dest.name + ".part")
-        url = f"{HF}/{m.hf_repo}/resolve/main/{urllib.parse.quote(f.path)}"
+        url = f"{HF}/{m.hf_repo}/resolve/{m.revision}/{urllib.parse.quote(f.path)}"
         attempt = 0
         while True:
             attempt += 1

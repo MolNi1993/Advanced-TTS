@@ -51,6 +51,7 @@ class WorkerClient:
         self._ready = threading.Event()
         self.hello: dict = {}
         self.loaded: dict = {}
+        self.engines: dict[str, dict] = {}  # geladene Engines mit ihren Angaben
         self._got_ready = False
         self._stderr_tail: "collections.deque[str]" = collections.deque(maxlen=40)
         self._use_direct = False
@@ -153,6 +154,7 @@ class WorkerClient:
                 pass
         self.proc = None
         self.loaded = {}
+        self.engines = {}
         self._fail_all(tr("Worker beendet"))
 
     # ------------------------------------------------------------ Kommunikation
@@ -250,11 +252,20 @@ class WorkerClient:
             pass
 
     # ------------------------------------------------------------ Komfort
+    def keep_both_engines(self) -> bool:
+        """Genug Grafikspeicher, um Qwen3-TTS und Libra-TTS gleichzeitig geladen zu lassen?"""
+        return not self.hello.get("cuda_available") or self.hello.get("vram_total_mb", 0) >= 10000
+
     def ensure_engine(self, engine: str, load_args: dict) -> dict:
         key = json.dumps({"engine": engine, **load_args}, sort_keys=True)
-        if self.loaded.get("_key") == key:
+        if engine in self.engines and self.engines[engine].get("_key") == key:
+            self.loaded = self.engines[engine]
             return self.loaded
-        info = self.request("load", {"engine": engine, **load_args}, timeout=1800)
+        exclusive = not self.keep_both_engines()
+        info = self.request("load", {"engine": engine, "exclusive": exclusive, **load_args}, timeout=1800)
         info["_key"] = key
+        if exclusive:
+            self.engines.clear()
+        self.engines[engine] = info
         self.loaded = info
         return info

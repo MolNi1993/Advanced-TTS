@@ -9,7 +9,7 @@ Output: `src/advtts/i18n/<code>.json` – one JSON object:
 the dict and dumps it with json.dump(..., ensure_ascii=False, indent=1).
 
 The app: Advanced TTS – a local Windows 11 desktop app that converts text and documents (TXT, PDF, DOC, DOCX, Samsung Notes)
-into MP3 audio with an AI text-to-speech model on the user's GPU. The speech itself is German/English only; the
+into MP3 audio with an AI text-to-speech model on the user's GPU. The speech covers the same eleven languages as the interface; the
 UI is being translated.
 
 ## Hard rules (checked automatically by `python3 scripts/i18n_check.py`)

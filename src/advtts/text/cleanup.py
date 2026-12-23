@@ -36,17 +36,26 @@ _LIGATURES = {
     "ﬅ": "st",
     "ﬆ": "st",
 }
-_ZERO_WIDTH = dict.fromkeys(map(ord, "​‌‍⁠﻿­"), None)  # inkl. weiches Trennzeichen
+# unsichtbare Zeichen: Nullbreite-Leerzeichen, Wortverbinder, BOM, weiches Trennzeichen, Schreibrichtungsmarken
+_ZERO_WIDTH = dict.fromkeys([0x200B, 0x2060, 0xFEFF, 0x00AD, 0x061C, 0x200E, 0x200F, *range(0x202A, 0x202F), *range(0x2066, 0x206A)], None)
+# Binder/Trenner (ZWJ, ZWNJ) gehören in Hindi, Bengalisch, Arabisch und Urdu zur Schreibung und bleiben dort
+_JOINERS = re.compile(r"(?<![\u0600-\u06ff\u0750-\u077f\u0900-\u09ff])[\u200c\u200d]+")
+_ARABIC_FORMS = re.compile(r"[\ufb50-\ufdff\ufe70-\ufefc]+")  # Darstellungsformen aus PDF-Dateien
 _SPACES = re.compile(r"[ \t  -   　]+")
 _BULLET = re.compile(r"^\s*([•●▪■◦○‣∙·\-–—*]|\(?[0-9]{1,3}[.)]|\(?[a-zA-Z][.)])\s+")
-_END_PUNCT = ("." , "!", "?", ":", ";", "…", "\"", "“", "”", "»", "«", ")")
+_END_PUNCT = ("." , "!", "?", ":", ";", "…", "\"", "“", "”", "»", "«", ")",
+              "।", "॥", "؟", "۔", "؛", "。", "！", "？", "：", "；", "」", "』", "）")
+
+
+_HAN = re.compile(r"[\u3400-\u9fff，、]")
 
 
 def normalize_unicode(text: str) -> str:
     text = unicodedata.normalize("NFC", text)
     for k, v in _LIGATURES.items():
         text = text.replace(k, v)
-    text = text.translate(_ZERO_WIDTH)
+    text = _JOINERS.sub("", text.translate(_ZERO_WIDTH))
+    text = _ARABIC_FORMS.sub(lambda m: unicodedata.normalize("NFKC", m.group(0)), text)
     # typografische Sonderzeichen vereinheitlichen
     text = (
         text.replace(" ", "\n")
@@ -66,9 +75,7 @@ def normalize_unicode(text: str) -> str:
 
 def _fix_hyphenation(para: str) -> str:
     # „Verarbei-\ntung“ -> „Verarbeitung“; „E-\nMail“ -> „E-Mail“
-    para = re.sub(r"(\w)-\n[ \t]*([a-zäöüß])", r"\1\2", para)
-    para = re.sub(r"(\w)-\n[ \t]*([A-ZÄÖÜ0-9])", r"\1-\2", para)
-    return para
+    return re.sub(r"(\w)-\n[ \t]*(\w)", lambda m: m[1] + ("" if m[2].islower() else "-") + m[2], para)
 
 
 def _join_lines(para: str) -> str:
@@ -83,8 +90,9 @@ def _join_lines(para: str) -> str:
             continue
         starts_lower = cur[:1].islower()
         is_item = bool(_BULLET.match(cur))
-        if not is_item and prev and not prev.endswith(_END_PUNCT) and (starts_lower or len(prev) >= 25):
-            out[-1] = prev + " " + cur
+        han = bool(_HAN.match(cur) and _HAN.match(prev[-1:]))  # Chinesisch: ohne Leerzeichen, kürzere Zeilen
+        if not is_item and prev and not prev.endswith(_END_PUNCT) and (starts_lower or len(prev) >= (12 if han else 25)):
+            out[-1] = prev + ("" if han else " ") + cur
         else:
             out.append(cur)
     return "\n".join(out)

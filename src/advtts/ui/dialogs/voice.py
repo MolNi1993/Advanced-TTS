@@ -23,10 +23,11 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from ... import APP_NAME, paths
+from ... import APP_NAME, langs, paths
 from ...audio.encode import find_ffmpeg
 from ...i18n import tr
 from ...proc import hidden_popen_kwargs
+from ...tts import catalog
 from ..theme import apply_titlebar
 
 
@@ -50,8 +51,9 @@ class VoiceCloneDialog(QDialog):
         self.name.setPlaceholderText(tr("z. B. Meine Stimme"))
         f.addRow(tr("Name:"), self.name)
         self.lang = QComboBox()
-        self.lang.addItem(tr("Deutsch"), "de")
-        self.lang.addItem(tr("Englisch"), "en")
+        for code in langs.sorted_codes():
+            if code in catalog.engine_languages("qwen3"):
+                self.lang.addItem(langs.name(code), code)
         f.addRow(tr("Sprache:"), self.lang)
         w = QWidget()
         h = QHBoxLayout(w)

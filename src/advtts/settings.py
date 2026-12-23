@@ -14,10 +14,9 @@ log = logging.getLogger(__name__)
 @dataclass
 class Settings:
     # Sprache & Stimme
-    language: str = "auto"  # auto | de | en
+    language: str = "auto"  # auto oder Sprachcode (siehe langs.CODES)
     engine: str = "qwen3"  # Engine-ID (siehe tts.catalog)
-    voice_de: str = ""  # Stimmen-ID für Deutsch
-    voice_en: str = ""  # Stimmen-ID für Englisch
+    voices: dict = field(default_factory=dict)  # Sprachcode → Stimmen-ID; ohne Eintrag gilt die Standardstimme
     speed: float = 1.0  # 0.7 … 1.5
     # Ausgabe
     output_dir: str = ""
@@ -32,7 +31,7 @@ class Settings:
     # Import
     recursive: bool = True
     ocr_enabled: bool = True
-    ocr_languages: str = "deu+eng"
+    ocr_languages: str = "auto"  # auto oder Tesseract-Kürzel, z. B. deu+eng
     cleanup_enabled: bool = True
     cleanup_whitespace: bool = True
     cleanup_blank_lines: bool = True
@@ -80,14 +79,23 @@ class Settings:
                 for k, v in data.items():
                     if k in names:
                         setattr(s, k, v)
+                if "voices" not in data:  # bis Version 3 gab es nur je eine Stimme für Deutsch und Englisch
+                    s.voices = {lg: data[f"voice_{lg}"] for lg in ("de", "en") if data.get(f"voice_{lg}")}
             except Exception:
                 log.exception("Einstellungen konnten nicht gelesen werden – Standardwerte werden verwendet")
         s._sanitize()
         return s
 
     def _sanitize(self) -> None:
-        if self.language not in ("auto", "de", "en"):
+        from .langs import CODES as TTS_LANGUAGES
+
+        if self.language not in ("auto", *TTS_LANGUAGES):
             self.language = "auto"
+        if not isinstance(self.voices, dict):
+            self.voices = {}
+        self.voices = {lg: v for lg, v in self.voices.items() if lg in TTS_LANGUAGES and isinstance(v, str)}
+        if self.ocr_languages == "deu+eng":  # frühere Vorgabe; jetzt richtet sich die Texterkennung nach der Schrift
+            self.ocr_languages = "auto"
         if self.bitrate_kbps not in (128, 160, 192, 224, 256, 320):
             self.bitrate_kbps = 192
         if self.on_existing not in ("overwrite", "number", "skip"):

@@ -27,6 +27,8 @@ class FakeClient:
         self.delay = delay
         self.hello: dict = {}
         self.loaded: dict = {}
+        self.engines: dict = {}
+        self.spoken: list[tuple[str, str, str, str]] = []  # (Engine, Sprache, Stimme, Text)
         self._alive = False
         self._cancel = threading.Event()
 
@@ -40,7 +42,7 @@ class FakeClient:
 
     def stop(self, force=False):
         self._alive = False
-        self.loaded = {}
+        self.loaded, self.engines = {}, {}
 
     def send_cancel(self):
         self._cancel.set()
@@ -48,6 +50,7 @@ class FakeClient:
     def ensure_engine(self, engine, args):
         time.sleep(0.2)
         self.loaded = {"engine": engine, "device": "cuda:0", "precision": "bf16"}
+        self.engines[engine] = self.loaded
         return self.loaded
 
     def request(self, cmd, args, timeout=None, on_event=None):
@@ -61,6 +64,8 @@ class FakeClient:
             if self._cancel.is_set():
                 return {"cancelled": True}
             time.sleep(self.delay)
+            v = it["voice"]
+            self.spoken.append((args["engine"], it["lang"], v.get("voice") or v.get("key") or v.get("speaker") or "", it["text"]))
             n = int(24000 * min(4.0, max(0.4, len(it["text"]) / 15)))
             t = np.arange(n) / 24000
             sf.write(it["out"], (0.2 * np.sin(2 * np.pi * (220 + 20 * (it["id"] % 8)) * t)).astype("float32"), 24000)
@@ -69,16 +74,19 @@ class FakeClient:
         return {}
 
 
-def make_window(out: Path, delay: float = 0.05, port: int = 0, **settings):
+def make_window(out: Path, delay: float = 0.05, port: int = 0, engines=("qwen3", "libra"), **settings):
     from PySide6.QtWidgets import QApplication
 
     app = QApplication.instance() or QApplication(["test"])
-    from advtts import i18n
+    from advtts import EDITION, i18n
     from advtts.settings import Settings
+
+    # wie in main.py: Sprache festlegen, bevor der Katalog mit seinen übersetzten Namen geladen wird
+    i18n.set_language(settings.get("ui_language", EDITION["default_language"]))
     from advtts.tts import catalog, runtime
     from advtts.ui.theme import apply_theme
 
-    catalog.is_installed = lambda m: m.engine == "qwen3"
+    catalog.is_installed = lambda m: m.engine in engines
     runtime.status = lambda: runtime.RuntimeStatus(True, Path(sys.executable), None, {})
     s = Settings()
     s.output_dir = str(out)

@@ -61,7 +61,7 @@ Basis: `https://<adresse>:47815/api/v1`, JSON, `Authorization: Bearer <Zugangssc
 | `POST /text` | `{name, text, start, upload_id}` |
 | `POST /action/<name>` | `start`, `restart_all`, `pause`, `resume`, `cancel_current`, `cancel_all`, `clear_finished` |
 | `POST /items/<id>/remove`, `/retry` | Eintrag entfernen, erneut umwandeln |
-| `POST /settings` | `language`, `engine`, `voice_de`, `voice_en`, `speed`, `bitrate`, `split_mode`, `split_minutes`, `on_existing` |
+| `POST /settings` | `language`, `engine`, `voices` (`{"hi": "<Stimmen-ID>", …}`; `voice_de` und `voice_en` gehen weiterhin), `speed`, `bitrate`, `split_mode`, `split_minutes`, `on_existing` |
 | `GET /library` | MP3-Dateien im Ausgabeordner (neueste 300) |
 | `GET /files/<schlüssel>` | MP3, mit `Range` |
 

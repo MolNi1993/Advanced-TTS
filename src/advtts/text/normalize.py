@@ -1,4 +1,4 @@
-"""Sprachspezifische Textnormalisierung für TTS (Deutsch/Englisch).
+"""Sprachspezifische Textnormalisierung für TTS (Deutsch und Englisch; übrige Sprachen: normalize_more.py).
 
 Zahlen, Jahreszahlen, Datumsangaben, Uhrzeiten, Prozentangaben, Geldbeträge,
 Einheiten und Abkürzungen werden in ausgeschriebene Wörter umgewandelt.
@@ -10,9 +10,10 @@ from __future__ import annotations
 
 import logging
 import re
-import unicodedata
 
 from num2words import num2words
+
+from .normalize_more import R as _MORE, normalize_more
 
 log = logging.getLogger(__name__)
 
@@ -29,9 +30,9 @@ MONTHS_EN = [
 _MONTH_DE_RE = "|".join(MONTHS_DE + ["Jan", "Feb", "Mär", "Apr", "Jun", "Jul", "Aug", "Sep", "Sept", "Okt", "Nov", "Dez", "Jänner"])
 _MONTH_EN_RE = "|".join(MONTHS_EN + ["Jan", "Feb", "Mar", "Apr", "Jun", "Jul", "Aug", "Sep", "Sept", "Oct", "Nov", "Dec"])
 
-_EMOJI_RE = re.compile(
-    "[\U0001F000-\U0001FAFF\U00002600-\U000027BF\U0001F900-\U0001F9FF\U00002B00-\U00002BFF️‍\U0001F3FB-\U0001F3FF]+"
-)
+_EMOJI = "\U0001F000-\U0001FAFF\U00002600-\U000027BF\U00002B00-\U00002BFF"
+# Verbinder (U+200D) nur innerhalb von Emoji entfernen – in Hindi, Bengalisch und Urdu gehört er zum Wort
+_EMOJI_RE = re.compile(f"[{_EMOJI}][{_EMOJI}\\uFE0F\\u200D]*")
 
 
 def _n(value, lang: str, **kw) -> str:
@@ -520,7 +521,7 @@ def normalize_en(text: str) -> str:
 
 def _tidy(t: str) -> str:
     t = re.sub(r"[ \t]+", " ", t)
-    t = re.sub(r" +([,.;:!?])", r"\1", t)
+    t = re.sub(r" +([,.;:!?،؛؟۔।])", r"\1", t)
     t = re.sub(r"([,;:])\s*\1+", r"\1", t)
     t = re.sub(r"^\s*[,;]\s*", "", t)
     return t.strip()
@@ -530,21 +531,12 @@ def normalize(text: str, lang: str) -> str:
     try:
         if lang == "en":
             return normalize_en(text)
+        if lang in _MORE:
+            t = _tidy(normalize_more(_strip_emoji(text), lang))
+            # Chinesisch steht ohne Leerzeichen
+            return re.sub(r"(?<=[\u3400-\u9fff，。！？；：、]) (?=[\u3400-\u9fff])", "", t) if lang == "zh" else t
         return normalize_de(text)
     except Exception:
         log.exception("Normalisierung fehlgeschlagen – Originaltext wird verwendet")
         return text
 
-
-def strip_unspeakable(text: str) -> str:
-    """Entfernt Zeichen, die von TTS-Modellen nicht sinnvoll gesprochen werden können."""
-    out = []
-    for ch in text:
-        cat = unicodedata.category(ch)
-        if cat.startswith(("L", "N", "Z")) or ch in ".,;:!?'\"-()–—«»„“”‚‘’ \n":
-            out.append(ch)
-        elif cat.startswith("P"):
-            out.append(" ")
-        else:
-            out.append(" ")
-    return re.sub(r"\s+", " ", "".join(out)).strip()

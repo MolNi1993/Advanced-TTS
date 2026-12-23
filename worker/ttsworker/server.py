@@ -148,6 +148,10 @@ class Server:
                 from .engines.qwen3 import Qwen3Engine
 
                 eng = Qwen3Engine(self)
+            elif name == "libra":
+                from .engines.libra import LibraEngine
+
+                eng = LibraEngine(self)
             elif name == "piper":
                 from .engines.piper_engine import PiperEngine
 

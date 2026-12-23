@@ -1,4 +1,4 @@
-"""Benutzerdefiniertes Aussprachewörterbuch mit getrennten Regeln für DE und EN."""
+"""Benutzerdefiniertes Aussprachewörterbuch mit Regeln je Sprache."""
 from __future__ import annotations
 
 import json
@@ -12,13 +12,14 @@ from pathlib import Path
 from .. import paths
 
 log = logging.getLogger(__name__)
+_HAN = re.compile(r"[\u3400-\u9fff]")
 
 
 @dataclass
 class LexiconEntry:
     original: str
     replacement: str
-    lang: str = "both"  # de | en | both
+    lang: str = "both"  # Sprachcode (siehe langs.py) oder both = alle
     case_sensitive: bool = True
     whole_word: bool = True
     enabled: bool = True
@@ -71,7 +72,10 @@ class Lexicon:
                         continue
                     pat = re.escape(e.original)
                     if e.whole_word:
-                        pat = rf"(?<![\w]){pat}(?![\w])"
+                        # Vokalzeichen der indischen Schriften zählen für \w nicht, gehören aber zum Wort;
+                        # Chinesisch kennt keine Wortgrenzen
+                        if not _HAN.search(e.original):
+                            pat = rf"(?<![\w\u0900-\u0963\u0980-\u09e3]){pat}(?![\w\u0900-\u0963\u0980-\u09e3])"
                     flags = 0 if e.case_sensitive else re.IGNORECASE
                     try:
                         rules.append((re.compile(pat, flags), e.replacement))

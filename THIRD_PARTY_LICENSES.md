@@ -11,11 +11,12 @@ Die unten genannten Komponenten behalten ihre eigenen Lizenzen. Nur nicht-kommer
 | Qwen3-TTS-12Hz-1.7B-Base (Alibaba Qwen) | Standard-TTS, Stimmklonen | Apache-2.0 |
 | Qwen3-TTS-12Hz-1.7B-CustomVoice (Alibaba Qwen) | eingebaute Sprecher | Apache-2.0 |
 | Qwen3-TTS-12Hz-1.7B-VoiceDesign (Alibaba Qwen) | nur beim Build zur Erzeugung der mitgelieferten Stimmen (Lena, Jonas, Emma, Daniel) | Apache-2.0 |
+| Libra-TTS (Ekam) | Sprachausgabe in allen elf Sprachen, nötig für Hindi, Arabisch, Bengalisch und Urdu | Apache-2.0 |
 | Piper-Stimme de_DE-thorsten-high | Fallback Deutsch | Datensatz CC0-1.0 (Thorsten-Voice) |
 | Piper-Stimme de_DE-kerstin-low | Fallback Deutsch | CC0-1.0 |
 | Piper-Stimme en_US-lessac-high | Fallback Englisch | Blizzard-2013-Lizenz (nur nicht-kommerziell) |
 | RapidOCR / PP-OCR-Modelle (in rapidocr_onnxruntime) | Handschrift-OCR | Apache-2.0 |
-| Tesseract tessdata_best (deu, eng) | OCR gescannter PDFs | Apache-2.0 |
+| Tesseract tessdata_best (deu, eng), tessdata_fast (fra, spa, por, rus, chi_sim, hin, ara, ben, urd) | OCR gescannter PDFs | Apache-2.0 |
 
 Die mitgelieferten Stimmen (Ordner `voices`) wurden lokal mit Qwen3-TTS-VoiceDesign aus Textbeschreibungen erzeugt; sie basieren auf keiner realen Person.
 
@@ -37,6 +38,7 @@ Die mitgelieferten Stimmen (Ordner `voices`) wurden lokal mit Qwen3-TTS-VoiceDes
 | onnxruntime, rapidocr_onnxruntime, OpenCV | MIT, Apache-2.0 | |
 | FFmpeg (tools\ffmpeg, Build von gyan.dev) | GPL-3.0 | eigenständiges Programm, Aufruf per Prozess |
 | Tesseract OCR (tools\tesseract, Build UB Mannheim) | Apache-2.0 | eigenständiges Programm |
+| Inferenzcode von Libra-TTS (worker\libra_tts, https://github.com/ekambrar100/Libra-TTS) | Apache-2.0 | gekürzt um nicht benötigte Teile, Lizenztext liegt bei |
 | sdocx-cli (tools\sdocx, https://github.com/twangodev/sdocx) | GPL-3.0 | eigenständiges Programm, nur zum Rendern handschriftlicher Samsung-Notizen |
 | uv (tools\uv, Astral) | MIT / Apache-2.0 | installiert die TTS-Laufzeit |
 

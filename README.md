@@ -6,13 +6,13 @@
 
 <p align="center">
   <b>Turn text and documents into natural speech as MP3 – locally on Windows 11, on your own GPU</b><br>
-  TXT, PDF (with OCR), DOC, DOCX, Samsung Notes · German and English speech · 11 UI languages · Android remote control · fully offline
+  TXT, PDF (with OCR), DOC, DOCX, Samsung Notes · speech and interface in 11 languages · Android remote control · fully offline
 </p>
 
 <p align="center">
   <a href="LICENSE"><img alt="License: AGPL-3.0" src="https://img.shields.io/badge/License-AGPL--3.0-blue"></a>
   <img alt="Windows 10/11 x64" src="https://img.shields.io/badge/Windows-10%2F11%20x64-0078D4">
-  <a href="../../releases/latest"><img alt="Version 3.0.0" src="https://img.shields.io/badge/Version-3.0.0-success"></a>
+  <a href="../../releases/latest"><img alt="Version 4.0.0" src="https://img.shields.io/badge/Version-4.0.0-success"></a>
   <img alt="Internet: model download only" src="https://img.shields.io/badge/Internet-model%20download%20only-lightgrey">
 </p>
 
@@ -33,7 +33,7 @@ no cloud services and no telemetry. Internet access is only needed once, to down
 and the models.
 
 The app is built for **long texts**: it splits documents into sensible segments, detects per paragraph
-(and per sentence where needed) whether German or English must be spoken, spells out numbers, dates and
+(and per sentence where needed) which of the eleven languages must be spoken, spells out numbers, dates and
 abbreviations, and joins the segments into one MP3 without clicks, gaps or volume jumps.
 
 **Download:** the installer is on the [Releases page](../../releases/latest). Requires Windows 11 or 10 (64-bit); an NVIDIA GPU with at least 8 GB VRAM is recommended.
@@ -85,21 +85,24 @@ abbreviations, and joins the segments into one MP3 without clicks, gaps or volum
 - **DOC** via LibreOffice in the background (no Microsoft Word needed; the app can set LibreOffice up
   itself without admin rights)
 - **PDF** with PyMuPDF: column detection, removal of headers/footers and page numbers, headings by font
-  size; pages without text are read with **offline OCR** (Tesseract, German + English)
+  size; pages without text are read with **offline OCR** (Tesseract, all eleven languages; script and language are
+  detected per page)
 - **Samsung Notes (SDOCX)** with its own parser for typed text, tables and code blocks; handwriting is
   rendered locally and recognised with OCR; locked or broken notes are rejected with a clear message
 
 **Text**
 - Preview and editing before conversion; lines starting with `# ` are headings
 - Optional cleanup (spaces, blank lines, PDF hyphenation, line breaks inside sentences); original files are never changed
-- Speech language **Auto / German / English** – automatic per paragraph, per sentence in mixed paragraphs
+- **Speech in 11 languages:** German, English, French, Spanish, Portuguese, Russian, Chinese (Mandarin), Hindi, Arabic,
+  Bengali and Urdu – detected automatically per paragraph, per sentence in mixed paragraphs, or set to one language
 - Language-specific normalisation: "3.10.2026" → "dritter Oktober zweitausendsechsundzwanzig", "14:30 Uhr",
   "12,50 €", "87,5 %", "z. B.", "km/h" … and "$42.50" → "forty-two dollars and fifty cents"
-- **Pronunciation dictionary** with rules for German, English or both and a live test (e.g. `ADV` → "A De Fau")
+- **Pronunciation dictionary** with rules for all languages or a single one and a live test (e.g. `ADV` → "A De Fau")
 
 **Voices and output**
-- Four bundled voices (Lena and Jonas for German, Emma and Daniel for English), built-in speakers of the
-  CustomVoice model, Piper as a fast CPU alternative
+- A separate voice for each language: four bundled Qwen3-TTS voices (Lena and Jonas for German, Emma and Daniel for
+  English), eight Libra-TTS voices that speak all eleven languages, built-in speakers of the CustomVoice model, Piper as
+  a fast CPU alternative
 - "▶" plays a voice sample; clone your own voice from a short reference recording (5–15 s)
 - Speed, bitrate 128/192/256/320 kbit/s, MP3 quality, optional loudness normalisation
 - Output folder of your choice or next to the source file; existing files: append a number, overwrite or skip
@@ -135,15 +138,17 @@ Measured on Windows 11 with an NVIDIA GeForce RTX 3090 (24 GB):
 | | Value |
 |---|---|
 | Speed Qwen3-TTS 1.7B (bf16, CUDA graphs) | about 2.5–3× faster than real time (14,133 characters → 851 s audio in 283 s) |
-| VRAM | about 4.3 GB (Base) or 8.5 GB (Base + CustomVoice) |
+| Speed Libra-TTS (bf16) | about 5× faster than real time in all 11 languages |
+| VRAM | about 4.3 GB (Base) or 8.5 GB (Base + CustomVoice); Libra-TTS 1.6 GB |
 | Model loading | 6–16 s, once per session |
-| Completeness (checked with Whisper) | word error rate 4.5–6.3 %, no missing segments, 0 clicks, 0 unwanted pauses |
+| Completeness Qwen3-TTS (checked with Whisper) | word error rate 4.5–6.3 %, no missing segments, 0 clicks, 0 unwanted pauses |
+| Intelligibility Libra-TTS (character error rate of speech recognition) | 0–0.4 % German, English, French, Spanish, Portuguese, Russian; 0–5.3 % Arabic; 3.6 % Chinese; 1.4–5.6 % Hindi; 2.8–5.2 % Bengali; 1.4–5.7 % Urdu |
 
 All measurements and test results (German): [`docs/TESTBERICHT.md`](docs/TESTBERICHT.md).
 
 ## Installation
 
-The installer **`Advanced-TTS-v3.0.0-Setup.exe`** is on the [Releases page](../../releases/latest). It needs no admin rights, installs to
+The installer **`Advanced-TTS-v4.0.0-Setup.exe`** is on the [Releases page](../../releases/latest). It needs no admin rights, installs to
 `%LOCALAPPDATA%\Programs\Advanced TTS` and adds a Start-menu and an optional desktop shortcut.
 
 On first start the **model manager** opens. "Install Recommended Components" downloads (showing model,
@@ -151,6 +156,7 @@ size, progress and target):
 
 - TTS runtime (Python 3.12 + PyTorch 2.8 with CUDA 12.8), about 3.5 GB
 - Qwen3-TTS 1.7B Base, about 4.3 GB
+- Libra-TTS, about 1 GB (reads Hindi, Arabic, Bengali and Urdu and can read all other languages too)
 - Piper voices Thorsten (German) and Lessac (English), about 110 MB each
 
 Everything is stored in `%LOCALAPPDATA%\Advanced TTS`; afterwards the app works **fully offline**.
@@ -158,10 +164,13 @@ The models are not part of the EXE.
 
 **Requirements:** Windows 11 (or 10) 64-bit; recommended an NVIDIA GPU with at least 8 GB VRAM and
 driver ≥ 570; 16 GB RAM (32–64 GB recommended); about 15–20 GB free disk space. Without a CUDA GPU the
-synthesis runs on the CPU (much slower, the app tells you); Piper is meant for that case.
+synthesis runs on the CPU (much slower, the app tells you); Piper (German, English) and Libra-TTS are meant for that case.
 
 SHA-256 checksums are in `SHA256SUMS.txt` in the release. The installer is not code-signed, so Windows
 SmartScreen may ask for confirmation on first start.
+
+**Upgrading from version 3:** the installer updates the program in place; settings, voices and models are kept. On first start
+the app offers to download Libra-TTS.
 
 **Upgrading from version 2 ("ADV TTS") or 1 ("TextToMP3"):** the installer removes the old program. On first start the app
 takes over the old data folder (`%LOCALAPPDATA%\ADV TTS (W01)` or `%LOCALAPPDATA%\TextToMP3`) with runtime, models, custom
@@ -199,8 +208,7 @@ default and opens with a click on its heading. The new language applies after a 
 offers right away. Arabic and Urdu are shown right-to-left; for Chinese, Hindi and Bengali the app picks
 suitable Windows fonts.
 
-The **speech output** itself stays German and English – the UI language only changes menus, buttons
-and messages. How to translate new texts: [`docs/UEBERSETZUNG.md`](docs/UEBERSETZUNG.md) (German).
+The **speech output** covers the same eleven languages and does not depend on the interface language. How to translate new texts: [`docs/UEBERSETZUNG.md`](docs/UEBERSETZUNG.md) (German).
 
 ## Privacy and debug log
 
@@ -219,7 +227,8 @@ and messages. How to translate new texts: [`docs/UEBERSETZUNG.md`](docs/UEBERSET
 Advanced-TTS.exe (PySide6, PyInstaller)           TTS process (own Python 3.12 runtime)
 ├─ UI, queue, dialogs                             ├─ Qwen3-TTS 1.7B, bf16, SDPA, CUDA graphs
 ├─ Import: TXT · DOCX · DOC · PDF · SDOCX + OCR   │  (faster-qwen3-tts), voice cloning
-├─ Cleanup → language detection → normalisation   └─ Piper (ONNX, CPU)
+├─ Cleanup → language detection → normalisation   ├─ Libra-TTS 0.3B (all 11 languages, GPU or CPU)
+│                                                 └─ Piper (ONNX, CPU)
 ├─ Chunking → synthesis ── JSON lines over stdin/stdout ──┘
 └─ Joining (RF64 WAV) → MP3 (FFmpeg/LAME)
 ```
@@ -229,8 +238,10 @@ Advanced-TTS.exe (PySide6, PyInstaller)           TTS process (own Python 3.12 r
   the EXE but in a separately managed runtime.
 - **Qwen3-TTS 1.7B** (Apache-2.0) with the CUDA graphs of `faster-qwen3-tts`; the model is loaded once
   per session. Duration plausibility check with retry; smaller batches on out-of-memory.
-- **Language detection** with py3langid restricted to German/English plus stop-word matching on document,
-  paragraph and sentence level; **normalisation** with num2words and custom rules per language.
+- **Libra-TTS** (Apache-2.0, 0.3B parameters) runs in the same runtime and reads what Qwen3-TTS does not know. In mixed
+  documents each language goes to the model of its voice; with 10 GB VRAM or more both models stay loaded.
+- **Language detection** by script (Cyrillic, Chinese, Devanagari, Bengali, Arabic/Urdu) and with py3langid plus stop-word
+  matching for the Latin-script languages; **normalisation** with num2words and custom rules for each of the 11 languages.
 - **Audio:** silence trimming, level matching (±9 dB, peak −1 dBFS), fades, defined pauses, lossless
   RF64 WAV intermediate, MP3 via FFmpeg/libmp3lame (44.1 kHz, CBR).
 - **Translations:** `tr()` with German source strings and one JSON file per language; scripts check
@@ -259,8 +270,8 @@ powershell -ExecutionPolicy Bypass -File packaging\build_release.ps1 -BuildEnv b
 powershell -ExecutionPolicy Bypass -File packaging\build_installer.ps1 -BuildEnv build_env -Out ..\release
 ```
 
-Result: `release\dist\Advanced TTS\Advanced-TTS.exe`, `release\Advanced-TTS-v3.0.0-portable.zip`
-and `release\Advanced-TTS-v3.0.0-Setup.exe`.
+Result: `release\dist\Advanced TTS\Advanced-TTS.exe`, `release\Advanced-TTS-v4.0.0-portable.zip`
+and `release\Advanced-TTS-v4.0.0-Setup.exe`.
 
 More scripts: `scripts/i18n_extract.py`, `scripts/i18n_check.py`, `scripts/i18n_lint.py`,
 `scripts/i18n_ui_scan.py` (translations), `scripts/screenshots.py` (screenshots),
@@ -279,7 +290,8 @@ src/advtts/
   jobs/                        queue and batch processing
   remote/                      remote access: HTTPS server, pairing, Windows settings
   ui/                          PySide6 interface and dialogs
-worker/ttsworker/              TTS process (runs in the TTS runtime), engines: qwen3, piper
+worker/ttsworker/              TTS process (runs in the TTS runtime), engines: qwen3, libra, piper
+worker/libra_tts/              inference code of Libra-TTS (Apache-2.0)
 assets/                        app icon, bundled voices (reference recordings)
 packaging/                     PyInstaller spec, release script, installer, CI helpers
 scripts/                       translation tools, screenshots
@@ -301,7 +313,9 @@ descriptions and do not represent real people.
 
 ## Known limitations
 
-- Speech output is designed for German and English (the interface comes in 11 languages).
+- Hindi, Arabic, Bengali and Urdu are read by Libra-TTS only; own cloned voices work in the seven languages of Qwen3-TTS.
+- Arabic and Urdu are normally written without short vowels – the model has to infer them and can be wrong for rare words
+  and names. The pronunciation dictionary helps.
 - Handwriting OCR (Samsung Notes) is error-prone by nature – check the text in the preview before converting.
 - The reading order of very complex PDF layouts can differ from the visual order – correct it in the preview.
 - Locked Samsung notes and password-protected PDFs cannot be read.

@@ -6,13 +6,13 @@
 
 <p align="center">
   <b>在 Windows 11 上，用自己的显卡在本地把文本和文档转换成自然语音 MP3</b><br>
-  TXT、PDF（含 OCR）、DOC、DOCX、Samsung Notes · 德语和英语朗读 · 界面支持 11 种语言 · 安卓远程控制 · 完全离线
+  TXT、PDF（含 OCR）、DOC、DOCX、Samsung Notes · 朗读和界面均支持 11 种语言 · 安卓远程控制 · 完全离线
 </p>
 
 <p align="center">
   <a href="LICENSE"><img alt="License: AGPL-3.0" src="https://img.shields.io/badge/License-AGPL--3.0-blue"></a>
   <img alt="Windows 10/11 x64" src="https://img.shields.io/badge/Windows-10%2F11%20x64-0078D4">
-  <a href="../../releases/latest"><img alt="Version 3.0.0" src="https://img.shields.io/badge/Version-3.0.0-success"></a>
+  <a href="../../releases/latest"><img alt="Version 4.0.0" src="https://img.shields.io/badge/Version-4.0.0-success"></a>
   <img alt="Internet: model download only" src="https://img.shields.io/badge/Internet-model%20download%20only-lightgrey">
 </p>
 
@@ -30,7 +30,7 @@
 Advanced TTS 使用 AI 语音模型朗读文本和整份文档，并把结果保存为 MP3 文件。一切都在**本地**运行：语音合成由
 NVIDIA 显卡完成，没有云服务，也没有遥测。只有第一次下载 TTS 运行时和模型时才需要联网。
 
-这个应用专为**长文本**设计：它会把文档拆分成合理的片段，按段落（必要时按句子）判断应该用德语还是英语朗读，
+这个应用专为**长文本**设计：它会把文档拆分成合理的片段，按段落（必要时按句子）判断应该用十一种语言中的哪一种朗读，
 把数字、日期和缩写读成文字，最后把各片段拼接成一个没有杂音、没有空隙、音量平稳的 MP3。
 
 **下载：** 安装程序在 [Releases 页面](../../releases/latest)。需要 64 位 Windows 11 或 10；建议使用显存不少于 8 GB 的 NVIDIA 显卡。
@@ -80,21 +80,22 @@ NVIDIA 显卡完成，没有云服务，也没有遥测。只有第一次下载 
 - **DOCX**：按阅读顺序读取标题、段落、列表、表格和文本框
 - **DOC**：通过后台的 LibreOffice 处理（无需 Microsoft Word；应用可以在没有管理员权限的情况下自行部署 LibreOffice）
 - **PDF**：使用 PyMuPDF，支持分栏识别、去除页眉页脚和页码、按字号识别标题；没有文字层的页面使用**离线 OCR**
-  （Tesseract，德语 + 英语）读取
+  （Tesseract，支持全部十一种语言，逐页识别文字和语言）读取
 - **Samsung Notes（SDOCX）**：自带解析器，支持键入文本、表格和代码块；手写内容在本地渲染后用 OCR 识别；
   已锁定或损坏的笔记会被拒绝并给出明确提示
 
 **文本**
 - 转换前可预览和编辑；以 `# ` 开头的行视为标题
 - 可选的清理功能（空格、空行、PDF 断字、句子内部的换行）；原始文件绝不会被修改
-- 朗读语言：**自动 / 德语 / 英语**——按段落自动判断，混合段落则按句子判断
+- **支持 11 种语言朗读：**德语、英语、法语、西班牙语、葡萄牙语、俄语、中文（普通话）、印地语、阿拉伯语、孟加拉语和乌尔都语——
+  按段落自动判断，混合段落则按句子判断，也可以固定为一种语言
 - 按语言规范化：“3.10.2026” → “dritter Oktober zweitausendsechsundzwanzig”、“14:30 Uhr”、“12,50 €”、
   “87,5 %”、“z. B.”、“km/h”……以及 “$42.50” → “forty-two dollars and fifty cents”
-- **发音词典**：可为德语、英语或两者设置规则，并支持实时测试（例如 `ADV` → “A De Fau”）
+- **发音词典**：可为所有语言或某一种语言设置规则，并支持实时测试（例如 `ADV` → “A De Fau”）
 
 **音色与输出**
-- 内置四个音色（德语：Lena 和 Jonas；英语：Emma 和 Daniel）、CustomVoice 模型的内置说话人，以及作为快速 CPU
-  备选方案的 Piper
+- 每种语言可单独选择音色：四个内置 Qwen3-TTS 音色（德语：Lena 和 Jonas；英语：Emma 和 Daniel）、八个能说全部十一种语言的
+  Libra-TTS 音色、CustomVoice 模型的内置说话人，以及作为快速 CPU 备选方案的 Piper
 - 点击“▶”试听音色；也可以用一段 5–15 秒的参考录音克隆自己的声音
 - 语速、比特率 128/192/256/320 kbit/s、MP3 质量、可选的响度标准化
 - 输出文件夹可自选，也可放在源文件旁边；文件已存在时：追加序号、覆盖或跳过
@@ -127,31 +128,36 @@ NVIDIA 显卡完成，没有云服务，也没有遥测。只有第一次下载 
 | | 数值 |
 |---|---|
 | Qwen3-TTS 1.7B 速度（bf16，CUDA Graphs） | 约为实时速度的 2.5–3 倍（14,133 个字符 → 851 秒音频，耗时 283 秒） |
-| 显存 | 约 4.3 GB（Base）或 8.5 GB（Base + CustomVoice） |
+| Libra-TTS 速度（bf16） | 全部 11 种语言均约为实时速度的 5 倍 |
+| 显存 | 约 4.3 GB（Base）或 8.5 GB（Base + CustomVoice）；Libra-TTS 1.6 GB |
 | 模型加载 | 6–16 秒，每次会话一次 |
-| 完整性（用 Whisper 检查） | 词错误率 4.5–6.3 %，没有缺失片段，0 处杂音，0 处多余停顿 |
+| Qwen3-TTS 完整性（用 Whisper 检查） | 词错误率 4.5–6.3 %，没有缺失片段，0 处杂音，0 处多余停顿 |
+| Libra-TTS 可懂度（语音识别的字符错误率） | 德语、英语、法语、西班牙语、葡萄牙语、俄语 0–0.4 %；阿拉伯语 0–5.3 %；中文 3.6 %；印地语 1.4–5.6 %；孟加拉语 2.8–5.2 %；乌尔都语 1.4–5.7 % |
 
 全部测量结果和测试结果（德语）：[`docs/TESTBERICHT.md`](docs/TESTBERICHT.md)。
 
 ## 安装
 
-安装程序 **`Advanced-TTS-v3.0.0-Setup.exe`** 在 [Releases 页面](../../releases/latest)。无需管理员权限，安装到
+安装程序 **`Advanced-TTS-v4.0.0-Setup.exe`** 在 [Releases 页面](../../releases/latest)。无需管理员权限，安装到
 `%LOCALAPPDATA%\Programs\Advanced TTS`，并创建开始菜单快捷方式（可选桌面快捷方式）。
 
 首次启动时会打开**模型管理器**。点击“安装推荐组件”会下载以下内容（显示模型、大小、进度和目标位置）：
 
 - TTS 运行时（Python 3.12 + 支持 CUDA 12.8 的 PyTorch 2.8），约 3.5 GB
 - Qwen3-TTS 1.7B Base，约 4.3 GB
+- Libra-TTS，约 1 GB（朗读印地语、阿拉伯语、孟加拉语和乌尔都语，也可以朗读其他所有语言）
 - Piper 音色 Thorsten（德语）和 Lessac（英语），各约 110 MB
 
 所有内容都保存在 `%LOCALAPPDATA%\Advanced TTS`；之后应用可以**完全离线**工作。模型不包含在 EXE 中。
 
 **系统要求：** 64 位 Windows 11（或 10）；建议使用显存不少于 8 GB、驱动版本 ≥ 570 的 NVIDIA 显卡；16 GB 内存
 （建议 32–64 GB）；约 15–20 GB 可用磁盘空间。没有支持 CUDA 的显卡时，语音合成会在 CPU 上运行（慢得多，
-应用会给出提示）；Piper 就是为这种情况准备的。
+应用会给出提示）；Piper（德语、英语）和 Libra-TTS 就是为这种情况准备的。
 
 SHA-256 校验和在 Release 的 `SHA256SUMS.txt` 中。安装程序没有代码签名，因此 Windows SmartScreen 在首次运行时可能会
 要求确认。
+
+**从版本 3 升级：**安装程序会直接就地更新；设置、音色和模型都会保留。首次启动时，应用会提示下载 Libra-TTS。
 
 **从版本 2（“ADV TTS”）或版本 1（“TextToMP3”）升级：** 安装程序会卸载旧程序。首次启动时，应用会接管旧的数据文件夹
 （`%LOCALAPPDATA%\ADV TTS (W01)` 或 `%LOCALAPPDATA%\TextToMP3`），包括运行时、模型、自定义音色、设置和发音词典——无需重新下载。
@@ -185,7 +191,7 @@ SHA-256 校验和在 Release 的 `SHA256SUMS.txt` 中。安装程序没有代码
 更改方式：*工具 → 设置 → 常规 → 界面语言*。该列表默认折叠，点击标题即可展开。新语言在重启后生效，应用会
 立即提供重启选项。阿拉伯语和乌尔都语从右向左显示；对于中文、印地语和孟加拉语，应用会选用合适的 Windows 字体。
 
-**语音朗读**本身仍然只支持德语和英语——界面语言只改变菜单、按钮和提示信息。如何翻译新文本：
+**语音朗读**支持同样的十一种语言，与界面语言无关。如何翻译新文本：
 [`docs/UEBERSETZUNG.md`](docs/UEBERSETZUNG.md)（德语）。
 
 ## 隐私与调试日志
@@ -203,7 +209,8 @@ SHA-256 校验和在 Release 的 `SHA256SUMS.txt` 中。安装程序没有代码
 Advanced-TTS.exe (PySide6, PyInstaller)           TTS 进程（独立的 Python 3.12 运行时）
 ├─ 界面、队列、对话框                             ├─ Qwen3-TTS 1.7B，bf16，SDPA，CUDA Graphs
 ├─ 导入：TXT · DOCX · DOC · PDF · SDOCX + OCR     │  （faster-qwen3-tts），声音克隆
-├─ 清理 → 语言检测 → 规范化                       └─ Piper（ONNX，CPU）
+├─ 清理 → 语言检测 → 规范化                       ├─ Libra-TTS 0.3B（全部 11 种语言，GPU 或 CPU）
+│                                                 └─ Piper（ONNX，CPU）
 ├─ 分块 → 合成 ── 通过 stdin/stdout 传输 JSON 行 ──┘
 └─ 拼接（RF64 WAV）→ MP3（FFmpeg/LAME）
 ```
@@ -212,8 +219,10 @@ Advanced-TTS.exe (PySide6, PyInstaller)           TTS 进程（独立的 Python 
   PyTorch 和 CUDA（数 GB）不在 EXE 中，而是放在单独管理的运行时里。
 - **Qwen3-TTS 1.7B**（Apache-2.0），使用 `faster-qwen3-tts` 的 CUDA Graphs；模型每次会话只加载一次。
   对音频时长做合理性检查并重试；显存不足时使用更小的批次。
-- **语言检测**使用限定为德语/英语的 py3langid，并在文档、段落和句子层面结合常用词匹配；**规范化**使用
-  num2words 和按语言定制的规则。
+- **Libra-TTS**（Apache-2.0，3 亿参数）在同一个运行时中运行，负责朗读 Qwen3-TTS 不支持的语言。混合文档中，每种语言由其音色所属的
+  模型朗读；显存达到 10 GB 时，两个模型会同时保持加载。
+- **语言检测**根据文字（西里尔文、中文、天城文、孟加拉文、阿拉伯文/乌尔都文）判断，拉丁字母语言则使用 py3langid 和常用词匹配；
+  **规范化**使用 num2words 以及为 11 种语言分别定制的规则。
 - **音频：** 去除静音、电平匹配（±9 dB，峰值 −1 dBFS）、淡入淡出、固定的停顿、无损的 RF64 WAV 中间文件，
   MP3 由 libmp3lame 生成（44.1 kHz，CBR）。
 - **翻译：** 使用 `tr()`，以德语为源文本，每种语言一个 JSON 文件；脚本会检查完整性、占位符和遗漏的文本。
@@ -241,8 +250,8 @@ powershell -ExecutionPolicy Bypass -File packaging\build_release.ps1 -BuildEnv b
 powershell -ExecutionPolicy Bypass -File packaging\build_installer.ps1 -BuildEnv build_env -Out ..\release
 ```
 
-结果：`release\dist\Advanced TTS\Advanced-TTS.exe`、`release\Advanced-TTS-v3.0.0-portable.zip`
-和 `release\Advanced-TTS-v3.0.0-Setup.exe`。
+结果：`release\dist\Advanced TTS\Advanced-TTS.exe`、`release\Advanced-TTS-v4.0.0-portable.zip`
+和 `release\Advanced-TTS-v4.0.0-Setup.exe`。
 
 其他脚本：`scripts/i18n_extract.py`、`scripts/i18n_check.py`、`scripts/i18n_lint.py`、
 `scripts/i18n_ui_scan.py`（翻译），`scripts/screenshots.py`（截图），
@@ -261,7 +270,8 @@ src/advtts/
   jobs/                        队列与批处理
   remote/                      远程访问：HTTPS 服务器、配对、Windows 设置
   ui/                          PySide6 界面和对话框
-worker/ttsworker/              TTS 进程（在 TTS 运行时中运行），引擎：qwen3、piper
+worker/ttsworker/              TTS 进程（在 TTS 运行时中运行），引擎：qwen3、libra、piper
+worker/libra_tts/              Libra-TTS 的推理代码（Apache-2.0）
 assets/                        应用图标、内置音色（参考录音）
 packaging/                     PyInstaller 配置、发布脚本、安装程序、CI 辅助文件
 scripts/                       翻译工具、截图
@@ -281,7 +291,8 @@ Qwen3-TTS-VoiceDesign 根据文字描述在本地生成的，并不代表真实�
 
 ## 已知限制
 
-- 语音朗读只支持德语和英语（界面有 11 种语言）。
+- 印地语、阿拉伯语、孟加拉语和乌尔都语只能由 Libra-TTS 朗读；自己克隆的音色可用于 Qwen3-TTS 支持的七种语言。
+- 阿拉伯语和乌尔都语通常不写短元音，模型需要自行推断，遇到生僻词和人名时可能读错。可以用发音词典纠正。
 - 手写 OCR（Samsung Notes）本质上容易出错——转换前请在预览中检查文本。
 - 版式非常复杂的 PDF，阅读顺序可能与视觉顺序不一致——可以在预览中修正。
 - 已锁定的 Samsung 笔记和有密码保护的 PDF 无法读取。

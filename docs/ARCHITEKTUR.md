@@ -15,6 +15,7 @@
 ┌──────────── TTS-Worker-Prozess (eigene Python-Laufzeit mit PyTorch/CUDA) ────────▼───────────┐
 │  python -m ttsworker   (Quellcode im Ordner „worker“)                                        │
 │  ├ Qwen3Engine  – Qwen3-TTS 1.7B, bf16, CUDA-Graphen (faster-qwen3-tts), Stimmklonen         │
+│  ├ LibraEngine  – Libra-TTS 0,3B für alle elf Sprachen (GPU oder CPU)                        │
 │  └ PiperEngine  – Piper/ONNX auf der CPU (schneller Fallback)                                │
 │  schreibt pro Textabschnitt eine verlustfreie WAV-Datei (24 kHz, float32) ins Temp-Verzeichnis│
 └──────────────────────────────────────────────────────────────────────────────────────────────┘
@@ -44,11 +45,11 @@ WAV-Dateien gelöscht.
 | Import | `text/extract_*.py` | TXT (Codierungserkennung inkl. UTF-16/BOM, cp1252 …), DOCX (Lesereihenfolge: Überschriften, Absätze, Listen, Tabellen, Textfelder), DOC (LibreOffice headless → DOCX), PDF (PyMuPDF, Spaltenerkennung, Kopf-/Fußzeilen-Filter, Überschriften über Schriftgröße, OCR-Fallback mit Tesseract für Seiten ohne Text), SDOCX (eigener Parser für die text-common-Datensätze; Handschrift → Rendern mit sdocx-cli → RapidOCR) |
 | Vorschau/Bearbeitung | `ui/main_window.py` | Text wird angezeigt und kann bearbeitet werden; `# ` markiert Überschriften |
 | Bereinigung | `text/cleanup.py` | Leerzeichen, Leerzeilen, Silbentrennung, Zeilenumbrüche im Satz, Unicode – optional, Original wird nie verändert |
-| Spracherkennung | `text/langdetect.py` | py3langid (auf DE/EN beschränkt) plus Wortlisten-Abgleich auf Dokument-, Absatz- und Satzebene mit Glättung |
+| Spracherkennung | `text/langdetect.py` | eigene Schriften (ru, zh, hi, bn, ar/ur) an den Buchstaben, de/en/fr/es/pt mit py3langid plus Wortlisten-Abgleich; Dokument-, Absatz- und Satzebene mit Glättung |
 | Aussprachewörterbuch | `text/lexicon.py` | getrennte Regeln für DE/EN/beide, ganze Wörter, Groß-/Kleinschreibung |
-| Normalisierung | `text/normalize.py` | Zahlen, Jahre, Datum, Uhrzeit, Prozent, Geld, Einheiten, Abkürzungen, Telefonnummern, E-Mail/URL – streng sprachspezifisch |
+| Normalisierung | `text/normalize.py` (de, en), `text/normalize_more.py` und `text/numwords.py` (übrige) | Zahlen, Jahre, Datum, Uhrzeit, Prozent, Geld, Einheiten, Abkürzungen, Telefonnummern, E-Mail/URL – streng sprachspezifisch |
 | Chunking | `text/segment.py` | Absatz → Satz → Satzzeichen → (letzte Möglichkeit) Wortgrenze, max. 300 Zeichen; Pausen je Satz/Absatz/Überschrift |
-| Synthese | `worker/ttsworker/engines/qwen3.py` | bf16, SDPA, CUDA-Graphen; Dauer-Plausibilitätsprüfung mit Neuversuch (anderer Seed); OOM → kleinere Stapel |
+| Synthese | `worker/ttsworker/engines/qwen3.py`, `libra.py` | bf16, SDPA, CUDA-Graphen; Dauer-Plausibilitätsprüfung mit Neuversuch (anderer Seed); OOM → kleinere Stapel |
 | Zusammensetzen | `audio/assembler.py` | Stille trimmen, definierte Pausen, Pegelangleichung (±9 dB, Peak −1 dBFS), Ein-/Ausblendungen gegen Klicks; Streaming in RF64-WAV |
 | MP3 | `audio/encode.py` | FFmpeg/libmp3lame (CBR 128–320 kbit/s), optional Tempo (atempo) und Loudness-Normalisierung, ID3-Tags; atomares Schreiben |
 
@@ -80,6 +81,18 @@ Zusätzlich: `faulthandler` schreibt harte Abstürze in `*.fault.txt`.
 * Das Debug-Protokoll enthält keine Dokumentinhalte, nur Metadaten (Dateiname, Format, Zeichen-/Chunkanzahl).
   Benutzerordner, Benutzer- und Rechnername werden beim Schreiben durch `%USERPROFILE%`, `%USERNAME%`
   und `%COMPUTERNAME%` ersetzt (`logsetup.PrivacyFormatter`).
+
+## Sprachen und Engines (seit V4)
+
+* `advtts/langs.py` ist die einzige Liste der Vorlesesprachen (Name, OCR-Daten, Sprechtempo, Hörprobe).
+* Jede Sprache hat ihre eigene Stimme (`settings.voices`), und die Stimme bestimmt die Engine. Kennt die gewählte Engine
+  eine Sprache nicht, übernimmt Libra-TTS (`catalog.engine_for`).
+* In gemischten Dokumenten werden erst alle Abschnitte der einen, dann alle der anderen Engine gesprochen und danach in
+  Dokumentreihenfolge zusammengesetzt. Mit weniger als 10 GB VRAM ist immer nur ein Modell geladen.
+* Die Abschnittslänge richtet sich nach der Sprechdauer: 300 Zeichen auf Deutsch entsprechen rund 90 auf Chinesisch.
+* OCR: Tesseract erkennt je Seite die Schrift; bei Französisch, Spanisch, Portugiesisch, Arabisch und Urdu folgt ein zweiter
+  Durchgang mit den passenden Sprachdaten.
+* `python tests/language_test.py` prüft alle elf Sprachen ohne GPU, `tests/worker_libra_test.py` das echte Modell.
 
 ## Fernzugriff (seit V3)
 

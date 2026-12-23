@@ -14,7 +14,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QObject, Qt, QTimer, Signal
 
-from .. import APP_NAME, APP_VERSION, paths
+from .. import APP_NAME, APP_VERSION, langs, paths
 from ..jobs import model as M
 from ..jobs.model import JobItem
 from ..jobs.processor import default_output_dir
@@ -146,10 +146,11 @@ class RemoteBridge(QObject):
         eng = self.s.engine
         self._addr = self.active_addresses()
         self._slow = {
-            "ready": runtime.status().installed and any(e.id == eng for e in engines),
+            "ready": runtime.status().installed and catalog.engine_ready(eng, self.s.language),
             "engines": [{"id": e.id, "name": e.name} for e in engines],
-            "voices_de": [{"id": v.id, "name": v.name, "native": v.lang == "de"} for v in catalog.voices_for(eng, "de")],
-            "voices_en": [{"id": v.id, "name": v.name, "native": v.lang == "en"} for v in catalog.voices_for(eng, "en")],
+            # leere Liste: für diese Sprache fehlt am PC das Modell
+            "voices": {lg: [{"id": v.id, "name": v.name, "native": v.native(lg)} for v in catalog.voices_for(eng, lg)] for lg in langs.CODES},
+            "default": {lg: v.id if (v := catalog.default_voice(eng, lg)) else "" for lg in langs.CODES},
         }
         return self._slow
 
@@ -185,6 +186,11 @@ class RemoteBridge(QObject):
         batch = w._batch_items if running else []
         eta = p.eta_seconds() if p and cur is not None and cur.chunks_done >= 3 else None
         ei = w._engine_info
+        voices = {}
+        for lg in langs.CODES:
+            ids = [v["id"] for v in slow["voices"][lg]]
+            want = s.voices.get(lg, "")
+            voices[lg] = want if want in ids else slow["default"][lg]
         return {
             "app": APP_NAME, "version": APP_VERSION, "server": netinfo.host_name(), "server_id": self.store.server_id,
             "port": self.runner.port, "lan": self._addr["lan"], "tailscale": self._addr["tailscale"],
@@ -198,11 +204,13 @@ class RemoteBridge(QObject):
             "gpu": ei.get("gpu_name") or "",
             "items": items,
             "settings": {
-                "language": s.language, "engine": s.engine, "voice_de": w.cmb_voice_de.currentData() or "",
-                "voice_en": w.cmb_voice_en.currentData() or "", "speed": s.speed, "bitrate": s.bitrate_kbps,
+                "language": s.language, "engine": s.engine, "voices": voices,
+                "voice_de": voices["de"], "voice_en": voices["en"],  # für die Android-App bis Version 1
+                "speed": s.speed, "bitrate": s.bitrate_kbps,
                 "split_mode": s.split_mode, "split_minutes": s.split_minutes, "on_existing": s.on_existing,
             },
-            "options": {**{k: slow[k] for k in ("engines", "voices_de", "voices_en")},
+            "options": {"engines": slow["engines"], "languages": list(langs.CODES), "voices": slow["voices"],
+                        "voices_de": slow["voices"]["de"], "voices_en": slow["voices"]["en"],
                         "bitrates": [w.cmb_bitrate.itemData(i) for i in range(w.cmb_bitrate.count())]},
             "formats": sorted(e.lstrip(".") for e in SUPPORTED_EXTENSIONS),
         }
@@ -352,11 +360,16 @@ class RemoteBridge(QObject):
     def _do_settings(self, **new) -> dict:
         w, s = self.win, self.s
         engines = {e["id"] for e in self._slow_state()["engines"]}
+
+        def voice_ok(lang: str, vid) -> bool:
+            return any(v.id == vid for v in catalog.voices_for(new.get("engine", s.engine), lang))
+
         rules = {
-            "language": lambda v: v in ("auto", "de", "en"),
+            "language": lambda v: v in ("auto", *langs.CODES),
             "engine": lambda v: v in engines and not w.ctrl.running,
-            "voice_de": lambda v: w.cmb_voice_de.findData(v) >= 0,
-            "voice_en": lambda v: w.cmb_voice_en.findData(v) >= 0,
+            "voices": lambda v: isinstance(v, dict) and all(lg in langs.CODES and voice_ok(lg, x) for lg, x in v.items()),
+            "voice_de": lambda v: voice_ok("de", v),
+            "voice_en": lambda v: voice_ok("en", v),
             "speed": lambda v: isinstance(v, (int, float)) and 0.7 <= v <= 1.5,
             "bitrate": lambda v: w.cmb_bitrate.findData(v) >= 0,
             "split_mode": lambda v: w.cmb_split.findData(v) >= 0,
@@ -366,15 +379,14 @@ class RemoteBridge(QObject):
         for k, v in new.items():
             if k not in rules:
                 raise CommandError("bad_setting", 400)
-            if k != "engine" and k.startswith("voice") and "engine" in new:
-                continue  # Stimmen gehören zur neuen Engine, Prüfung nach dem Umschalten
             if not rules[k](v):
                 raise CommandError("bad_setting", 400)
         # über die Bedienelemente setzen, damit Fenster und Einstellungen übereinstimmen
         if "engine" in new:
             w._set_combo(w.cmb_engine, new["engine"])
-        for key, cmb in (("language", w.cmb_lang), ("voice_de", w.cmb_voice_de), ("voice_en", w.cmb_voice_en),
-                         ("bitrate", w.cmb_bitrate), ("on_existing", w.cmb_existing)):
+        for lang, vid in {**{lg: new[f"voice_{lg}"] for lg in ("de", "en") if f"voice_{lg}" in new}, **new.get("voices", {})}.items():
+            w.set_voice(lang, vid)
+        for key, cmb in (("language", w.cmb_lang), ("bitrate", w.cmb_bitrate), ("on_existing", w.cmb_existing)):
             if key in new:
                 w._set_combo(cmb, new[key])
         if "speed" in new:

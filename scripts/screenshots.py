@@ -34,7 +34,7 @@ i18n.set_language(lang)
 from advtts.tts import catalog  # noqa: E402
 
 for m in catalog.MODELS:
-    if m.id in ("qwen3-base-1.7b", "qwen3-custom-1.7b", "piper-de-thorsten-high", "piper-en-lessac-high"):
+    if m.id in (*catalog.RECOMMENDED, "qwen3-custom-1.7b"):
         d = m.local_dir
         d.mkdir(parents=True, exist_ok=True)
         for f in (m.files or ("model.safetensors",)):
@@ -60,7 +60,7 @@ _ed.find_soffice = lambda *a, **k: Path(DEMO_HOME + r"\tools\libreoffice\program
 def _demo_tool_status(_s=None):
     return [
         "LibreOffice: " + DEMO_HOME + r"\tools\libreoffice\program\soffice.exe",
-        i18n.tr("Tesseract: {path} (Sprachen: {langs})", path=DEMO_APP + r"\tools\tesseract\tesseract.exe", langs="deu, eng"),
+        i18n.tr("Tesseract: {path} (Sprachen: {langs})", path=DEMO_APP + r"\tools\tesseract\tesseract.exe", langs="ara, ben, chi_sim, deu, eng, fra, hin, por, rus, spa, urd"),
         i18n.tr("RapidOCR (Handschrift): verfügbar"),
         i18n.tr("sdocx-cli (Samsung-Notes-Rendering): {path}", path=DEMO_APP + r"\tools\sdocx\sdocx-cli.exe"),
         i18n.tr("FFmpeg (MP3): {path}", path=DEMO_APP + r"\tools\ffmpeg\ffmpeg.exe"),
@@ -112,47 +112,56 @@ s = Settings.load()
 s.ui_language = lang
 s.theme = theme
 s.output_dir = r"D:\Hörbücher" if lang == "de" else r"D:\Audiobooks"
-s.voice_de, s.voice_en = "preset:de_jonas", "preset:en_daniel"
+s.voices = {"de": "qwen3/clone/preset/de_jonas", "en": "qwen3/clone/preset/en_daniel"}
 apply_theme(app, theme)
 app.setWindowIcon(app_icon())
 w = MainWindow(s, app)
 w.resize(W, H)
 w.show()
 
-DE_TEXT = ("# Kapitel 1 – Einleitung\n\nAm 3. Oktober 2026 um 14:30 Uhr begann das Projekt. Die Kosten lagen bei "
-           "12,50 € pro Stunde, also rund 87,5 % unter dem Budget.\n\nDie ADV-Arbeitsgruppe stellte die "
-           "Ergebnisse vor. Ein zweiter Absatz folgt mit weiteren Details zu Zeitplan, Stimmen und Ausgabe.")
-EN_TEXT = ("# Chapter 1 – Introduction\n\nThe project started on October 3, 2026 at 2:30 PM. The ticket cost "
-           "$42.50, about 12% less than last year.\n\nIn the 1990s, very few people imagined that computers "
-           "could read texts aloud in such a natural voice.")
+# Beispieldokumente in der Sprache der Oberfläche: (Dateinamen, Text mit Überschrift, Name der Texteingabe)
+DEMO = {
+    "de": (("Jahresbericht 2025.pdf", "Kapitel 1 – Einleitung.docx", "Vortrag Notizen.sdocx", "Alte Briefe.doc", "Zusammenfassung.txt"),
+           "# Kapitel 1 – Einleitung\n\nAm 3. Oktober 2026 um 14:30 Uhr begann das Projekt. Die Kosten lagen bei 12,50 € pro Stunde, also rund "
+           "87,5 % unter dem Budget.\n\nDie ADV-Arbeitsgruppe stellte die Ergebnisse vor. Ein zweiter Absatz folgt mit weiteren Details zu "
+           "Zeitplan, Stimmen und Ausgabe.", "Kapitel 1"),
+    "en": (("Annual Report 2025.pdf", "Chapter 1 - Introduction.docx", "Lecture Notes.sdocx", "Old Letters.doc", "Summary.txt"),
+           "# Chapter 1 – Introduction\n\nThe project started on October 3, 2026 at 2:30 PM. The ticket cost $42.50, about 12% less than last "
+           "year.\n\nIn the 1990s, very few people imagined that computers could read texts aloud in such a natural voice.", "Chapter 1"),
+    "fr": (("Rapport annuel 2025.pdf", "Chapitre 1 - Introduction.docx", "Notes de cours.sdocx", "Anciennes lettres.doc", "Résumé.txt"),
+           "# Chapitre 1 – Introduction\n\nLe projet a commencé le 3 octobre 2026 à 14h30. Le billet coûtait 42,50 €, soit environ 12 % de moins "
+           "que l’an dernier.\n\nDans les années 1990, peu de gens imaginaient que des ordinateurs liraient un jour des textes avec une voix "
+           "aussi naturelle.", "Chapitre 1"),
+    "ru": (("Годовой отчёт 2025.pdf", "Глава 1 - Введение.docx", "Конспект лекций.sdocx", "Старые письма.doc", "Краткое содержание.txt"),
+           "# Глава 1 – Введение\n\nПроект начался 3 октября 2026 года в 14:30. Билет стоил 42,50 €, примерно на 12 % меньше, чем в прошлом "
+           "году.\n\nВ конце прошлого века мало кто представлял, что компьютеры смогут читать тексты вслух таким естественным голосом.", "Глава 1"),
+    "zh": (("2025年度报告.pdf", "第一章 引言.docx", "讲座笔记.sdocx", "旧信件.doc", "摘要.txt"),
+           "# 第一章 引言\n\n项目于2026年10月3日14:30开始。门票价格为42.50元，比去年便宜约12%。\n\n上世纪九十年代，很少有人想到计算机能用如此自然的"
+           "声音朗读文本。", "第一章"),
+    "hi": (("वार्षिक रिपोर्ट 2025.pdf", "अध्याय 1 - परिचय.docx", "व्याख्यान नोट्स.sdocx", "पुराने पत्र.doc", "सारांश.txt"),
+           "# अध्याय 1 – परिचय\n\nपरियोजना 3 अक्टूबर 2026 को 14:30 बजे शुरू हुई। टिकट की कीमत ₹42.50 थी, पिछले साल से लगभग 12% कम।\n\n"
+           "पिछली सदी के अंत में बहुत कम लोगों ने सोचा था कि कंप्यूटर इतनी स्वाभाविक आवाज़ में पाठ पढ़कर सुना सकेंगे।", "अध्याय 1"),
+    "ar": (("التقرير السنوي 2025.pdf", "الفصل الأول - مقدمة.docx", "ملاحظات المحاضرة.sdocx", "رسائل قديمة.doc", "ملخص.txt"),
+           "# الفصل الأول – مقدمة\n\nبدأ المشروع في 3 أكتوبر 2026 الساعة 14:30. بلغ سعر التذكرة 42.50 دولارا، أي أقل بنحو 12% من العام الماضي.\n\n"
+           "في نهاية القرن الماضي، لم يتخيل سوى قلة من الناس أن تقرأ الحواسيب النصوص بصوت طبيعي كهذا.", "الفصل الأول"),
+}
+FILES, TEXT, TEXT_NAME = DEMO.get(lang, DEMO["en"])
+DEMO_LANG = lang if lang in DEMO else "en"
+s.voices.update({"hi": "libra/nina", "ar": "libra/omar"})
+w._set_combo(w.cmb_voice_lang, DEMO_LANG)
+w._fill_voices()
 
 
 def demo_queue():
-    # Sprachausgabe gibt es nur auf Deutsch und Englisch: deutsche Oberfläche = deutsche Beispieldokumente,
-    # alle anderen Oberflächensprachen = englische Beispieldokumente.
-    if lang == "de":
-        items = [
-            ("Jahresbericht 2025.pdf", "pdf", M.DONE, "de", 112, 112, 1384.0),
-            ("Kapitel 1 – Einleitung.docx", "docx", M.SYNTH, "de", 112, 37, 851.0),
-            ("Vortrag Notizen.sdocx", "sdocx", M.WAITING, "", 0, 0, 0.0),
-            ("Alte Briefe.doc", "doc", M.WAITING, "", 0, 0, 0.0),
-            ("Zusammenfassung.txt", "txt", M.WAITING, "", 0, 0, 0.0),
-        ]
-    else:
-        items = [
-            ("Annual Report 2025.pdf", "pdf", M.DONE, "en", 112, 112, 1384.0),
-            ("Chapter 1 - Introduction.docx", "docx", M.SYNTH, "en", 112, 37, 851.0),
-            ("Lecture Notes.sdocx", "sdocx", M.WAITING, "", 0, 0, 0.0),
-            ("Old Letters.doc", "doc", M.WAITING, "", 0, 0, 0.0),
-            ("Summary.txt", "txt", M.WAITING, "", 0, 0, 0.0),
-        ]
+    states = ((M.DONE, 112, 112, 1384.0), (M.SYNTH, 112, 37, 851.0), (M.WAITING, 0, 0, 0.0), (M.WAITING, 0, 0, 0.0), (M.WAITING, 0, 0, 0.0))
+    items = [(name, name.rsplit(".", 1)[1], st, DEMO_LANG if tot else "", tot, done, aud) for name, (st, tot, done, aud) in zip(FILES, states)]
     out = []
     for disp, fmt, st, lg, tot, done, aud in items:
         it = JobItem(Path(f"C:/Users/Beispiel/Documents/{disp}"), disp, fmt)
         it.status, it.lang, it.chunks_total, it.chunks_done = st, lg, tot, done
         it.est_audio_seconds = aud
         it.audio_seconds = aud if st == M.DONE else 0.0
-        it.extracted_text = DE_TEXT if lang == "de" else EN_TEXT
+        it.extracted_text = TEXT
         if st == M.DONE:
             it.outputs = [Path(rf"{s.output_dir}\{Path(disp).stem}.mp3")]
         out.append(it)
@@ -279,8 +288,8 @@ def run():
         grab_dialog(d, name)
     elif kind == "texteingabe":
         w.tabs.setCurrentIndex(1)
-        w.direct_text.setPlainText(DE_TEXT.replace("# ", "") if lang == "de" else EN_TEXT.replace("# ", ""))
-        w.direct_name.setText("Kapitel 1" if lang == "de" else "Chapter 1")
+        w.direct_text.setPlainText(TEXT.replace("# ", ""))
+        w.direct_name.setText(TEXT_NAME)
         app.processEvents()
         grab(w, name)
     elif kind == "einstellungen":
@@ -308,6 +317,7 @@ def run():
         d = LexiconDialog(w, w.lexicon)
         d.resize(1000, 520)
         d.show()
+        d.test_lang.setCurrentIndex(d.test_lang.findData("de"))
         d.test_in.setText("Das ADV-Treffen ist am 3.10. um 14:30 Uhr.")
         app.processEvents()
         grab_dialog(d, name)

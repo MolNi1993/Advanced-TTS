@@ -1,5 +1,25 @@
 # Änderungen
 
+## 4.0.0 – 22.12.2026
+- **Sprachausgabe in allen elf Sprachen der Oberfläche:** zu Deutsch und Englisch kommen Französisch, Spanisch,
+  Portugiesisch, Russisch, Chinesisch (Mandarin), Hindi, Arabisch, Bengalisch und Urdu. Die Sprache wird pro Absatz und in
+  gemischten Absätzen pro Satz erkannt oder fest eingestellt.
+- **Neues Modell Libra-TTS** (Apache-2.0, rund 1 GB) mit acht Stimmen, die jede der elf Sprachen sprechen. Es liest Hindi,
+  Arabisch, Bengalisch und Urdu und auf Wunsch auch alles andere; die übrigen Sprachen kann weiterhin Qwen3-TTS lesen.
+  Wer von Version 3 kommt, bekommt den Download beim ersten Start angeboten.
+- **Eigene Stimme je Sprache:** Unter „Sprache und Stimme“ zuerst die Sprache, dann ihre Stimme wählen und mit „▶“ anhören.
+  Die bisherigen Stimmen für Deutsch und Englisch werden übernommen.
+- Zahlen, Daten, Uhrzeiten, Beträge, Einheiten und Abkürzungen werden in jeder Sprache ausgeschrieben, auch mit
+  indischen, bengalischen und arabischen Ziffern.
+- Satztrennung für chinesische, indische und arabische Satzzeichen; Abschnittslänge passend zur Schrift.
+- Texterkennung (OCR) für alle elf Sprachen, Schrift und Sprache werden je Seite erkannt; Seiten in
+  chinesischer, indischer und arabischer Schrift werden mehrmals gelesen und abgeglichen, damit keine Zeilen fehlen.
+- Textdateien in kyrillischen, chinesischen und arabischen Windows-Codierungen werden richtig gelesen; französische und
+  spanische Dateien ohne Unicode nicht mehr mit falschen Akzenten.
+- Aussprachewörterbuch: Regeln gelten für alle Sprachen oder für eine bestimmte.
+- Fernzugriff: Textsprache und Stimme je Sprache vom Handy aus wählbar (Advanced TTS Remote 2.0; Version 1 funktioniert weiter).
+- „Teil 01“ im Dateinamen aufgeteilter Dokumente folgt der Oberflächensprache.
+
 ## 3.0.0 – 21.12.2026
 - **Neuer Name:** „Advanced TTS“ (vorher „ADV TTS“). Programm `Advanced-TTS.exe`, Daten unter
   `%LOCALAPPDATA%\Advanced TTS`. Der Installer entfernt Version 1 und 2; Modelle, TTS-Laufzeit, Stimmen und

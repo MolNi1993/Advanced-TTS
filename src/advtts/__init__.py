@@ -24,13 +24,15 @@ EDITION = {
     "installer_id": "{7C2E5B94-1F6A-4D38-9B0D-52A8E3C6F417}",
     "installer_name": "Advanced-TTS-v{version}-Setup",
     "portable_name": "Advanced-TTS-v{version}-portable",
+    "replaces_id": "",                       # weitere Vorgängerversion, die der Installer entfernt (AppId)
+    "replaces_window": "",                   # deren Fenstertitel (läuft sie noch?)
 }
 try:
     EDITION.update(_json.loads(_Path(__file__).with_name("edition.json").read_text(encoding="utf-8")))
 except FileNotFoundError:
     pass
 
-APP_VERSION = "3.0.0"
+APP_VERSION = "4.0.0"
 APP_NAME = EDITION["name"]
 APP_SHORT = EDITION["short"]
 APP_PUBLISHER = APP_AUTHOR = EDITION["publisher"]

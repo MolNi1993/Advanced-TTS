@@ -13,6 +13,7 @@ from pathlib import Path
 
 from .. import paths
 from ..i18n import N_, tr
+from .. import langs
 
 log = logging.getLogger(__name__)
 
@@ -46,6 +47,7 @@ class ModelDef:
     voice_name: str = ""  # Piper: Anzeigename der Stimme
     voice_lang: str = ""
     voice_desc: str = ""
+    revision: str = "main"  # Stand des Modell-Repositorys
 
     @property
     def local_dir(self) -> Path:
@@ -57,13 +59,22 @@ ENGINES: dict[str, EngineDef] = {
         "qwen3",
         tr("Qwen3-TTS 1.7B (Standard, höchste Qualität, GPU)"),
         tr(
-            "KI-Sprachsynthese von Alibaba Qwen (Apache-2.0). Sehr natürliche deutsche und englische Aussprache, "
-            "läuft lokal auf der NVIDIA-GPU."
+            "KI-Sprachsynthese von Alibaba Qwen (Apache-2.0). Sehr natürliche Aussprache in Deutsch, Englisch, Französisch, "
+            "Spanisch, Portugiesisch, Russisch und Chinesisch; die übrigen Sprachen liest Libra-TTS. Läuft lokal auf der NVIDIA-GPU."
         ),
         gpu=True,
         default=True,
         supports_cloning=True,
         tunables=("expressiveness",),
+    ),
+    "libra": EngineDef(
+        "libra",
+        tr("Libra-TTS (alle Sprachen, sehr schnell)"),
+        tr(
+            "Kleines, schnelles Sprachmodell (Apache-2.0) mit acht Stimmen, die jede der elf Sprachen sprechen – "
+            "auch Hindi, Arabisch, Bengalisch und Urdu. Läuft auf der GPU und auf der CPU."
+        ),
+        gpu=True,
     ),
     "piper": EngineDef(
         "piper",
@@ -102,6 +113,23 @@ MODELS: list[ModelDef] = [
         license="Apache-2.0",
         license_url="https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
         role="custom",
+    ),
+    ModelDef(
+        id="libra-tts",
+        engine="libra",
+        name="Libra-TTS",
+        version="0.1.1 (Nov. 2026)",
+        languages=("de", "en", "fr", "es", "pt", "ru", "zh", "hi", "ar", "bn", "ur"),
+        description=tr("Acht Stimmen für alle elf Sprachen. Nötig für Hindi, Arabisch, Bengalisch und Urdu."),
+        hf_repo="Ekam/Libra-TTS",
+        files=("config.json", "tokenizer.json", "model.safetensors", "codec.safetensors", "LICENSE",
+               "frontend/en_acronyms.txt", "frontend/en_lexicon.tsv", "frontend/zh_rare_tokens.json"),
+        size_mb=953,
+        license="Apache-2.0",
+        license_url="https://huggingface.co/Ekam/Libra-TTS",
+        role="libra",
+        required=True,
+        revision="a29b9e64155bffd08966f180502ca412cb358c92",
     ),
     ModelDef(
         id="piper-de-thorsten-high",
@@ -170,12 +198,44 @@ QWEN_SPEAKERS = [
 ]
 
 
+# Libra-TTS: jede Stimme spricht jede Sprache
+LIBRA_VOICES = [
+    ("nina", "Nina", tr("Weiblich, warm")),
+    ("omar", "Omar", tr("Männlich, tief")),
+    ("sofia", "Sofia", tr("Weiblich, sanft")),
+    ("jon", "Jon", tr("Männlich, klar")),
+    ("aliya", "Aliya", tr("Weiblich, voll")),
+    ("bob", "Bob", tr("Männlich, erzählend")),
+    ("maya", "Maya", tr("Weiblich, behaglich")),
+    ("sam", "Sam", tr("Männlich")),
+]
+# Komponenten der Schaltfläche „Empfohlene Komponenten installieren“
+RECOMMENDED = ("qwen3-base-1.7b", "libra-tts", "piper-de-thorsten-high", "piper-en-lessac-high")
+ALL_LANGUAGES = "*"  # Voice.lang: spricht jede Sprache wie eine Muttersprache
+FALLBACK_ENGINE = "libra"  # liest Sprachen, die die gewählte Engine nicht kennt
+
+
 def model_by_id(mid: str) -> ModelDef | None:
     return next((m for m in MODELS if m.id == mid), None)
 
 
 def models_for_engine(engine: str) -> list[ModelDef]:
     return [m for m in MODELS if m.engine == engine]
+
+
+def engine_languages(engine: str) -> set[str]:
+    return {lg for m in models_for_engine(engine) for lg in m.languages}
+
+
+def engine_for(engine: str, lang: str) -> str:
+    """Engine, die diese Sprache liest: die gewählte oder ersatzweise Libra-TTS."""
+    return engine if lang in engine_languages(engine) else FALLBACK_ENGINE
+
+
+def engine_ready(engine: str, language: str = "auto") -> bool:
+    """Ist ein Modell installiert, mit dem sich diese Sprache (bzw. die Hauptsprachen der Engine) lesen lässt?"""
+    e = engine if language == "auto" else engine_for(engine, language)
+    return any(is_installed(m) for m in models_for_engine(e))
 
 
 def default_engine() -> str:
@@ -210,8 +270,8 @@ def delete_model(m: ModelDef) -> None:
 
 
 def model_file_path(m: ModelDef) -> Path:
-    """Für Piper: Pfad der .onnx-Datei; für Qwen: Modellordner."""
-    if m.files:
+    """Für Piper: Pfad der .onnx-Datei; sonst der Modellordner."""
+    if m.engine == "piper":
         onnx = next((f for f in m.files if f.endswith(".onnx")), m.files[0])
         return m.local_dir / onnx
     return m.local_dir
@@ -233,8 +293,10 @@ class Voice:
 
     @property
     def label(self) -> str:
-        lang = {"de": tr("Deutsch"), "en": tr("Englisch")}.get(self.lang, self.lang)
-        return f"{self.name} ({lang})"
+        return self.name if self.lang == ALL_LANGUAGES else f"{self.name} ({langs.name(self.lang)})"
+
+    def native(self, lang: str) -> bool:
+        return self.lang in (lang, ALL_LANGUAGES)
 
 
 # Beschreibungen der mitgelieferten Stimmen (assets/voices/*/voice.json) für den Textkatalog;
@@ -300,6 +362,9 @@ def all_voices() -> list[Voice]:
                 spec={"type": "speaker", "speaker": name},
             )
         )
+    for vid, name, desc in LIBRA_VOICES:
+        voices.append(Voice(id=f"libra/{vid}", engine="libra", name=name, lang=ALL_LANGUAGES, description=desc, model="libra-tts",
+                            spec={"type": "libra", "voice": vid}))
     for m in MODELS:
         if m.engine == "piper":
             voices.append(
@@ -317,14 +382,22 @@ def all_voices() -> list[Voice]:
 
 
 def voices_for(engine: str, lang: str, installed_only: bool = True) -> list[Voice]:
-    """Stimmen einer Engine, passende Muttersprache zuerst."""
-    vs = [v for v in all_voices() if v.engine == engine]
+    """Stimmen für eine Sprache, passende Muttersprache zuerst.
+
+    Zu Qwen3-TTS kommen die Stimmen von Libra-TTS dazu; Sprachen, die die gewählte Engine nicht
+    kennt, liest immer Libra-TTS.
+    """
+    main = engine_for(engine, lang)
+    engines = (main, FALLBACK_ENGINE) if main == "qwen3" else (main,)
+    vs = [v for v in all_voices() if v.engine in engines]
     if installed_only:
         vs = [v for v in vs if (mm := model_by_id(v.model)) is not None and is_installed(mm)]
-    if engine == "piper":
+    if main == "piper":
         vs = [v for v in vs if v.lang == lang]
     order = {"user": 0, "preset": 1, "builtin": 2}
-    vs.sort(key=lambda v: (v.lang != lang, v.lang not in ("de", "en"), order.get(v.source, 3), v.name))
+    libra = {v[0]: i for i, v in enumerate(LIBRA_VOICES)}
+    vs.sort(key=lambda v: (not v.native(lang), engines.index(v.engine), v.lang not in ("de", "en"), order.get(v.source, 3),
+                           libra.get(v.spec.get("voice"), 0), v.name))
     return vs
 
 
@@ -334,5 +407,24 @@ def voice_by_id(vid: str) -> Voice | None:
 
 def default_voice(engine: str, lang: str) -> Voice | None:
     vs = voices_for(engine, lang)
-    native = [v for v in vs if v.lang == lang]
+    native = [v for v in vs if v.native(lang)]
     return (native or vs or [None])[0]
+
+
+def voice_for(engine: str, lang: str, voice_id: str = "") -> Voice | None:
+    """Gewählte Stimme, falls sie für Engine und Sprache (noch) zur Verfügung steht, sonst die Standardstimme."""
+    if voice_id:
+        v = next((v for v in voices_for(engine, lang) if v.id == voice_id), None)
+        if v is not None:
+            return v
+    return default_voice(engine, lang)
+
+
+def load_args(engine: str, settings, roles: list[str] | None = None) -> dict:
+    """Argumente für den Worker-Befehl „load“."""
+    if engine == "qwen3":
+        models = {m.role: str(m.local_dir) for m in models_for_engine("qwen3") if is_installed(m)}
+        return {"models": models, "device": settings.device, "precision": settings.precision, "preload": roles or ["base"]}
+    if engine == "libra":
+        return {"model": str(model_by_id("libra-tts").local_dir), "device": settings.device, "precision": settings.precision}
+    return {}

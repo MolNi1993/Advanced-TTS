@@ -5,6 +5,7 @@ from PySide6.QtCore import QAbstractTableModel, QModelIndex, Qt
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QApplication, QStyle, QStyledItemDelegate, QStyleOptionProgressBar
 
+from .. import langs
 from ..i18n import N_, bidi_safe, tr
 from ..jobs import model as M
 from ..jobs.model import JobItem
@@ -12,8 +13,6 @@ from ..jobs.model import JobItem
 # Spaltenköpfe und Sprachbezeichnungen: angezeigt wird tr(…)
 COLUMNS = [N_("Datei"), N_("Format"), N_("Status"), N_("Sprache"), N_("Fortschritt"), N_("Audiodauer"), N_("Ergebnis")]
 COL_PROGRESS = 4
-
-LANG_LABEL = {"de": N_("Deutsch"), "en": N_("Englisch"), "de/en": N_("DE + EN")}
 
 
 def fmt_duration(seconds: float) -> str:
@@ -54,8 +53,7 @@ class QueueModel(QAbstractTableModel):
             if c == 2:
                 return tr(it.status)
             if c == 3:
-                label = LANG_LABEL.get(it.lang)
-                return tr(label) if label else it.lang
+                return langs.label(it.lang)
             if c == 4:
                 if it.chunks_total:
                     return bidi_safe(f"{it.chunks_done} / {it.chunks_total}")

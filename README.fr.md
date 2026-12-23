@@ -6,13 +6,13 @@
 
 <p align="center">
   <b>Convertir du texte et des documents en voix naturelle au format MP3 – en local sous Windows 11, sur votre propre GPU</b><br>
-  TXT, PDF (avec OCR), DOC, DOCX, Samsung Notes · voix allemande et anglaise · interface en 11 langues · télécommande Android · entièrement hors ligne
+  TXT, PDF (avec OCR), DOC, DOCX, Samsung Notes · voix et interface en 11 langues · télécommande Android · entièrement hors ligne
 </p>
 
 <p align="center">
   <a href="LICENSE"><img alt="License: AGPL-3.0" src="https://img.shields.io/badge/License-AGPL--3.0-blue"></a>
   <img alt="Windows 10/11 x64" src="https://img.shields.io/badge/Windows-10%2F11%20x64-0078D4">
-  <a href="../../releases/latest"><img alt="Version 3.0.0" src="https://img.shields.io/badge/Version-3.0.0-success"></a>
+  <a href="../../releases/latest"><img alt="Version 4.0.0" src="https://img.shields.io/badge/Version-4.0.0-success"></a>
   <img alt="Internet: model download only" src="https://img.shields.io/badge/Internet-model%20download%20only-lightgrey">
 </p>
 
@@ -33,7 +33,7 @@ calculée sur la carte graphique NVIDIA, sans service cloud ni télémétrie. Un
 nécessaire qu’une seule fois, pour télécharger l’environnement d’exécution TTS et les modèles.
 
 L’application est conçue pour les **textes longs** : elle découpe les documents en segments pertinents,
-détecte pour chaque paragraphe (et au besoin pour chaque phrase) s’il faut parler allemand ou anglais,
+détecte pour chaque paragraphe (et au besoin pour chaque phrase) laquelle des onze langues il faut parler,
 écrit en toutes lettres les nombres, les dates et les abréviations, puis assemble les segments en un seul
 MP3 sans clics, sans silences parasites et sans écarts de volume.
 
@@ -87,7 +87,7 @@ MP3 sans clics, sans silences parasites et sans écarts de volume.
   déployer LibreOffice elle-même, sans droits d’administrateur)
 - **PDF** avec PyMuPDF : détection des colonnes, suppression des en-têtes, pieds de page et numéros de page,
   titres reconnus d’après la taille de police ; les pages sans texte sont lues par **OCR hors ligne**
-  (Tesseract, allemand + anglais)
+  (Tesseract, les onze langues ; l’écriture et la langue sont reconnues page par page)
 - **Samsung Notes (SDOCX)** avec un analyseur dédié pour le texte saisi, les tableaux et les blocs de code ;
   l’écriture manuscrite est rendue localement puis reconnue par OCR ; les notes verrouillées ou
   endommagées sont refusées avec un message clair
@@ -96,16 +96,17 @@ MP3 sans clics, sans silences parasites et sans écarts de volume.
 - Aperçu et modification avant la conversion ; les lignes commençant par `# ` sont des titres
 - Nettoyage facultatif (espaces, lignes vides, césures de PDF, retours à la ligne dans une phrase) ;
   les fichiers d’origine ne sont jamais modifiés
-- Langue de la voix **Automatique / Allemand / Anglais** – détection par paragraphe et, dans les paragraphes
-  mixtes, par phrase
+- **Voix en 11 langues :** allemand, anglais, français, espagnol, portugais, russe, chinois (mandarin), hindi, arabe,
+  bengali et ourdou – détection automatique par paragraphe et, dans les paragraphes mixtes, par phrase, ou langue fixe
 - Normalisation propre à chaque langue : « 3.10.2026 » → « dritter Oktober zweitausendsechsundzwanzig »,
   « 14:30 Uhr », « 12,50 € », « 87,5 % », « z. B. », « km/h » … et « $42.50 » → « forty-two dollars and fifty cents »
-- **Dictionnaire de prononciation** avec des règles pour l’allemand, l’anglais ou les deux, et test en direct
+- **Dictionnaire de prononciation** avec des règles pour toutes les langues ou une seule, et test en direct
   (par ex. `ADV` → « A De Fau »)
 
 **Voix et sortie**
-- Quatre voix fournies (Lena et Jonas pour l’allemand, Emma et Daniel pour l’anglais), locuteurs intégrés
-  du modèle CustomVoice, Piper comme alternative rapide sur CPU
+- Une voix différente pour chaque langue : quatre voix Qwen3-TTS fournies (Lena et Jonas pour l’allemand, Emma et Daniel
+  pour l’anglais), huit voix Libra-TTS qui parlent les onze langues, locuteurs intégrés du modèle CustomVoice, Piper comme
+  alternative rapide sur CPU
 - « ▶ » joue un échantillon de voix ; clonez votre propre voix à partir d’un court enregistrement de référence (5–15 s)
 - Vitesse, débit de 128/192/256/320 kbit/s, qualité MP3, normalisation du volume facultative
 - Dossier de sortie au choix ou à côté du fichier source ; si le fichier existe déjà : ajouter un numéro,
@@ -145,15 +146,17 @@ Mesures réalisées sous Windows 11 avec une NVIDIA GeForce RTX 3090 (24 Go) :
 | | Valeur |
 |---|---|
 | Vitesse Qwen3-TTS 1.7B (bf16, graphes CUDA) | environ 2,5 à 3 fois plus rapide que le temps réel (14 133 caractères → 851 s d’audio en 283 s) |
-| VRAM | environ 4,3 Go (Base) ou 8,5 Go (Base + CustomVoice) |
+| Vitesse Libra-TTS (bf16) | environ 5 fois plus rapide que le temps réel dans les 11 langues |
+| VRAM | environ 4,3 Go (Base) ou 8,5 Go (Base + CustomVoice) ; Libra-TTS 1,6 Go |
 | Chargement du modèle | 6–16 s, une fois par session |
-| Exhaustivité (contrôle avec Whisper) | taux d’erreur de mots de 4,5 à 6,3 %, aucun segment manquant, 0 clic, 0 pause indésirable |
+| Exhaustivité de Qwen3-TTS (contrôle avec Whisper) | taux d’erreur de mots de 4,5 à 6,3 %, aucun segment manquant, 0 clic, 0 pause indésirable |
+| Intelligibilité de Libra-TTS (taux d’erreur de caractères de la reconnaissance vocale) | 0–0,4 % allemand, anglais, français, espagnol, portugais, russe ; 0–5,3 % arabe ; 3,6 % chinois ; 1,4–5,6 % hindi ; 2,8–5,2 % bengali ; 1,4–5,7 % ourdou |
 
 Toutes les mesures et tous les résultats de test (en allemand) : [`docs/TESTBERICHT.md`](docs/TESTBERICHT.md).
 
 ## Installation
 
-Le programme d’installation **`Advanced-TTS-v3.0.0-Setup.exe`** se trouve sur la [page Releases](../../releases/latest). Il ne demande pas
+Le programme d’installation **`Advanced-TTS-v4.0.0-Setup.exe`** se trouve sur la [page Releases](../../releases/latest). Il ne demande pas
 de droits d’administrateur, installe dans `%LOCALAPPDATA%\Programs\Advanced TTS` et crée un raccourci dans le menu Démarrer et, en
 option, sur le Bureau.
 
@@ -162,6 +165,7 @@ télécharge (avec affichage du modèle, de la taille, de la progression et de l
 
 - l’environnement d’exécution TTS (Python 3.12 + PyTorch 2.8 avec CUDA 12.8), environ 3,5 Go
 - Qwen3-TTS 1.7B Base, environ 4,3 Go
+- Libra-TTS, environ 1 Go (lit l’hindi, l’arabe, le bengali et l’ourdou, et sur demande toutes les autres langues)
 - les voix Piper Thorsten (allemand) et Lessac (anglais), environ 110 Mo chacune
 
 Tout est enregistré dans `%LOCALAPPDATA%\Advanced TTS` ; ensuite, l’application fonctionne **entièrement
@@ -170,11 +174,14 @@ hors ligne**. Les modèles ne sont pas inclus dans l’EXE.
 **Configuration requise :** Windows 11 (ou 10) 64 bits ; de préférence un GPU NVIDIA avec au moins 8 Go de
 VRAM et un pilote ≥ 570 ; 16 Go de RAM (32 à 64 Go recommandés) ; environ 15 à 20 Go d’espace disque libre.
 Sans GPU compatible CUDA, la synthèse s’exécute sur le CPU (bien plus lentement, l’application le signale) ;
-Piper est prévu pour ce cas.
+Piper (allemand, anglais) et Libra-TTS sont prévus pour ce cas.
 
 Les sommes de contrôle SHA-256 se trouvent dans `SHA256SUMS.txt`, joint à la release. Le programme
 d’installation n’est pas signé numériquement ; Windows SmartScreen peut donc demander une confirmation au
 premier lancement.
+
+**Mise à jour depuis la version 3 :** le programme d’installation met l’application à jour sur place ; réglages, voix et modèles sont
+conservés. Au premier lancement, l’application propose de télécharger Libra-TTS.
 
 **Mise à jour depuis la version 2 (« ADV TTS ») ou 1 (« TextToMP3 ») :** le programme d’installation supprime l’ancien
 programme. Au premier lancement, l’application reprend l’ancien dossier de données (`%LOCALAPPDATA%\ADV TTS (W01)` ou
@@ -214,8 +221,7 @@ défaut et s’ouvre d’un clic sur son titre. La nouvelle langue s’applique 
 l’application propose aussitôt. L’arabe et l’ourdou s’affichent de droite à gauche ; pour le chinois,
 l’hindi et le bengali, l’application choisit des polices Windows adaptées.
 
-La **voix de synthèse** elle-même reste conçue pour l’allemand et l’anglais – la langue de l’interface ne
-modifie que les menus, les boutons et les messages. Comment traduire de nouveaux textes :
+La **voix de synthèse** couvre les mêmes onze langues et ne dépend pas de la langue de l’interface. Comment traduire de nouveaux textes :
 [`docs/UEBERSETZUNG.md`](docs/UEBERSETZUNG.md) (en allemand).
 
 ## Confidentialité et journal de débogage
@@ -237,7 +243,8 @@ modifie que les menus, les boutons et les messages. Comment traduire de nouveaux
 Advanced-TTS.exe (PySide6, PyInstaller)           Processus TTS (environnement Python 3.12 dédié)
 ├─ Interface, file d’attente, dialogues           ├─ Qwen3-TTS 1.7B, bf16, SDPA, graphes CUDA
 ├─ Import : TXT · DOCX · DOC · PDF · SDOCX + OCR  │  (faster-qwen3-tts), clonage de voix
-├─ Nettoyage → langue → normalisation             └─ Piper (ONNX, CPU)
+├─ Nettoyage → langue → normalisation             ├─ Libra-TTS 0,3B (les 11 langues, GPU ou CPU)
+│                                                 └─ Piper (ONNX, CPU)
 ├─ Découpage → synthèse ── lignes JSON via stdin/stdout ──┘
 └─ Assemblage (WAV RF64) → MP3 (FFmpeg/LAME)
 ```
@@ -248,9 +255,12 @@ Advanced-TTS.exe (PySide6, PyInstaller)           Processus TTS (environnement P
 - **Qwen3-TTS 1.7B** (Apache-2.0) avec les graphes CUDA de `faster-qwen3-tts` ; le modèle est chargé une
   fois par session. Contrôle de plausibilité de la durée audio avec nouvel essai ; lots plus petits en cas
   de manque de mémoire.
-- **Détection de la langue** avec py3langid (limité à l’allemand/anglais) et comparaison de mots courants
-  au niveau du document, du paragraphe et de la phrase ; **normalisation** avec num2words et des règles
-  propres à chaque langue.
+- **Libra-TTS** (Apache-2.0, 0,3 milliard de paramètres) fonctionne dans le même environnement et lit ce que Qwen3-TTS ne
+  connaît pas. Dans les documents mixtes, chaque langue est confiée au modèle de sa voix ; à partir de 10 Go de VRAM, les
+  deux modèles restent chargés.
+- **Détection de la langue** d’après l’écriture (cyrillique, chinois, devanagari, bengali, arabe/ourdou) et, pour les langues
+  à alphabet latin, avec py3langid et des listes de mots courants ; **normalisation** avec num2words et des règles propres à
+  chacune des 11 langues.
 - **Audio :** suppression des silences, égalisation des niveaux (±9 dB, crête −1 dBFS), fondus, pauses
   définies, fichier intermédiaire WAV RF64 sans perte, MP3 avec libmp3lame (44,1 kHz, CBR).
 - **Traductions :** `tr()` avec des textes sources allemands et un fichier JSON par langue ; des scripts
@@ -279,8 +289,8 @@ powershell -ExecutionPolicy Bypass -File packaging\build_release.ps1 -BuildEnv b
 powershell -ExecutionPolicy Bypass -File packaging\build_installer.ps1 -BuildEnv build_env -Out ..\release
 ```
 
-Résultat : `release\dist\Advanced TTS\Advanced-TTS.exe`, `release\Advanced-TTS-v3.0.0-portable.zip`
-et `release\Advanced-TTS-v3.0.0-Setup.exe`.
+Résultat : `release\dist\Advanced TTS\Advanced-TTS.exe`, `release\Advanced-TTS-v4.0.0-portable.zip`
+et `release\Advanced-TTS-v4.0.0-Setup.exe`.
 
 Autres scripts : `scripts/i18n_extract.py`, `scripts/i18n_check.py`, `scripts/i18n_lint.py`,
 `scripts/i18n_ui_scan.py` (traductions), `scripts/screenshots.py` (captures d’écran),
@@ -299,7 +309,8 @@ src/advtts/
   jobs/                        file d’attente et traitement par lots
   remote/                      accès à distance : serveur HTTPS, association, réglages Windows
   ui/                          interface PySide6 et dialogues
-worker/ttsworker/              processus TTS (s’exécute dans l’environnement TTS), moteurs : qwen3, piper
+worker/ttsworker/              processus TTS (s’exécute dans l’environnement TTS), moteurs : qwen3, libra, piper
+worker/libra_tts/              code d’inférence de Libra-TTS (Apache-2.0)
 assets/                        icône de l’application, voix fournies (enregistrements de référence)
 packaging/                     spécification PyInstaller, script de release, installateur, aides CI
 scripts/                       outils de traduction, captures d’écran
@@ -323,7 +334,10 @@ personnes réelles.
 
 ## Limites connues
 
-- La voix de synthèse est conçue pour l’allemand et l’anglais (l’interface existe en 11 langues).
+- L’hindi, l’arabe, le bengali et l’ourdou sont lus uniquement par Libra-TTS ; vos propres voix clonées fonctionnent dans les
+  sept langues de Qwen3-TTS.
+- L’arabe et l’ourdou s’écrivent en général sans voyelles brèves : le modèle doit les deviner et peut se tromper sur des mots
+  rares ou des noms. Le dictionnaire de prononciation permet de corriger.
 - L’OCR de l’écriture manuscrite (Samsung Notes) est par nature sujet aux erreurs – vérifiez le texte dans
   l’aperçu avant la conversion.
 - L’ordre de lecture de mises en page PDF très complexes peut différer de l’ordre visuel – correction

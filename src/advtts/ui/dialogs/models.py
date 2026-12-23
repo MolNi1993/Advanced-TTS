@@ -28,22 +28,20 @@ from PySide6.QtWidgets import (
 )
 
 from ..flow import fit_wrapped_labels, flow_widget
-from ... import APP_NAME, paths
-from ...i18n import N_, fmt_num, tr
+from ... import APP_NAME, langs, paths
+from ...i18n import fmt_num, tr
 from ...tts import catalog, download, runtime
 from ..controllers import TaskRunner
 from ..theme import apply_titlebar
 
 log = logging.getLogger(__name__)
 
-LANG = {"de": N_("Deutsch"), "en": N_("Englisch")}
-
-
 def _langs(m: catalog.ModelDef) -> str:
-    main = [tr(LANG[l]) for l in m.languages if l in LANG]
-    rest = len([l for l in m.languages if l not in LANG])
-    langs = ", ".join(main)
-    return tr("{langs} (+{rest} weitere)", langs=langs, rest=rest) if rest else langs
+    if set(langs.CODES) <= set(m.languages):
+        return tr("Alle elf Sprachen")
+    own = [lg for lg in m.languages if lg in langs.CODES]
+    # viele Sprachen als Kürzel, sonst verdrängt die Spalte den Status; die Namen stehen in der Beschreibung der Engine
+    return ", ".join(lg.upper() if len(own) > 3 else langs.name(lg) for lg in own)
 
 
 class ModelManagerDialog(QDialog):
@@ -67,7 +65,7 @@ class ModelManagerDialog(QDialog):
         if first_run:
             fr = QLabel(tr(
                 "<b>Willkommen!</b> Das TTS-Modell ist noch nicht installiert. Mit „Empfohlene Komponenten installieren“ "
-                "werden die GPU-Laufzeit (Python + PyTorch CUDA), Qwen3-TTS und die Piper-Ausweichstimmen eingerichtet."
+                "werden die GPU-Laufzeit (Python + PyTorch CUDA), Qwen3-TTS, Libra-TTS und die Piper-Ausweichstimmen eingerichtet."
             ))
             fr.setWordWrap(True)
             v.addWidget(fr)
@@ -341,8 +339,10 @@ class ModelManagerDialog(QDialog):
 
     def download_selected(self) -> None:
         m = self._selected()
-        if m is None:
-            return
+        if m is not None:
+            self.download_model(m)
+
+    def download_model(self, m: catalog.ModelDef) -> None:
         if catalog.is_installed(m):
             (m.local_dir / catalog.MARKER).unlink(missing_ok=True)
         self._run(self._download_fn([m]), tr("Download {name}", name=m.name))
@@ -376,7 +376,7 @@ class ModelManagerDialog(QDialog):
     def install_recommended(self) -> None:
         if self.ctrl.running:
             return
-        need = [m for m in catalog.MODELS if m.id in ("qwen3-base-1.7b", "piper-de-thorsten-high", "piper-en-lessac-high") and not catalog.is_installed(m)]
+        need = [m for m in catalog.MODELS if m.id in catalog.RECOMMENDED and not catalog.is_installed(m)]
         rt_needed = not runtime.status().installed
         variant, _ = runtime.cuda_index_for_driver()
         total_mb = sum(m.size_mb for m in need) + (runtime.estimated_download_mb(variant) if rt_needed else 0)
@@ -475,7 +475,7 @@ class ModelManagerDialog(QDialog):
             return
         self.s.engine = m.engine
         if m.engine == "piper" and m.voice_lang:
-            setattr(self.s, f"voice_{m.voice_lang}", f"piper/{m.id}")
+            self.s.voices[m.voice_lang] = f"piper/{m.id}"
         self.s.save()
         self.refresh()
         QMessageBox.information(self, APP_NAME, tr("Ab sofort wird „{name}“ verwendet.", name=catalog.ENGINES[m.engine].name))

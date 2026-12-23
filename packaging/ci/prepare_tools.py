@@ -63,6 +63,9 @@ if "tesseract" in what:
             dl(f"https://github.com/tesseract-ocr/tessdata_best/raw/main/{lang}.traineddata", td / f"{lang}.traineddata.new")
             (td / f"{lang}.traineddata").unlink(missing_ok=True)
             (td / f"{lang}.traineddata.new").rename(td / f"{lang}.traineddata")
+        # übrige Sprachen in der kleinen, schnellen Fassung (zusammen rund 16 MB statt über 100 MB)
+        for lang in ("fra", "spa", "por", "rus", "chi_sim", "hin", "ara", "ben", "urd"):
+            dl(f"https://github.com/tesseract-ocr/tessdata_fast/raw/main/{lang}.traineddata", td / f"{lang}.traineddata")
         r = subprocess.run([str(out / "tesseract.exe"), "--list-langs"], capture_output=True, text=True)
         print(r.stdout, r.stderr, flush=True)
 

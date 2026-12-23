@@ -8,6 +8,7 @@ def tool_status(settings) -> list[str]:
     from ..audio.encode import find_ffmpeg
     from .extract_doc import find_soffice
     from .extract_sdocx import find_sdocx_cli
+    from ..langs import TESSERACT
     from .ocr import available_languages, find_tesseract
 
     out = []
@@ -21,7 +22,7 @@ def tool_status(settings) -> list[str]:
             tr(
                 "Tesseract: {path} (Sprachen: {langs})",
                 path=te,
-                langs=", ".join(l for l in langs if l in ("deu", "eng")) or "?",
+                langs=", ".join(l for l in langs if l in TESSERACT.values()) or "?",
             )
         )
     else:
