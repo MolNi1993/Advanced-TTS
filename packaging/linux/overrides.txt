@@ -1,0 +1,3 @@
+# opencv-python bringt unter Linux ein eigenes Qt mit, das sich mit PySide6 nicht verträgt.
+# rapidocr verlangt es fest; hier wird es nie installiert, opencv-python-headless ersetzt es.
+opencv-python ; sys_platform == 'never'

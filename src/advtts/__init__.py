@@ -1,9 +1,10 @@
-"""Advanced TTS – lokale Text-zu-MP3-Sprachausgabe für Windows 11.
+"""Advanced TTS – lokale Text-zu-MP3-Sprachausgabe für Windows und Linux.
 
 Namen und Vorgaben dieser Ausgabe stehen in EDITION. Eine lokale Datei ``edition.json`` neben diesem Modul
 kann einzelne Werte ersetzen (eigene Ausgabe mit anderem Namen); sie gehört nicht ins Repository.
 """
 import json as _json
+import sys as _sys
 from pathlib import Path as _Path
 
 EDITION = {
@@ -39,5 +40,7 @@ APP_PUBLISHER = APP_AUTHOR = EDITION["publisher"]
 APP_ID = EDITION["app_id"]
 APP_EXE = EDITION["exe"]
 APP_SLUG = APP_EXE.rsplit(".", 1)[0]
-DATA_DIR_NAME = EDITION["data_dir"]
+# Unter Linux: Name von Programm, Paket, Menüeintrag und Symbol (klein, ohne Leerzeichen)
+APP_UNIX_NAME = APP_SLUG.lower()
+DATA_DIR_NAME = EDITION["data_dir"] if _sys.platform == "win32" else EDITION["data_dir"].lower().replace(" ", "-")
 LEGACY_DATA_DIR_NAMES = tuple(EDITION["legacy_data_dirs"])

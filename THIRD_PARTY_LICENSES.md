@@ -24,8 +24,8 @@ Die mitgelieferten Stimmen (Ordner `voices`) wurden lokal mit Qwen3-TTS-VoiceDes
 
 | Komponente | Lizenz | Hinweis |
 |---|---|---|
-| Python 3.12 (in Advanced-TTS.exe eingebettet) | PSF License | |
-| PySide6 / Qt 6 | LGPL-3.0 | dynamisch gelinkt (Qt-DLLs im Ordner `_internal`) |
+| Python 3.12 (im Programm eingebettet) | PSF License | |
+| PySide6 / Qt 6 | LGPL-3.0 | dynamisch gelinkt (Qt-Bibliotheken im Ordner `_internal`) |
 | PyMuPDF / MuPDF | AGPL-3.0 | Quellcode: https://github.com/pymupdf/PyMuPDF |
 | python-docx, lxml | MIT, BSD | |
 | charset-normalizer | MIT | |
@@ -38,9 +38,24 @@ Die mitgelieferten Stimmen (Ordner `voices`) wurden lokal mit Qwen3-TTS-VoiceDes
 | onnxruntime, rapidocr_onnxruntime, OpenCV | MIT, Apache-2.0 | |
 | FFmpeg (tools\ffmpeg, Build von gyan.dev) | GPL-3.0 | eigenständiges Programm, Aufruf per Prozess |
 | Tesseract OCR (tools\tesseract, Build UB Mannheim) | Apache-2.0 | eigenständiges Programm |
-| Inferenzcode von Libra-TTS (worker\libra_tts, https://github.com/ekambrar100/Libra-TTS) | Apache-2.0 | gekürzt um nicht benötigte Teile, Lizenztext liegt bei |
+| Inferenzcode von Libra-TTS (worker\libra_tts, https://github.com/ekambrar100/Libra-TTS) | Apache-2.0 | gekürzt um nicht benötigte Teile, Decoder für CPUs angepasst; Lizenztext liegt bei |
 | sdocx-cli (tools\sdocx, https://github.com/twangodev/sdocx) | GPL-3.0 | eigenständiges Programm, nur zum Rendern handschriftlicher Samsung-Notizen |
 | uv (tools\uv, Astral) | MIT / Apache-2.0 | installiert die TTS-Laufzeit |
+
+### Abweichend in den Linux-Paketen
+
+Die Hilfsprogramme sind hier aus den Originalquellen gebaut (`packaging/linux/prepare_tools.sh`, dort stehen alle Optionen).
+
+| Komponente | Lizenz | Hinweis |
+|---|---|---|
+| FFmpeg 9.1 (tools/ffmpeg) | LGPL-2.1 | nur Audio, ohne GPL-Teile gebaut; Quellcode: https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz |
+| LAME 3.100 (in FFmpeg enthalten) | LGPL-2.0 | Quellcode: https://lame.sourceforge.io |
+| Tesseract OCR 5.5.6, Leptonica 1.87.0 (tools/tesseract) | Apache-2.0, BSD-2 | mit libpng (libpng-Lizenz) und zlib (zlib-Lizenz) |
+| sdocx-cli 0.7.0 (tools/sdocx) | GPL-3.0 | Quellcode: https://github.com/twangodev/sdocx/tree/sdocx-cli-v0.7.0 |
+| uv 0.11.32 (tools/uv) | MIT / Apache-2.0 | unverändertes Programm von Astral |
+| OpenCV 4.14.0 statt opencv-python | Apache-2.0 | selbst gebaut, nur Bildfunktionen; mit libjpeg-turbo (BSD-3/IJG), libpng, zlib |
+| libxcb-Hilfsbibliotheken, libxkbcommon (aus Ubuntu 20.04) | MIT | von Qt für X11 gebraucht |
+| AppImage-Laufzeit (nur im AppImage) | MIT | https://github.com/AppImage/type2-runtime |
 
 ## TTS-Laufzeit (wird beim ersten Start installiert)
 

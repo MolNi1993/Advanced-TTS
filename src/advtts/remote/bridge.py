@@ -20,7 +20,7 @@ from ..jobs.model import JobItem
 from ..jobs.processor import default_output_dir
 from ..text.extract import SUPPORTED_EXTENSIONS
 from ..tts import catalog, runtime
-from . import netinfo, winconf
+from . import netinfo, osconf
 from .server import CommandError, Hub, ServerRunner
 from .store import DeviceStore
 
@@ -101,13 +101,13 @@ class RemoteBridge(QObject):
             self.timer.start()
         else:
             self.timer.stop()
-        winconf.keep_awake(self.runner.running and s.remote_keep_awake)
+        osconf.keep_awake(self.runner.running and s.remote_keep_awake)
         self.changed.emit()
 
     def stop(self) -> None:
         self.timer.stop()
         self.runner.stop()
-        winconf.keep_awake(False)
+        osconf.keep_awake(False)
 
     def _route_allowed(self, route: str) -> bool:
         if route == "lan":

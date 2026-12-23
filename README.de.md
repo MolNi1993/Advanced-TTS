@@ -5,13 +5,14 @@
 <h1 align="center">Advanced TTS</h1>
 
 <p align="center">
-  <b>Text und Dokumente in natürliche Sprache als MP3 umwandeln – lokal unter Windows 11, auf der eigenen GPU</b><br>
+  <b>Text und Dokumente in natürliche Sprache als MP3 umwandeln – lokal unter Windows und Linux, auf der eigenen GPU</b><br>
   TXT, PDF (mit OCR), DOC, DOCX, Samsung Notes · Sprachausgabe und Oberfläche in 11 Sprachen · Fernsteuerung per Android · komplett offline
 </p>
 
 <p align="center">
   <a href="LICENSE"><img alt="License: AGPL-3.0" src="https://img.shields.io/badge/License-AGPL--3.0-blue"></a>
   <img alt="Windows 10/11 x64" src="https://img.shields.io/badge/Windows-10%2F11%20x64-0078D4">
+  <img alt="Linux x64" src="https://img.shields.io/badge/Linux-x64-FCC624">
   <a href="../../releases/latest"><img alt="Version 4.0.0" src="https://img.shields.io/badge/Version-4.0.0-success"></a>
   <img alt="Internet: model download only" src="https://img.shields.io/badge/Internet-model%20download%20only-lightgrey">
 </p>
@@ -37,7 +38,7 @@ pro Absatz (und bei Bedarf pro Satz), welche der elf Sprachen gesprochen werden 
 Daten und Abkürzungen aus und setzt die Abschnitte ohne Klicks, Lücken oder Lautstärkesprünge zu einer
 MP3-Datei zusammen.
 
-**Download:** Der Installer liegt auf der [Releases-Seite](../../releases/latest). Benötigt Windows 11 oder 10 (64 bit); empfohlen ist eine NVIDIA-GPU mit mindestens 8 GB VRAM.
+**Download:** Der Windows-Installer liegt auf der [Releases-Seite](../../releases/latest), AppImage und .deb-Paket für Linux im Release [v4.0.0-linux](../../releases/tag/v4.0.0-linux). Benötigt Windows 11 oder 10 oder einen Linux-Desktop (64 bit); empfohlen ist eine NVIDIA-GPU mit mindestens 8 GB VRAM.
 
 ## Bildschirmfotos
 
@@ -59,7 +60,11 @@ MP3-Datei zusammen.
 |---|---|
 | ![Sprachauswahl beim ersten Start](docs/images/de/first-start.png) | ![Arabisch (von rechts nach links)](docs/images/ar/main-light.png) |
 
-> Die Bildschirmfotos erzeugt `scripts/screenshots.py` unter Windows 11 direkt aus der Oberfläche – mit erfundenen Beispieldateien,
+| Hauptfenster unter Linux | Fernzugriff unter Linux |
+|---|---|
+| ![Hauptfenster unter Linux](docs/images/de/linux-main.png) | ![Fernzugriff unter Linux](docs/images/de/linux-remote.png) |
+
+> Die Bildschirmfotos erzeugt `scripts/screenshots.py` unter Windows 11 (die letzten beiden unter Linux) direkt aus der Oberfläche – mit erfundenen Beispieldateien,
 > -pfaden und -adressen, ohne echte Daten.
 
 ## Inhalt
@@ -67,6 +72,7 @@ MP3-Datei zusammen.
 - [Funktionen](#funktionen)
 - [Leistung](#leistung)
 - [Installation](#installation)
+- [Linux](#linux)
 - [Bedienung](#bedienung)
 - [Sprache der Oberfläche](#sprache-der-oberfläche)
 - [Datenschutz und Debug-Protokoll](#datenschutz-und-debug-protokoll)
@@ -126,7 +132,7 @@ MP3-Datei zusammen.
 **Bedienung und Betrieb**
 - Arbeitet minimiert und im Infobereich weiter; versehentliches Schließen während der Umwandlung wird abgefangen
 - GPU-Erkennung mit Anzeige von GPU, VRAM, Device und Präzision; bei Speichermangel automatisch kleinere Stapel
-- Design Hell, Dunkel oder Windows-Einstellung; passt sich schmalen und hochkant gestellten Bildschirmen an
+- Design Hell, Dunkel oder Systemeinstellung; passt sich schmalen und hochkant gestellten Bildschirmen an
 - **Oberfläche in 11 Sprachen** (Auswahl beim ersten Start), Arabisch und Urdu von rechts nach links
 - Modellverwaltung mit geführtem Download, Fortschritt, Speicherort, Löschen und Wechseln der Modelle
 - Ausführliches **Debug-Protokoll** pro Programmstart – ohne Dokumentinhalte und ohne persönliche Pfade
@@ -184,6 +190,32 @@ erhalten. Beim ersten Start bietet die App an, Libra-TTS herunterzuladen.
 übernimmt die App den alten Datenordner (`%LOCALAPPDATA%\ADV TTS (W01)` oder `%LOCALAPPDATA%\TextToMP3`) mit Laufzeit, Modellen,
 eigenen Stimmen, Einstellungen und Aussprachewörterbuch – es muss nichts erneut heruntergeladen werden.
 
+## Linux
+
+Die Linux-Version hat dieselben Funktionen, Stimmen und Modelle wie die Windows-Version. Das Release
+[v4.0.0-linux](../../releases/tag/v4.0.0-linux) enthält zwei Dateien mit demselben Programm:
+
+**AppImage** – läuft ohne Installation auf 64-bit-Distributionen ab glibc 2.28 (Ubuntu, Debian, Linux Mint, Fedora, openSUSE, Arch …):
+
+```bash
+chmod +x Advanced-TTS-v4.0.0-linux-x86_64.AppImage
+./Advanced-TTS-v4.0.0-linux-x86_64.AppImage
+```
+
+**.deb-Paket** für Debian, Ubuntu und Linux Mint – mit Menüeintrag und „Öffnen mit“ für Dokumente:
+
+```bash
+sudo apt install ./Advanced-TTS-v4.0.0-linux-amd64.deb
+```
+
+- **Grafikkarte:** NVIDIA mit dem proprietären Treiber ab 570. Ohne sie rechnet die App auf der CPU; dafür sind Libra-TTS und Piper gedacht.
+- **Daten** (Modelle, Einstellungen, Protokolle): `~/.local/share/advanced-tts`
+- **`.doc`-Dateien:** Ein installiertes LibreOffice wird verwendet, sonst richtet die Modellverwaltung eines ohne Administratorrechte ein.
+- **Teststand:** Die Pakete wurden unter Ubuntu 24.04 ohne Grafikkarte geprüft, mit Libra-TTS in allen elf Sprachen und mit Piper.
+  Das Rechnen auf einer NVIDIA-Karte nutzt denselben Code wie unter Windows, ist unter Linux aber noch nicht erprobt – Rückmeldungen sind willkommen.
+
+Infobereich, Firewall, Schriften, Entfernen und Fehlerhilfe: [`docs/LINUX.de.md`](docs/LINUX.de.md).
+
 ## Bedienung
 
 1. Dateien ins Fenster ziehen oder „Dateien hinzufügen …“ / „Ordner hinzufügen …“ wählen –
@@ -205,7 +237,7 @@ einschalten und den QR-Code scannen.
 | Sehr langsam, „CPU“ in der Systemanzeige | NVIDIA-Treiber aktualisieren (≥ 570), Laufzeit neu installieren |
 | „Nicht genug Grafikspeicher“ | andere GPU-Programme schließen, Einstellungen → GPU & Technik → Stapelgröße verringern |
 | Text in falscher Reihenfolge (PDF) oder Handschrift falsch erkannt | in der Textvorschau korrigieren und dann starten |
-| TTS-Prozess startet nicht | `Advanced-TTS.exe --selftest-worker` ausführen, Ergebnis steht im Debug-Protokoll |
+| TTS-Prozess startet nicht | `Advanced-TTS.exe --selftest-worker` ausführen (Linux: `advanced-tts --selftest-worker`), Ergebnis steht im Debug-Protokoll |
 
 ## Sprache der Oberfläche
 
@@ -216,7 +248,7 @@ Beim ersten Start fragt die App nach der Sprache der Oberfläche: **Englisch**, 
 Umstellen unter *Extras → Einstellungen → Allgemein → Sprache der Benutzeroberfläche*. Die Liste ist
 standardmäßig eingeklappt und öffnet sich mit einem Klick auf die Überschrift. Die neue Sprache gilt
 nach einem Neustart, den die App direkt anbietet. Arabisch und Urdu werden von rechts nach links
-dargestellt; für Chinesisch, Hindi und Bengalisch wählt die App passende Windows-Schriften.
+dargestellt; für Chinesisch, Hindi und Bengalisch wählt die App passende Schriften des Systems.
 
 Die **Sprachausgabe** beherrscht dieselben elf Sprachen und hängt nicht von der Oberflächensprache ab. Wie neue Texte übersetzt werden: [`docs/UEBERSETZUNG.md`](docs/UEBERSETZUNG.md).
 
@@ -263,6 +295,8 @@ Tests: [`docs/TESTBERICHT.md`](docs/TESTBERICHT.md).
 
 ## Aus dem Quellcode bauen
 
+Die Linux-Pakete bauen die Skripte in `packaging/linux`, siehe [`docs/LINUX.de.md`](docs/LINUX.de.md#aus-dem-quellcode-bauen). Für Windows:
+
 Voraussetzungen: Windows 11, Python 3.12, [uv](https://docs.astral.sh/uv/), optional Inno Setup 6.
 
 ```powershell
@@ -299,12 +333,13 @@ src/advtts/
   tts/                         Modellkatalog, Downloads, Laufzeitverwaltung, Worker-Client
   audio/                       Zusammensetzen, MP3-Codierung
   jobs/                        Warteschlange und Stapelverarbeitung
-  remote/                      Fernzugriff: HTTPS-Server, Kopplung, Windows-Einstellungen
+  remote/                      Fernzugriff: HTTPS-Server, Kopplung, Firewall und Autostart (Windows und Linux)
   ui/                          PySide6-Oberfläche und Dialoge
 worker/ttsworker/              TTS-Prozess (läuft in der TTS-Laufzeit), Engines: qwen3, libra, piper
 worker/libra_tts/              Inferenzcode von Libra-TTS (Apache-2.0)
 assets/                        App-Symbol, mitgelieferte Stimmen (Referenzaufnahmen)
 packaging/                     PyInstaller-Spezifikation, Release-Skript, Installer, CI-Hilfen
+packaging/linux/               Hilfsprogramme, AppImage und .deb-Paket
 scripts/                       Übersetzungswerkzeuge, Bildschirmfotos
 docs/                          Architektur, Modelle, Testbericht, Übersetzung, Bilder
 tests/                         Testdokumente und Testskripte

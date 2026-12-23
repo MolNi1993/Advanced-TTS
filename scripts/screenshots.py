@@ -6,6 +6,7 @@ Beispielfortschritt). Aufruf:
     z. B. python scripts/screenshots.py hauptfenster-hell de light 1400 900
 Namen: hauptfenster, texteingabe, einstellungen, modellverwaltung, aussprache, fernzugriff, sprachwahl
 Dialoge stehen mittig über dem abgedunkelten Hauptfenster, damit alle Bilder gleich groß sind.
+Unter Linux zeigen die Bilder Linux-Pfade; ohne Bildschirm mit QT_QPA_PLATFORM=offscreen aufrufen.
 """
 from __future__ import annotations
 
@@ -49,21 +50,30 @@ rt = HOME / "runtime"
 (rt / "runtime.json").write_text(json.dumps({"spec": 1, "variant": "cu128", "torch": "2.8.0", "python": "3.12"}), encoding="utf-8")
 
 # Anzeige mit neutralen Beispielpfaden statt der echten Pfade dieses Rechners
-DEMO_HOME = r"C:\Users\Beispiel\AppData\Local\Advanced TTS"
-DEMO_APP = r"C:\Users\Beispiel\AppData\Local\Programs\Advanced TTS"
+WIN = sys.platform == "win32"
+DEMO_HOME = r"C:\Users\Beispiel\AppData\Local\Advanced TTS" if WIN else "/home/beispiel/.local/share/advanced-tts"
+DEMO_APP = r"C:\Users\Beispiel\AppData\Local\Programs\Advanced TTS" if WIN else "/opt/advanced-tts"
+SOFFICE = DEMO_HOME + r"\tools\libreoffice\program\soffice.exe" if WIN else "/usr/bin/soffice"
+
+
+def demo_tool(name: str) -> str:
+    folder = "sdocx" if name == "sdocx-cli" else name
+    return DEMO_APP + (rf"\tools\{folder}\{name}.exe" if WIN else f"/tools/{folder}/{name}")
+
+
 import advtts.text.doc_tools as _dt  # noqa: E402
 import advtts.text.extract_doc as _ed  # noqa: E402
 
-_ed.find_soffice = lambda *a, **k: Path(DEMO_HOME + r"\tools\libreoffice\program\soffice.exe")
+_ed.find_soffice = lambda *a, **k: Path(SOFFICE)
 
 
 def _demo_tool_status(_s=None):
     return [
-        "LibreOffice: " + DEMO_HOME + r"\tools\libreoffice\program\soffice.exe",
-        i18n.tr("Tesseract: {path} (Sprachen: {langs})", path=DEMO_APP + r"\tools\tesseract\tesseract.exe", langs="ara, ben, chi_sim, deu, eng, fra, hin, por, rus, spa, urd"),
+        "LibreOffice: " + SOFFICE,
+        i18n.tr("Tesseract: {path} (Sprachen: {langs})", path=demo_tool("tesseract"), langs="ara, ben, chi_sim, deu, eng, fra, hin, por, rus, spa, urd"),
         i18n.tr("RapidOCR (Handschrift): verfügbar"),
-        i18n.tr("sdocx-cli (Samsung-Notes-Rendering): {path}", path=DEMO_APP + r"\tools\sdocx\sdocx-cli.exe"),
-        i18n.tr("FFmpeg (MP3): {path}", path=DEMO_APP + r"\tools\ffmpeg\ffmpeg.exe"),
+        i18n.tr("sdocx-cli (Samsung-Notes-Rendering): {path}", path=demo_tool("sdocx-cli")),
+        i18n.tr("FFmpeg (MP3): {path}", path=demo_tool("ffmpeg")),
     ]
 
 
@@ -81,7 +91,7 @@ def neutralize_paths(widget):
     def fix(t):
         for r in real:
             t = t.replace(r, DEMO_HOME)
-        return t.replace("/", "\\") if DEMO_HOME in t and "/" in t and "://" not in t else t
+        return t.replace("/", "\\") if WIN and DEMO_HOME in t and "/" in t and "://" not in t else t
 
     for lab in widget.findChildren(QLabel):
         if any(r in lab.text() for r in real):
@@ -111,7 +121,7 @@ from advtts.ui.theme import apply_theme  # noqa: E402
 s = Settings.load()
 s.ui_language = lang
 s.theme = theme
-s.output_dir = r"D:\Hörbücher" if lang == "de" else r"D:\Audiobooks"
+s.output_dir = (r"D:\Hörbücher" if lang == "de" else r"D:\Audiobooks") if WIN else ("/home/beispiel/Hörbücher" if lang == "de" else "/home/beispiel/Audiobooks")
 s.voices = {"de": "qwen3/clone/preset/de_jonas", "en": "qwen3/clone/preset/en_daniel"}
 apply_theme(app, theme)
 app.setWindowIcon(app_icon())
@@ -157,13 +167,13 @@ def demo_queue():
     items = [(name, name.rsplit(".", 1)[1], st, DEMO_LANG if tot else "", tot, done, aud) for name, (st, tot, done, aud) in zip(FILES, states)]
     out = []
     for disp, fmt, st, lg, tot, done, aud in items:
-        it = JobItem(Path(f"C:/Users/Beispiel/Documents/{disp}"), disp, fmt)
+        it = JobItem(Path(f"C:/Users/Beispiel/Documents/{disp}" if WIN else f"/home/beispiel/Documents/{disp}"), disp, fmt)
         it.status, it.lang, it.chunks_total, it.chunks_done = st, lg, tot, done
         it.est_audio_seconds = aud
         it.audio_seconds = aud if st == M.DONE else 0.0
         it.extracted_text = TEXT
         if st == M.DONE:
-            it.outputs = [Path(rf"{s.output_dir}\{Path(disp).stem}.mp3")]
+            it.outputs = [Path(s.output_dir) / f"{Path(disp).stem}.mp3"]
         out.append(it)
     w.queue.add(out)
     w._batch_items = list(out)
@@ -247,15 +257,16 @@ def run():
     elif kind == "fernzugriff":
         import time
 
-        from advtts.remote import netinfo, winconf
+        from advtts.remote import netinfo, osconf
         from advtts.remote.store import Device
         from advtts.ui.dialogs.remote import RemoteDialog
 
         # erfundener Rechner, erfundene Adressen; der gezeigte QR-Code führt nirgendwohin
         netinfo.host_name = lambda: "Beispiel-PC"
         netinfo.addresses = lambda: {"lan": ["192.168.178.20"], "tailscale": ["100.101.102.103"]}
-        winconf.firewall_rule_present = lambda: True
-        winconf.autostart_enabled = lambda: True
+        osconf.firewall_name = lambda: "Windows" if WIN else "ufw"
+        osconf.firewall_rule_present = lambda *_: True
+        osconf.autostart_enabled = lambda: True
         os.environ["ADVTTS_REMOTE_LOCAL"] = "1"
         import socket
 

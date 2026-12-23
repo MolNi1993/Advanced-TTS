@@ -5,8 +5,7 @@ import shutil
 from datetime import datetime
 from pathlib import Path
 
-from PySide6.QtCore import QUrl
-from PySide6.QtGui import QDesktopServices, QFont, QTextCursor
+from PySide6.QtGui import QFont, QTextCursor
 from PySide6.QtWidgets import (
     QDialog,
     QFileDialog,
@@ -24,6 +23,7 @@ from ..flow import flow_widget
 from ... import APP_NAME, paths
 from ...i18n import tr
 from ...logsetup import current_log_path, delete_old_logs, list_logs
+from ..opener import open_path
 from ..theme import apply_titlebar
 
 
@@ -53,8 +53,8 @@ class LogsDialog(QDialog):
         self.b_close = QPushButton(tr("Schließen"))
         v.addWidget(flow_widget(self.b_open, self.b_folder, self.b_export, self.b_delete, self.b_refresh, self.b_close))
         self.list.currentItemChanged.connect(self._show)
-        self.b_open.clicked.connect(lambda: self._sel() and QDesktopServices.openUrl(QUrl.fromLocalFile(str(self._sel()))))
-        self.b_folder.clicked.connect(lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(str(paths.logs_dir()))))
+        self.b_open.clicked.connect(lambda: self._sel() and open_path(self._sel()))
+        self.b_folder.clicked.connect(lambda: open_path(paths.logs_dir()))
         self.b_export.clicked.connect(self._export)
         self.b_delete.clicked.connect(self._delete)
         self.b_refresh.clicked.connect(self._fill)

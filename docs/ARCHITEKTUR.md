@@ -117,6 +117,21 @@ siehe `docs/FERNZUGRIFF.md`.
   Platzhalter, Tastenkürzel – läuft auch im Release-Build), `scripts/i18n_lint.py` und
   `scripts/i18n_ui_scan.py` (Pseudosprache „qps“ findet nicht übersetzte sichtbare Texte).
 
+## Windows und Linux
+
+Ein Quellcode für beide Systeme; Unterschiede stehen an diesen Stellen:
+
+| Aufgabe | Windows | Linux |
+|---|---|---|
+| Datenordner (`paths.py`) | `%LOCALAPPDATA%\Advanced TTS` | `$XDG_DATA_HOME/advanced-tts` (`~/.local/share/…`) |
+| Firewall, Autostart, Wachhalten (`remote/osconf.py`) | `winconf.py`: netsh, Registry, SetThreadExecutionState | `linuxconf.py`: ufw/firewalld über pkexec, `.desktop`-Datei, systemd-inhibit |
+| Prozesse (`proc.py`) | ohne Konsolenfenster, `taskkill /T` | eigene Prozessgruppe; `LD_LIBRARY_PATH` und Qt-Variablen des Pakets werden nicht vererbt |
+| LibreOffice (`tools_manager.py`) | MSI mit `msiexec /a` entpackt | `.deb`-Archive ohne dpkg entpackt |
+| Infobereich (`ui/tray.py`) | immer vorhanden | wird beim Autostart abgewartet, Ersatz über notify-send |
+| Pakete | `packaging/build_release.ps1`, Inno Setup | `packaging/linux/`: AppImage, .deb |
+
+Ins Linux-Paket kommen keine Systembibliotheken des Baurechners, nur die xcb-Hilfsbibliotheken von Qt (`packaging/app.spec`).
+
 ## Name der Ausgabe
 
 Alle Namen (Fenster, EXE, Datenordner, Installer, Links) stehen in `EDITION` in `src/advtts/__init__.py`. Wer das

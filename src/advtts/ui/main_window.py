@@ -8,8 +8,8 @@ import sys
 import time
 from pathlib import Path
 
-from PySide6.QtCore import QEvent, QSize, Qt, QTimer, QUrl
-from PySide6.QtGui import QAction, QCloseEvent, QDesktopServices, QIcon, QKeySequence
+from PySide6.QtCore import QEvent, QSize, Qt, QTimer
+from PySide6.QtGui import QAction, QCloseEvent, QIcon, QKeySequence
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QApplication,
@@ -56,11 +56,12 @@ from ..text.extract import SUPPORTED_EXTENSIONS, extract_document, is_supported
 from ..text.lexicon import Lexicon
 from ..tts import catalog, runtime
 from ..tts.client import WorkerClient
-from . import player
+from . import player, tray
 from .flow import DialogFitter, flow_widget
 from .controllers import ProcessingController, TaskRunner, synth_preview
+from .opener import open_path
 from .queue_model import COL_PROGRESS, ProgressDelegate, QueueModel, fmt_duration
-from .theme import apply_theme, apply_titlebar
+from .theme import apply_theme, apply_titlebar, system_theme_label
 
 log = logging.getLogger(__name__)
 
@@ -174,7 +175,7 @@ class MainWindow(QMainWindow):
 
         m_view = mb.addMenu(tr("&Ansicht"))
         self.theme_actions = {}
-        for key, label in (("system", tr("Windows-Einstellung übernehmen")), ("light", tr("Hell")), ("dark", tr("Dunkel"))):
+        for key, label in (("system", system_theme_label()), ("light", tr("Hell")), ("dark", tr("Dunkel"))):
             a = QAction(label, self, checkable=True)
             a.triggered.connect(lambda _=False, k=key: self.set_theme(k))
             m_view.addAction(a)
@@ -239,7 +240,9 @@ class MainWindow(QMainWindow):
         hh = self.table.horizontalHeader()
         hh.setSectionResizeMode(0, QHeaderView.Stretch)
         fm = hh.fontMetrics()
-        for c, w in ((1, 60), (2, 150), (3, 80), (4, 140), (5, 90), (6, 200)):
+        # Linux-Schriften laufen meist breiter als Segoe UI: dort schmalere Spalten, damit für den Dateinamen Platz bleibt
+        widths = (60, 150, 80, 140, 90, 200) if sys.platform == "win32" else (50, 118, 70, 110, 80, 130)
+        for c, w in enumerate(widths, start=1):
             hh.setSectionResizeMode(c, QHeaderView.Interactive)
             # Spaltenkopf in jeder Oberflächensprache vollständig lesbar halten
             head = str(self.queue.headerData(c, Qt.Horizontal) or "")
@@ -905,7 +908,7 @@ class MainWindow(QMainWindow):
         if act == a_prev:
             self.load_preview()
         elif act == a_res and items[0].outputs:
-            QDesktopServices.openUrl(QUrl.fromLocalFile(str(items[0].outputs[0])))
+            open_path(items[0].outputs[0])
         elif act == a_folder:
             self.open_output_dir(items[0].outputs[0].parent if items[0].outputs else None)
         elif act == a_src and items[0].source:
@@ -918,7 +921,7 @@ class MainWindow(QMainWindow):
     def _open_result(self, index) -> None:
         it = self.queue.items[index.row()]
         if it.outputs:
-            QDesktopServices.openUrl(QUrl.fromLocalFile(str(it.outputs[0])))
+            open_path(it.outputs[0])
         else:
             self.load_preview()
 
@@ -1202,8 +1205,11 @@ class MainWindow(QMainWindow):
         self.lbl_progress.setText(msg)
         self.statusBar().showMessage(msg, 15000)
         log.info(tmpl.format(ok=ok, err=err, canc=canc))  # Protokoll bleibt deutsch
-        if self.s.notify_when_done and self.tray.isVisible() and (self.isMinimized() or not self.isVisible() or not self.isActiveWindow()):
-            self.tray.showMessage(APP_NAME, msg, QSystemTrayIcon.Information, 8000)
+        if self.s.notify_when_done and (self.isMinimized() or not self.isVisible() or not self.isActiveWindow()):
+            if self.tray.isVisible():
+                self.tray.showMessage(APP_NAME, msg, QSystemTrayIcon.Information, 8000)
+            else:
+                tray.notify_without_tray(APP_NAME, msg)
         self._update_controls()
         self._tick()
         QTimer.singleShot(250, lambda t=self.ctrl.thread: self._after_batch(t))
@@ -1283,7 +1289,7 @@ class MainWindow(QMainWindow):
         self._open_path(p)
 
     def _open_path(self, p: Path) -> None:
-        QDesktopServices.openUrl(QUrl.fromLocalFile(str(p)))
+        open_path(p)
 
     # ================================================================ Dialoge
     def offer_language_model(self) -> None:
@@ -1396,7 +1402,7 @@ class MainWindow(QMainWindow):
 
         p = current_log_path()
         if p:
-            QDesktopServices.openUrl(QUrl.fromLocalFile(str(p)))
+            open_path(p)
 
     def export_log(self) -> None:
         from ..logsetup import current_log_path
@@ -1404,7 +1410,7 @@ class MainWindow(QMainWindow):
         p = current_log_path()
         if not p:
             return
-        dest, _ = QFileDialog.getSaveFileName(self, tr("Log speichern"), str(Path.home() / "Desktop" / p.name),
+        dest, _ = QFileDialog.getSaveFileName(self, tr("Log speichern"), str(paths.user_folder("DESKTOP", "Desktop") / p.name),
                                               tr("Textdateien") + " (*.txt)")
         if dest:
             for h in logging.getLogger().handlers:

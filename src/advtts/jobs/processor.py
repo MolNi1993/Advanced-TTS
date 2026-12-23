@@ -33,7 +33,7 @@ from ..text.segment import Chunk, build_chunks
 from ..tts import catalog
 from ..tts.client import WorkerClient, WorkerCrashed, WorkerRequestError, WorkerUnavailable
 from . import model as M
-from .output import resolve_output, sanitize_filename
+from .output import resolve_output, sanitize_filename, shorten
 
 log = logging.getLogger(__name__)
 
@@ -96,7 +96,7 @@ def temp_size_mb(dirs: list[Path]) -> float:
 
 
 def default_output_dir() -> Path:
-    docs = Path.home() / "Documents"
+    docs = paths.user_folder("DOCUMENTS", "Documents")
     if os.name == "nt":
         try:
             import ctypes.wintypes
@@ -348,8 +348,8 @@ class BatchProcessor:
             else:
                 suffix = " - " + sanitize_filename(tr("Teil {n}", n=f"{seg.index + 1:02d}"))
                 if seg.title:
-                    suffix += " - " + sanitize_filename(seg.title)[:60]
-                name = base_name + suffix
+                    suffix += " - " + shorten(sanitize_filename(seg.title)[:60], 60)
+                name = shorten(base_name, 150) + suffix
             target = resolve_output(out_dir / f"{name}.mp3", self.s.on_existing)
             if target is None:
                 item.warnings.append(tr("„{name}.mp3“ existiert bereits und wurde übersprungen.", name=name))

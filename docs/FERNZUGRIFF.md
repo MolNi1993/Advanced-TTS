@@ -25,16 +25,17 @@ Android erlaubt nur ein aktives VPN gleichzeitig.
 
 * **Kopplung:** Der QR-Code enthält Adressen, Port, Fingerabdruck des Zertifikats und einen Einmalcode
   (128 Bit, 5 Minuten, eine Kopplung). Nach 10 falschen Codes wird die Kopplung geschlossen.
-* **Verschlüsselung:** TLS 1.2/1.3 mit selbst erzeugtem Zertifikat (`remote\cert.pem`). Die App akzeptiert
+* **Verschlüsselung:** TLS 1.2/1.3 mit selbst erzeugtem Zertifikat (`remote/cert.pem`). Die App akzeptiert
   ausschließlich das Zertifikat mit dem Fingerabdruck aus dem QR-Code.
-* **Zugangsschlüssel:** je Gerät 256 Bit; auf dem PC liegt nur der SHA-256-Hash (`remote\devices.json`).
+* **Zugangsschlüssel:** je Gerät 256 Bit; auf dem PC liegt nur der SHA-256-Hash (`remote/devices.json`).
   Entfernte Geräte sind sofort gesperrt. Nach 30 ungültigen Schlüsseln in 5 Minuten wird die Adresse gebremst.
 * **Dateien:** Gesendete Dateien landen in einem eigenen Eingangsordner und werden gelöscht, sobald der Eintrag
   aus der Liste entfernt wird, spätestens beim nächsten Programmstart. Abrufbar sind nur MP3-Dateien aus der
   Warteschlange und dem Ausgabeordner, angesprochen über Schlüssel statt über Pfade.
 * **Protokoll:** Zugriffe, Dateinamen und Schlüssel stehen nicht im Debug-Protokoll.
 * **Firewall:** *Windows-Firewall freigeben* legt eine Regel nur für dieses Programm an, beschränkt auf das eigene
-  Subnetz und `100.64.0.0/10` (Tailscale).
+  Subnetz und `100.64.0.0/10` (Tailscale). Unter Linux öffnet *Firewall freigeben* den Port in `ufw` oder `firewalld`,
+  beschränkt auf private Netze und Tailscale (siehe [`LINUX.de.md`](LINUX.de.md#fernzugriff-und-firewall)).
 
 ## Aufbau
 

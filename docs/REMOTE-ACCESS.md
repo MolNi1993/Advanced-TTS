@@ -25,16 +25,17 @@ time.
 
 * **Pairing:** the QR code contains addresses, port, certificate fingerprint and a one-time code (128 bits, 5 minutes,
   one pairing). After 10 wrong codes pairing is closed.
-* **Encryption:** TLS 1.2/1.3 with a certificate generated on the PC (`remote\cert.pem`). The app accepts only the
+* **Encryption:** TLS 1.2/1.3 with a certificate generated on the PC (`remote/cert.pem`). The app accepts only the
   certificate whose fingerprint was in the QR code.
-* **Access key:** 256 bits per device; the PC stores only its SHA-256 hash (`remote\devices.json`). Removed devices are
+* **Access key:** 256 bits per device; the PC stores only its SHA-256 hash (`remote/devices.json`). Removed devices are
   locked out at once. After 30 invalid keys within 5 minutes an address is throttled.
 * **Files:** files sent from the phone go to a separate inbox folder and are deleted as soon as the entry is removed
   from the list, at the latest when the program starts again. Only MP3 files from the queue and the output folder can
   be fetched, addressed by keys instead of paths.
 * **Log:** requests, file names and keys do not appear in the debug log.
 * **Firewall:** *Allow through Windows Firewall* creates a rule for this program only, limited to the local subnet and
-  `100.64.0.0/10` (Tailscale).
+  `100.64.0.0/10` (Tailscale). On Linux, *Allow through Firewall* opens the port in `ufw` or `firewalld`, limited to
+  private networks and Tailscale (see [`LINUX.md`](LINUX.md#remote-access-and-firewall)).
 
 ## Structure
 

@@ -1,4 +1,4 @@
-"""Startpunkt der Anwendung (wird zur EXE gebaut)."""
+"""Startpunkt der Anwendung (wird mit PyInstaller zum Programm gebaut)."""
 from __future__ import annotations
 
 import os
@@ -9,8 +9,8 @@ def _prepare_environment() -> None:
     # Keine Telemetrie in irgendeiner Bibliothek
     os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
     os.environ["DO_NOT_TRACK"] = "1"
-    os.environ.setdefault("QT_ENABLE_HIGHDPI_SCALING", "1")
     if sys.platform == "win32":
+        os.environ.setdefault("QT_ENABLE_HIGHDPI_SCALING", "1")
         try:
             import ctypes
 
@@ -19,6 +19,14 @@ def _prepare_environment() -> None:
             ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(APP_ID)
         except Exception:
             pass
+    else:
+        from advtts.proc import clean_child_environment
+
+        clean_child_environment()
+        if getattr(sys, "frozen", False):
+            # Datei- und Farbwünsche des Desktops über das XDG-Portal beziehen (GNOME, KDE, Xfce …); fehlt es,
+            # nimmt Qt seine eigenen Dialoge
+            os.environ.setdefault("QT_QPA_PLATFORMTHEME", "xdgdesktopportal")
     # Bei Start ohne Konsole (PyInstaller --windowed) existieren stdout/stderr nicht
     if sys.stdout is None:
         sys.stdout = open(os.devnull, "w", encoding="utf-8")
@@ -28,7 +36,7 @@ def _prepare_environment() -> None:
 
 def main() -> int:
     _prepare_environment()
-    from advtts import APP_NAME, APP_VERSION
+    from advtts import APP_NAME, APP_UNIX_NAME, APP_VERSION
     from advtts.logsetup import log_system_info, setup_logging, shutdown_logging
 
     log_path = setup_logging()
@@ -55,6 +63,7 @@ def main() -> int:
         from PySide6.QtWidgets import QApplication, QMessageBox
 
         from advtts import EDITION, i18n, paths
+        from advtts.proc import clean_child_environment
         from advtts.i18n import tr
         from advtts.settings import Settings
 
@@ -67,13 +76,22 @@ def main() -> int:
         from advtts.ui.theme import apply_theme, apply_titlebar
 
         QApplication.setHighDpiScaleFactorRoundingPolicy(Qt.HighDpiScaleFactorRoundingPolicy.PassThrough)
+        user_theme = os.environ.get("QT_QPA_PLATFORMTHEME")
         app = QApplication(sys.argv)
+        # Qt hat seine Umgebungsvariablen jetzt gelesen; andere Programme sollen sie nicht erben
+        clean_child_environment(QT_PLUGIN_PATH=None, QML2_IMPORT_PATH=None,
+                                QT_QPA_PLATFORMTHEME=None if user_theme == "xdgdesktopportal" else user_theme)
         app.setApplicationName(APP_NAME)
+        app.setDesktopFileName(APP_UNIX_NAME)  # Linux: ordnet das Fenster dem Menüeintrag und seinem Symbol zu
         app.setApplicationVersion(APP_VERSION)
         app.setOrganizationName(APP_NAME)
         app.setQuitOnLastWindowClosed(False)
         app.setProperty("advtts_restart", False)
         i18n.apply_language_to_app(app)  # Schreibrichtung, Schriftart, Qt-Standardtexte
+        if sys.platform != "win32":  # unter Windows kommt das Symbol aus der EXE
+            from PySide6.QtGui import QIcon
+
+            app.setWindowIcon(QIcon(str(paths.assets_dir() / "icon" / "app_256.png")))
 
         lock = QLockFile(str(paths.data_dir() / "instance.lock"))
         lock.setStaleLockTime(0)
@@ -124,6 +142,10 @@ def main() -> int:
             from advtts.remote import inbox
 
             inbox.clear()
+        if "--tray" in sys.argv:
+            from advtts.ui.tray import wait_for_tray
+
+            wait_for_tray(app)
         win = MainWindow(settings, app)
         # Autostart („--tray“): nur im Infobereich erscheinen, sofern dort ein Symbol sichtbar ist
         if "--tray" in sys.argv and win.tray.isVisible():
@@ -133,7 +155,7 @@ def main() -> int:
         apply_titlebar(win)
         win.remote.apply_settings()
 
-        # Auf Änderungen des Windows-Designs reagieren
+        # Auf Änderungen des System-Designs (hell/dunkel) reagieren
         try:
             app.styleHints().colorSchemeChanged.connect(lambda *_: settings.theme == "system" and win.set_theme("system"))
         except Exception:
@@ -227,18 +249,17 @@ def _restart_self() -> None:
     import logging
     import subprocess
 
-    if getattr(sys, "frozen", False):
-        cmd = [sys.executable]
-        cwd = os.path.dirname(sys.executable)
-    else:
-        cmd = [sys.executable, os.path.abspath(__file__)]
-        cwd = os.path.dirname(os.path.abspath(__file__))
+    from advtts.proc import clean_child_environment, launch_command
+
+    cmd = launch_command()
+    clean_child_environment()
+    cwd = os.path.dirname(cmd[0] if len(cmd) == 1 else cmd[1])
     cmd += [a for a in sys.argv[1:] if a.startswith("--") and a != "--tray" and not a.startswith("--lang=")]
-    flags = 0
+    kw: dict = {"start_new_session": True}
     if sys.platform == "win32":
-        flags = subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
+        kw = {"creationflags": subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP}
     try:
-        subprocess.Popen(cmd, close_fds=True, creationflags=flags, cwd=cwd)
+        subprocess.Popen(cmd, close_fds=True, cwd=cwd, **kw)
         logging.getLogger("advtts.main").info("Neustart ausgelöst")
     except OSError:
         logging.getLogger("advtts.main").exception("Neustart fehlgeschlagen")

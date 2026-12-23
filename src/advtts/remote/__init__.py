@@ -6,7 +6,7 @@
 * ``inbox``    – Eingangsordner für gesendete Dateien
 * ``server``   – HTTPS-Server (nur Standardbibliothek), läuft in eigenen Threads
 * ``bridge``   – Verbindung zur Oberfläche: Zustand abbilden, Befehle im GUI-Thread ausführen
-* ``winconf``  – Windows: Firewall-Regel, Autostart, Wachhalten
+* ``osconf``   – Firewall-Regel, Autostart, Wachhalten: ``winconf`` (Windows) oder ``linuxconf`` (Linux)
 
 Der Server ist standardmäßig ausgeschaltet. Schnittstelle: docs/FERNZUGRIFF.md
 """

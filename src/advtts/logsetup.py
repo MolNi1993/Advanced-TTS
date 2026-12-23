@@ -3,7 +3,8 @@
 Aus Datenschutzgründen werden keine Dokumentinhalte protokolliert, nur
 Metadaten (Dateiname, Format, Zeichenanzahl, Chunk-Anzahl …). Der persönliche Benutzerordner
 (C:\\Users\\<Name>) wird in jeder Zeile durch %USERPROFILE% ersetzt, der Rechnername durch
-%COMPUTERNAME%, damit Protokolle ohne persönliche Angaben weitergegeben werden können.
+%COMPUTERNAME%, damit Protokolle ohne persönliche Angaben weitergegeben werden können. Unter Linux stehen
+dafür $HOME, $USER und $HOSTNAME.
 """
 from __future__ import annotations
 
@@ -33,6 +34,9 @@ class PrivacyFormatter(logging.Formatter):
         import os
         import re
 
+        if sys.platform != "win32":
+            self._subs = _unix_masks()
+            return
         subs: list[tuple[re.Pattern, str]] = []
         home = str(Path.home())
         if len(home) > 3:
@@ -54,6 +58,27 @@ class PrivacyFormatter(logging.Formatter):
 
     def format(self, record: logging.LogRecord) -> str:
         return self.mask(super().format(record))
+
+
+def _unix_masks() -> list:
+    import os
+    import re
+    import socket
+
+    subs: list[tuple[re.Pattern, str]] = []
+    # auch der echte Pfad, falls der Benutzerordner ein Verweis ist (z. B. /home → /var/home bei Fedora Silverblue)
+    for home in sorted({str(Path.home()), os.path.realpath(Path.home())}, key=len, reverse=True):
+        if len(home) > 3:
+            subs.append((re.compile(re.escape(home) + r"(?![\w.-])"), "$HOME"))
+    user = os.environ.get("USER") or os.environ.get("LOGNAME") or Path.home().name
+    if len(user) >= 3:
+        # nur als Pfadbestandteil (/home/name, /media/name, /run/media/name …), nicht als beliebiges Wort
+        subs.append((re.compile(r"(/(?:home|media)/)" + re.escape(user) + r"(?![\w.-])"), r"\1$USER"))
+    host = socket.gethostname().split(".")[0]
+    # übliche Vorgabenamen verraten nichts und stehen auch als gewöhnliche Wörter im Protokoll
+    if len(host) >= 3 and host.lower() not in ("localhost", "linux", "ubuntu", "debian", "fedora", "archlinux", "opensuse", "mint", "desktop", "laptop"):
+        subs.append((re.compile(r"(?i)\b" + re.escape(host) + r"\b"), "$HOSTNAME"))
+    return subs
 
 
 def current_log_path() -> Path | None:

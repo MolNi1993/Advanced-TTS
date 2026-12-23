@@ -1,5 +1,18 @@
 # Änderungen
 
+## 4.0.0 für Linux – 23.12.2026
+- **Erste Linux-Version** als AppImage und .deb-Paket, aus demselben Quellcode und mit denselben Funktionen wie Version 4.0.0
+  für Windows. Läuft auf 64-bit-Distributionen ab glibc 2.28; Einzelheiten in `docs/LINUX.de.md`.
+- An Linux angepasst: Datenordner nach XDG-Vorgabe, Dokumente-Ordner des Desktops, Infobereich, Benachrichtigungen, Dateidialoge
+  über das XDG-Portal, helles und dunkles Design des Desktops, Schriften, Autostart, Firewall (ufw, firewalld), Schutz vor dem
+  Energiesparmodus, LibreOffice-Bereitstellung ohne Administratorrechte, Debug-Protokoll ohne persönliche Angaben.
+- FFmpeg, Tesseract mit allen elf Sprachen, sdocx-cli und uv liegen bei.
+
+Auch für die nächste Windows-Version:
+- **Libra-TTS ohne NVIDIA-Karte rund 14-mal schneller:** Ein Teil des Modells rechnete auf der CPU in einem Zahlenformat, das
+  Prozessoren nur in Software beherrschen. Der Klang ist unverändert.
+- Der Fortschrittsbalken in der Warteschlange füllt sich von links nach rechts statt von unten nach oben.
+
 ## 4.0.0 – 22.12.2026
 - **Sprachausgabe in allen elf Sprachen der Oberfläche:** zu Deutsch und Englisch kommen Französisch, Spanisch,
   Portugiesisch, Russisch, Chinesisch (Mandarin), Hindi, Arabisch, Bengalisch und Urdu. Die Sprache wird pro Absatz und in

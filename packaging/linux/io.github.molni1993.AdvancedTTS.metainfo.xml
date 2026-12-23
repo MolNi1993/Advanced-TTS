@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.molni1993.AdvancedTTS</id>
+  <name>Advanced TTS</name>
+  <summary>Turn text and documents into natural speech as MP3</summary>
+  <summary xml:lang="de">Texte und Dokumente als natürliche Sprache in MP3 umwandeln</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>AGPL-3.0-only</project_license>
+  <developer id="io.github.molni1993">
+    <name>MolNi1993</name>
+  </developer>
+  <description>
+    <p>Advanced TTS reads texts and whole documents (TXT, PDF, DOC, DOCX, Samsung Notes) aloud with an AI speech model and saves the result as an MP3 file. Everything runs locally on your own computer, best with an NVIDIA graphics card. There are no cloud services and no telemetry; the internet is only used once to download the models.</p>
+    <p xml:lang="de">Advanced TTS liest Texte und ganze Dokumente (TXT, PDF, DOC, DOCX, Samsung Notes) mit einem KI-Sprachmodell vor und speichert das Ergebnis als MP3. Alles läuft lokal auf dem eigenen Rechner, am besten mit einer NVIDIA-Grafikkarte. Es gibt keine Cloud-Dienste und keine Telemetrie; das Internet wird nur einmal zum Herunterladen der Modelle gebraucht.</p>
+    <p>Speech and user interface support English, German, French, Spanish, Portuguese, Russian, Mandarin Chinese, Hindi, Arabic, Bengali and Urdu.</p>
+  </description>
+  <launchable type="desktop-id">advanced-tts.desktop</launchable>
+  <url type="homepage">https://github.com/MolNi1993/Advanced-TTS</url>
+  <url type="bugtracker">https://github.com/MolNi1993/Advanced-TTS/issues</url>
+  <provides>
+    <binary>advanced-tts</binary>
+  </provides>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="4.0.0" date="2026-12-23"/>
+  </releases>
+</component>

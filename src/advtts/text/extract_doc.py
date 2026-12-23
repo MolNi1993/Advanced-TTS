@@ -2,8 +2,8 @@
 
 Microsoft Word wird nicht benötigt. LibreOffice wird gesucht in:
 1. Einstellung „libreoffice_path“,
-2. mitgeliefertem Ordner tools\\libreoffice,
-3. üblichen Installationspfaden und PATH.
+2. mitgeliefertem bzw. von der App bereitgestelltem Ordner tools\\libreoffice,
+3. üblichen Installationspfaden und PATH (Linux auch Flatpak).
 Die .doc wird in ein temporäres Verzeichnis nach .docx konvertiert und dann
 mit dem DOCX-Importer gelesen. Die Originaldatei wird nie verändert.
 """
@@ -30,11 +30,12 @@ _CONVERT_TIMEOUT = 180
 
 def find_soffice(configured: str = "") -> Path | None:
     cands: list[Path] = []
+    exe = "soffice.exe" if sys.platform == "win32" else "soffice"
     if configured:
         p = Path(configured)
-        cands += [p, p / "soffice.exe", p / "program" / "soffice.exe"]
+        cands += [p, p / exe, p / "program" / exe]
     bt = paths.bundled_tools_dir()
-    cands += [bt / "libreoffice" / "program" / "soffice.exe", bt / "LibreOfficePortable" / "App" / "libreoffice" / "program" / "soffice.exe"]
+    cands += [bt / "libreoffice" / "program" / exe, bt / "LibreOfficePortable" / "App" / "libreoffice" / "program" / exe]
     try:
         from ..tools_manager import find_managed_soffice
 
@@ -61,8 +62,13 @@ def find_soffice(configured: str = "") -> Path | None:
             pass
     for name in ("soffice", "soffice.exe", "libreoffice"):
         w = shutil.which(name)
-        if w:
+        # LibreOffice aus dem Snap-Store darf versteckte Ordner im Benutzerordner nicht lesen, auch nicht den Datenordner
+        if w and not w.startswith("/snap/"):
             cands.append(Path(w))
+    if sys.platform == "linux":
+        cands += sorted(Path("/opt").glob("libreoffice*/program/soffice"), reverse=True)  # Pakete von libreoffice.org
+        flatpaks = "flatpak/exports/bin/org.libreoffice.LibreOffice"
+        cands += [Path("/var/lib") / flatpaks, Path.home() / ".local" / "share" / flatpaks]
     for c in cands:
         try:
             if c.is_file():

@@ -19,6 +19,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+import sys
 from pathlib import Path
 
 from .. import EDITION
@@ -232,11 +233,28 @@ FONT_FAMILIES = {
     "ar": ["Segoe UI", "Tahoma"],
     "ur": ["Segoe UI", "Tahoma"],
 }
+# Dasselbe für Linux: gewählt wird, was davon installiert ist, danach die Schrift des Desktops
+FONT_FAMILIES_LINUX = {
+    "zh": ["Noto Sans CJK SC", "Noto Sans SC", "Source Han Sans SC", "WenQuanYi Micro Hei", "WenQuanYi Zen Hei"],
+    "hi": ["Noto Sans Devanagari UI", "Noto Sans Devanagari", "Lohit Devanagari"],
+    "bn": ["Noto Sans Bengali UI", "Noto Sans Bengali", "Lohit Bengali", "Mukti"],
+    "ar": ["Noto Sans Arabic UI", "Noto Sans Arabic", "Noto Kufi Arabic", "DejaVu Sans"],
+    "ur": ["Noto Sans Arabic UI", "Noto Sans Arabic", "Noto Nastaliq Urdu", "DejaVu Sans"],
+}
+_desktop_families: list[str] = []
 
 
 def font_families(code: str | None = None) -> list[str]:
-    """Windows-Schriften für eine Sprache. Nur mit der passenden Hauptschrift stimmt die Zeilenhöhe (sonst werden z. B. in
-    Hindi die Zeichen über der Grundlinie abgeschnitten)."""
+    """Schriften für eine Sprache. Nur mit der passenden Hauptschrift stimmt die Zeilenhöhe (sonst werden z. B. in
+    Hindi die Zeichen über der Grundlinie abgeschnitten). Leer = Schrift des Desktops beibehalten (Linux)."""
+    if sys.platform != "win32":
+        from PySide6.QtGui import QFontDatabase, QGuiApplication
+
+        if not _desktop_families:
+            _desktop_families.extend(QGuiApplication.font().families())
+        have = set(QFontDatabase.families())
+        fams = [f for f in FONT_FAMILIES_LINUX.get(code or _current, []) if f in have]
+        return fams + _desktop_families if fams else []
     return list(FONT_FAMILIES.get(code or _current, ["Segoe UI Variable Text", "Segoe UI"]))
 
 
@@ -245,12 +263,9 @@ def apply_language_to_app(app) -> None:
     from PySide6.QtCore import Qt
 
     app.setLayoutDirection(Qt.RightToLeft if is_rtl() else Qt.LeftToRight)
-    fams = FONT_FAMILIES.get(_current)
+    fams = FONT_FAMILIES.get(_current) if sys.platform == "win32" else font_families()
     if fams:
-        import sys
-
-        if sys.platform == "win32":
-            f = app.font()
-            f.setFamilies(fams)
-            app.setFont(f)
+        f = app.font()
+        f.setFamilies(fams)
+        app.setFont(f)
     app._advtts_translators = install_qt_translators(app)  # Referenz halten

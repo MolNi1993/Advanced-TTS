@@ -5,7 +5,6 @@ import logging
 import subprocess
 import sys
 
-
 from .. import APP_SHORT, EDITION
 
 log = logging.getLogger(__name__)
@@ -14,9 +13,14 @@ RULE_NAME = EDITION["firewall_rule"]
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 RUN_VALUE = APP_SHORT
 IS_WIN = sys.platform == "win32"
+AUTOSTART_SUPPORTED = IS_WIN
 
 
-def firewall_rule_present() -> bool | None:
+def firewall_name() -> str:
+    return "Windows"
+
+
+def firewall_rule_present(port: int = 0) -> bool | None:  # noqa: ARG001 - die Regel gilt für das Programm, nicht für einen Port
     """True/False, ob die Regel für genau dieses Programm existiert (None = nicht feststellbar)."""
     if not IS_WIN:
         return None
@@ -55,7 +59,11 @@ def firewall_commands(exe: str) -> str:
     )
 
 
-def open_firewall() -> bool:
+def firewall_manual_commands(port: int = 0) -> str:  # noqa: ARG001
+    return ""  # unter Windows fragt open_firewall() selbst nach Administratorrechten
+
+
+def open_firewall(port: int = 0) -> bool:  # noqa: ARG001
     """Startet die Einrichtung mit Administratorrechten (Windows fragt nach). False = abgebrochen."""
     if not IS_WIN:
         return False

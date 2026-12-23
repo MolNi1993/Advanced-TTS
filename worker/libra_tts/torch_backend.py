@@ -562,8 +562,27 @@ class CodecDecoder:
     def __init__(self, cfg: Config, device):
         self.c, self.device = cfg.codec, device
         self.params = _unflatten(_load(cfg.file("codec.safetensors"), device))
+        if torch.device(device).type == "cpu":
+            self._body_to_float32()
         hd, th = self.c["head_dim"], float(self.c["rope_theta"])
         self.inv = np.float32(1.0) / (np.float32(th) ** (np.arange(0, hd, 2).astype(np.float32) / np.float32(hd)))
+
+    def _body_to_float32(self):
+        """CPUs compute float16 only in software, many times slower than float32. The dilated convolutions also change to
+        the float32 layout [O, K, I] that _causal_conv expects."""
+        def conv(x):
+            if isinstance(x, dict):
+                return {k: conv(v) for k, v in x.items()}
+            if isinstance(x, (list, tuple)):
+                return [conv(v) for v in x]
+            return x.float() if torch.is_tensor(x) and x.dtype == torch.float16 else x
+
+        body = conv(self.params["body"])
+        for block, old in zip(body["blocks"], self.params["body"]["blocks"]):
+            for r, r_old in zip(block["res"], old["res"]):
+                if r_old["c1"]["w"].dtype == torch.float16:
+                    r["c1"]["w"] = r["c1"]["w"].permute(2, 0, 1).contiguous()
+        self.params["body"] = body
 
     def initial_state(self):
         H, Bd, c, dev = self.params["head"], self.params["body"], self.c, self.device

@@ -5,13 +5,14 @@
 <h1 align="center">Advanced TTS</h1>
 
 <p align="center">
-  <b>在 Windows 11 上，用自己的显卡在本地把文本和文档转换成自然语音 MP3</b><br>
+  <b>在 Windows 和 Linux 上，用自己的显卡在本地把文本和文档转换成自然语音 MP3</b><br>
   TXT、PDF（含 OCR）、DOC、DOCX、Samsung Notes · 朗读和界面均支持 11 种语言 · 安卓远程控制 · 完全离线
 </p>
 
 <p align="center">
   <a href="LICENSE"><img alt="License: AGPL-3.0" src="https://img.shields.io/badge/License-AGPL--3.0-blue"></a>
   <img alt="Windows 10/11 x64" src="https://img.shields.io/badge/Windows-10%2F11%20x64-0078D4">
+  <img alt="Linux x64" src="https://img.shields.io/badge/Linux-x64-FCC624">
   <a href="../../releases/latest"><img alt="Version 4.0.0" src="https://img.shields.io/badge/Version-4.0.0-success"></a>
   <img alt="Internet: model download only" src="https://img.shields.io/badge/Internet-model%20download%20only-lightgrey">
 </p>
@@ -33,7 +34,7 @@ NVIDIA 显卡完成，没有云服务，也没有遥测。只有第一次下载 
 这个应用专为**长文本**设计：它会把文档拆分成合理的片段，按段落（必要时按句子）判断应该用十一种语言中的哪一种朗读，
 把数字、日期和缩写读成文字，最后把各片段拼接成一个没有杂音、没有空隙、音量平稳的 MP3。
 
-**下载：** 安装程序在 [Releases 页面](../../releases/latest)。需要 64 位 Windows 11 或 10；建议使用显存不少于 8 GB 的 NVIDIA 显卡。
+**下载：** Windows 安装程序在 [Releases 页面](../../releases/latest)，Linux 的 AppImage 和 .deb 软件包在 [v4.0.0-linux](../../releases/tag/v4.0.0-linux) 版本中。需要 64 位 Windows 11 或 10，或 64 位 Linux 桌面；建议使用显存不少于 8 GB 的 NVIDIA 显卡。
 
 ## 截图
 
@@ -55,13 +56,18 @@ NVIDIA 显卡完成，没有云服务，也没有遥测。只有第一次下载 
 |---|---|
 | ![首次启动时选择语言](docs/images/zh/first-start.png) | ![阿拉伯语（从右向左）](docs/images/ar/main-light.png) |
 
-> 截图由 `scripts/screenshots.py` 在 Windows 11 上直接从界面生成，使用虚构的示例文件、路径和地址，不含任何真实数据。
+| Linux 上的主窗口 | Linux 上的远程访问 |
+|---|---|
+| ![Linux 上的主窗口](docs/images/zh/linux-main.png) | ![Linux 上的远程访问](docs/images/zh/linux-remote.png) |
+
+> 截图由 `scripts/screenshots.py` 在 Windows 11 上（最后两张在 Linux 上）直接从界面生成，使用虚构的示例文件、路径和地址，不含任何真实数据。
 
 ## 目录
 
 - [功能](#功能)
 - [性能](#性能)
 - [安装](#安装)
+- [Linux](#linux)
 - [使用方法](#使用方法)
 - [界面语言](#界面语言)
 - [隐私与调试日志](#隐私与调试日志)
@@ -111,7 +117,7 @@ NVIDIA 显卡完成，没有云服务，也没有遥测。只有第一次下载 
 **运行与操作**
 - 最小化或在通知区域中继续工作；转换期间误关闭窗口会被拦截
 - GPU 检测并显示显卡、显存、设备和精度；显存不足时自动改用更小的批次
-- 浅色、深色或跟随 Windows 的主题；适应窄屏和竖屏
+- 浅色、深色或跟随系统的主题；适应窄屏和竖屏
 - **界面支持 11 种语言**（首次启动时选择）；阿拉伯语和乌尔都语从右向左显示
 - 模型管理器：引导式下载、进度、存放位置、删除和切换模型
 - 每次启动生成详细的**调试日志**——不含文档内容，也不含个人路径
@@ -162,6 +168,31 @@ SHA-256 校验和在 Release 的 `SHA256SUMS.txt` 中。安装程序没有代码
 **从版本 2（“ADV TTS”）或版本 1（“TextToMP3”）升级：** 安装程序会卸载旧程序。首次启动时，应用会接管旧的数据文件夹
 （`%LOCALAPPDATA%\ADV TTS (W01)` 或 `%LOCALAPPDATA%\TextToMP3`），包括运行时、模型、自定义音色、设置和发音词典——无需重新下载。
 
+## Linux
+
+Linux 版与 Windows 版具有相同的功能、声音和模型。[v4.0.0-linux](../../releases/tag/v4.0.0-linux) 版本包含两个文件，程序内容相同：
+
+**AppImage**——无需安装，可在 glibc 2.28 或更新的 64 位发行版上运行（Ubuntu、Debian、Linux Mint、Fedora、openSUSE、Arch 等）：
+
+```bash
+chmod +x Advanced-TTS-v4.0.0-linux-x86_64.AppImage
+./Advanced-TTS-v4.0.0-linux-x86_64.AppImage
+```
+
+**.deb 软件包**，适用于 Debian、Ubuntu 和 Linux Mint——带菜单项，并可用“打开方式”打开文档：
+
+```bash
+sudo apt install ./Advanced-TTS-v4.0.0-linux-amd64.deb
+```
+
+- **显卡：** 使用专有驱动 ≥ 570 的 NVIDIA 显卡。没有时应用在 CPU 上计算；Libra-TTS 和 Piper 适合这种情况。
+- **数据**（模型、设置、日志）：`~/.local/share/advanced-tts`
+- **`.doc` 文件：** 使用已安装的 LibreOffice；没有时可由模型管理器部署，无需管理员权限。
+- **测试情况：** 软件包已在没有显卡的 Ubuntu 24.04 上测试，包括全部十一种语言的 Libra-TTS 以及 Piper。
+  在 NVIDIA 显卡上的计算与 Windows 使用相同的代码，但尚未在 Linux 上实际验证——欢迎反馈。
+
+通知区域、防火墙、字体、卸载和故障排除：[`docs/LINUX.md`](docs/LINUX.md)（英文）。
+
 ## 使用方法
 
 1. 把文件拖入窗口，或选择“添加文件…”/“添加文件夹…”——也可以在“输入文本”选项卡中粘贴文本。
@@ -181,7 +212,7 @@ SHA-256 校验和在 Release 的 `SHA256SUMS.txt` 中。安装程序没有代码
 | 非常慢，系统信息显示“CPU” | 更新 NVIDIA 驱动（≥ 570），重新安装运行时 |
 | “显存不足” | 关闭其他使用 GPU 的程序；设置 → GPU 和技术 → 减小批处理大小 |
 | 文本顺序错误（PDF）或手写识别有误 | 在文本预览中修正，然后开始 |
-| TTS 进程无法启动 | 运行 `Advanced-TTS.exe --selftest-worker`；结果记录在调试日志中 |
+| TTS 进程无法启动 | 运行 `Advanced-TTS.exe --selftest-worker`（Linux：`advanced-tts --selftest-worker`）；结果记录在调试日志中 |
 
 ## 界面语言
 
@@ -189,7 +220,7 @@ SHA-256 校验和在 Release 的 `SHA256SUMS.txt` 中。安装程序没有代码
 **阿拉伯语（现代标准阿拉伯语）**、**孟加拉语**、**葡萄牙语**、**俄语**和**乌尔都语**。
 
 更改方式：*工具 → 设置 → 常规 → 界面语言*。该列表默认折叠，点击标题即可展开。新语言在重启后生效，应用会
-立即提供重启选项。阿拉伯语和乌尔都语从右向左显示；对于中文、印地语和孟加拉语，应用会选用合适的 Windows 字体。
+立即提供重启选项。阿拉伯语和乌尔都语从右向左显示；对于中文、印地语和孟加拉语，应用会选用合适的系统字体。
 
 **语音朗读**支持同样的十一种语言，与界面语言无关。如何翻译新文本：
 [`docs/UEBERSETZUNG.md`](docs/UEBERSETZUNG.md)（德语）。
@@ -232,6 +263,8 @@ Advanced-TTS.exe (PySide6, PyInstaller)           TTS 进程（独立的 Python 
 
 ## 从源代码构建
 
+Linux 软件包由 `packaging/linux` 中的脚本生成，参见 [`docs/LINUX.md`](docs/LINUX.md#building-from-source)（英文）。Windows 版本：
+
 要求：Windows 11、Python 3.12、[uv](https://docs.astral.sh/uv/)，可选 Inno Setup 6。
 
 ```powershell
@@ -268,12 +301,13 @@ src/advtts/
   tts/                         模型目录、下载、运行时管理、worker 客户端
   audio/                       拼接、MP3 编码
   jobs/                        队列与批处理
-  remote/                      远程访问：HTTPS 服务器、配对、Windows 设置
+  remote/                      远程访问：HTTPS 服务器、配对、防火墙和自动启动（Windows 与 Linux）
   ui/                          PySide6 界面和对话框
 worker/ttsworker/              TTS 进程（在 TTS 运行时中运行），引擎：qwen3、libra、piper
 worker/libra_tts/              Libra-TTS 的推理代码（Apache-2.0）
 assets/                        应用图标、内置音色（参考录音）
 packaging/                     PyInstaller 配置、发布脚本、安装程序、CI 辅助文件
+packaging/linux/               辅助程序、AppImage 和 .deb 软件包
 scripts/                       翻译工具、截图
 docs/                          架构、模型、测试报告、翻译、图片
 tests/                         测试文档和测试脚本

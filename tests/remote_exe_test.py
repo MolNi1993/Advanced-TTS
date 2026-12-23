@@ -1,7 +1,8 @@
-"""Prüft die gebaute Advanced-TTS.exe samt echter Sprachausgabe über den Fernzugriff (nur auf dem eigenen Rechner erreichbar).
+"""Prüft das gebaute Programm samt echter Sprachausgabe über den Fernzugriff (nur auf dem eigenen Rechner erreichbar).
 
-Aufruf: python tests/remote_exe_test.py <Advanced-TTS.exe> <Datenordner mit models und runtime> <Arbeitsordner> [Ordner mit Libra-TTS]
-Mit Libra-TTS wird zusätzlich in jeder der elf Sprachen ein Text vorgelesen.
+Aufruf: python tests/remote_exe_test.py <Advanced-TTS.exe bzw. AppImage> <Datenordner mit models und runtime> <Arbeitsordner> [Ordner mit Libra-TTS]
+Mit Libra-TTS wird zusätzlich in jeder der elf Sprachen ein Text vorgelesen. Umgebungsvariablen: ADVTTS_TEST_ENGINE (qwen3, libra, piper),
+ADVTTS_TEST_TIMEOUT (Sekunden je Schritt, für Rechner ohne GPU höher setzen).
 """
 import hashlib
 import http.client
@@ -18,6 +19,7 @@ from urllib.parse import quote
 
 exe, data, work = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
 PORT = 48790
+LIMIT = float(os.environ.get("ADVTTS_TEST_TIMEOUT", 0))
 home = work / "home"
 libra = Path(sys.argv[4]) if len(sys.argv) > 4 else data / "models" / "libra-tts"
 # Verknüpfungen auf Laufzeit und Modelle: beim Aufräumen immer nur die Verknüpfung entfernen, nie den Inhalt
@@ -29,7 +31,9 @@ if libra.is_dir():
 def unlink():
     for link in LINKS:
         try:
-            if link.exists():
+            if link.is_symlink():
+                link.unlink()
+            elif link.exists():
                 os.rmdir(link)
         except OSError as e:
             sys.exit(f"Verknüpfung bleibt: {e}")
@@ -40,9 +44,13 @@ shutil.rmtree(work, ignore_errors=True)
 (home / "remote").mkdir(parents=True)
 (home / "models").mkdir()
 for link, target in LINKS.items():
-    subprocess.run(["cmd", "/c", "mklink", "/J", str(link), str(target)], check=True, capture_output=True)
+    if sys.platform == "win32":
+        subprocess.run(["cmd", "/c", "mklink", "/J", str(link), str(target)], check=True, capture_output=True)
+    else:
+        link.symlink_to(target.resolve(), target_is_directory=True)
 token = secrets.token_urlsafe(32)
-(home / "settings.json").write_text(json.dumps({"remote_enabled": True, "remote_port": PORT, "output_dir": str(work / "mp3"), "first_run_done": True}), encoding="utf-8")
+(home / "settings.json").write_text(json.dumps({"remote_enabled": True, "remote_port": PORT, "output_dir": str(work / "mp3"), "first_run_done": True,
+                                                   "engine": os.environ.get("ADVTTS_TEST_ENGINE", "qwen3")}), encoding="utf-8")
 (home / "remote/devices.json").write_text(json.dumps({"server_id": "exe-test", "devices": [
     {"id": "t", "name": "Test", "token_hash": hashlib.sha256(token.encode()).hexdigest(), "created": 1}]}), encoding="utf-8")
 env = {**os.environ, "ADVTTS_HOME": str(home), "ADVTTS_REMOTE_LOCAL": "1"}
@@ -77,7 +85,7 @@ try:
     print("Upload", st, d.decode(), flush=True)
     seen = []
     t0 = time.time()
-    while time.time() - t0 < 300:
+    while time.time() - t0 < (LIMIT or 300):
         s = json.loads(req("GET", "/state")[1])
         i = s["items"][0]
         if i["status"] not in seen:
@@ -97,7 +105,7 @@ try:
         for lg in CODES:
             st, d = req("POST", "/text", json.dumps({"name": f"Sprache {lg}", "text": PREVIEW[lg], "start": True, "upload_id": f"lang-{lg}"}).encode())
             ok = ok and st == 200
-        while time.time() - t0 < 600:
+        while time.time() - t0 < (LIMIT or 600):
             s = json.loads(req("GET", "/state")[1])
             if not s["running"] and all(i["status"] in ("done", "error") for i in s["items"]) and len(s["items"]) == 1 + len(CODES):
                 break
@@ -109,7 +117,10 @@ try:
         print(f"Elf Sprachen in {time.time() - t0:.0f} s", flush=True)
     rc = 0 if ok else 1
 finally:
-    subprocess.run(["taskkill", "/PID", str(p.pid), "/T", "/F"], capture_output=True)
+    if sys.platform == "win32":
+        subprocess.run(["taskkill", "/PID", str(p.pid), "/T", "/F"], capture_output=True)
+    else:
+        p.terminate()
     time.sleep(2)
     unlink()
 sys.exit(rc)

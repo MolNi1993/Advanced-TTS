@@ -1,6 +1,8 @@
-"""Hell/Dunkel/System-Design im Stil von Windows 11 (Fusion + eigene Palette)."""
+"""Hell/Dunkel/System-Design im Stil von Windows 11 (Fusion + eigene Palette), unter Linux genauso."""
 from __future__ import annotations
 
+import shutil
+import subprocess
 import sys
 
 from PySide6.QtCore import Qt
@@ -8,8 +10,13 @@ from PySide6.QtGui import QColor, QFont, QGuiApplication, QPalette
 from PySide6.QtWidgets import QApplication
 
 from .. import i18n, paths
+from ..proc import run_hidden
 
 ACCENT = "#3b6fd8"
+
+
+def system_theme_label() -> str:
+    return i18n.tr("Windows-Einstellung übernehmen") if sys.platform == "win32" else i18n.tr("Systemeinstellung übernehmen")
 
 
 def system_is_dark() -> bool:
@@ -30,6 +37,23 @@ def system_is_dark() -> bool:
                 return winreg.QueryValueEx(k, "AppsUseLightTheme")[0] == 0
         except Exception:
             pass
+    elif sys.platform == "linux":
+        return _gtk_prefers_dark()
+    return False
+
+
+def _gtk_prefers_dark() -> bool:
+    """Falls Qt nichts meldet (kein XDG-Portal): GTK-Einstellung von GNOME, Cinnamon, MATE, Xfce …"""
+    exe = shutil.which("gsettings")
+    if not exe:
+        return False
+    for key in ("color-scheme", "gtk-theme"):
+        try:
+            value = run_hidden([exe, "get", "org.gnome.desktop.interface", key], timeout=2).stdout.lower()
+        except (OSError, subprocess.SubprocessError):
+            return False
+        if "prefer-dark" in value or value.strip().strip("'").endswith("-dark"):
+            return True
     return False
 
 
@@ -101,8 +125,9 @@ def apply_theme(app: QApplication, mode: str) -> bool:
     app.setPalette(p)
 
     font = QFont(app.font())
-    if sys.platform == "win32":
-        font.setFamilies(i18n.font_families())
+    fams = i18n.font_families()
+    if fams:
+        font.setFamilies(fams)
     font.setPointSizeF(9.75)
     app.setFont(font)
 
@@ -152,6 +177,7 @@ def apply_theme(app: QApplication, mode: str) -> bool:
         QSlider::groove:horizontal {{ height: 4px; background: {border}; border-radius: 2px; }}
         QSlider::sub-page:horizontal {{ background: {a}; border-radius: 2px; }}
         QSlider::handle:horizontal {{ background: {a}; width: 16px; height: 16px; margin: -6px 0; border-radius: 8px; }}
+        QDialogButtonBox, QMessageBox {{ dialogbuttonbox-buttons-have-icons: 0; }}
         QMenu {{ border: 1px solid {border}; padding: 4px; }}
         QMenu::item {{ padding: 5px 24px; border-radius: 4px; }}
         QMenu::item:selected {{ background: {a}; color: white; }}

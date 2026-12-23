@@ -7,8 +7,12 @@ import subprocess
 import sys
 from pathlib import Path
 
+from ..proc import hidden_popen_kwargs
+
 log = logging.getLogger(__name__)
 _proc: subprocess.Popen | None = None
+# Linux: PulseAudio/PipeWire, ALSA und verbreitete Player ohne Fenster
+_PLAYERS = (("pw-play",), ("paplay",), ("aplay", "-q"), ("ffplay", "-nodisp", "-autoexit", "-loglevel", "quiet"), ("mpv", "--no-video", "--really-quiet"))
 
 
 def play_wav(path: Path) -> None:
@@ -19,13 +23,16 @@ def play_wav(path: Path) -> None:
 
         winsound.PlaySound(str(path), winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
         return
-    for player in ("paplay", "aplay", "ffplay"):
+    for player, *options in _PLAYERS:
         exe = shutil.which(player)
         if exe:
-            args = [exe, str(path)] if player != "ffplay" else [exe, "-nodisp", "-autoexit", "-loglevel", "quiet", str(path)]
-            _proc = subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            _proc = subprocess.Popen([exe, *options, str(path)], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                     stderr=subprocess.DEVNULL, **hidden_popen_kwargs())
             return
-    log.warning("Kein Audioplayer gefunden – Hörprobe: %s", path)
+    log.warning("Kein Audioplayer gefunden, die Hörprobe öffnet sich im Standardprogramm")
+    from .opener import open_path
+
+    open_path(path)
 
 
 def stop() -> None:

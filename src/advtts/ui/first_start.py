@@ -1,8 +1,6 @@
 """Sprachauswahl beim ersten Start. Die Texte wechseln sofort in die markierte Sprache."""
 from __future__ import annotations
 
-import sys
-
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QDialog, QHBoxLayout, QLabel, QListWidget, QListWidgetItem, QPushButton, QVBoxLayout
@@ -56,11 +54,12 @@ class LanguageDialog(QDialog):
     def _retranslate(self) -> None:
         code = self.code()
         self.setLayoutDirection(Qt.RightToLeft if code in RTL else Qt.LeftToRight)
-        if sys.platform == "win32":
-            font = QFont(self.font())
-            font.setFamilies(font_families(code))
-            for w in (self.title, self.hint, self.btn):
-                w.setFont(font)
+        fams = font_families(code)
+        font = QFont(self.font())
+        if fams:
+            font.setFamilies(fams)
+        for w in (self.title, self.hint, self.btn):
+            w.setFont(font)
         self.title.setText(tr_for(code, TITLE))
         self.hint.setText(tr_for(code, HINT))
         self.btn.setText(tr_for(code, NEXT))

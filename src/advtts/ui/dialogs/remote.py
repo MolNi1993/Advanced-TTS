@@ -1,10 +1,11 @@
-"""Dialog „Fernzugriff“: Zugriffswege, Kopplung per QR-Code, Geräte, Windows-Einstellungen."""
+"""Dialog „Fernzugriff“: Zugriffswege, Kopplung per QR-Code, Geräte, Einstellungen des Betriebssystems."""
 from __future__ import annotations
 
+import sys
 from datetime import datetime
 
-from PySide6.QtCore import QLocale, QSize, Qt, QTimer, QUrl
-from PySide6.QtGui import QColor, QDesktopServices, QGuiApplication, QImage, QPainter, QPixmap
+from PySide6.QtCore import QLocale, QSize, Qt, QTimer
+from PySide6.QtGui import QColor, QGuiApplication, QImage, QPainter, QPixmap
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QCheckBox,
@@ -29,11 +30,13 @@ from PySide6.QtWidgets import (
 
 from ... import APP_NAME, EDITION
 from ...i18n import LOCALE, language, tr
-from ...remote import netinfo, winconf
+from ...remote import netinfo, osconf
 from ..flow import fit_wrapped_labels, flow_widget
+from ..opener import open_url
 from ..theme import apply_titlebar
 
-TAILSCALE_URL = "https://tailscale.com/download/windows"
+IS_WIN = sys.platform == "win32"
+TAILSCALE_URL = "https://tailscale.com/download/" + ("windows" if IS_WIN else "linux")
 QR_SIZE = 280
 
 
@@ -122,16 +125,16 @@ class RemoteDialog(QDialog):
         gl.setColumnStretch(1, 1)
         left.addWidget(g)
 
-        # --- Windows
-        g = QGroupBox("Windows")
+        # --- Betriebssystem
+        g = QGroupBox("Windows" if IS_WIN else "Linux")
         wl = QVBoxLayout(g)
         self.lbl_fw = self._hint()
-        self.btn_fw = QPushButton(tr("Windows-Firewall freigeben …"))
+        self.btn_fw = QPushButton(tr("Windows-Firewall freigeben …") if IS_WIN else tr("Firewall freigeben …"))
         wl.addWidget(self.lbl_fw)
         wl.addWidget(self.btn_fw, 0, Qt.AlignLeading)
-        self.chk_auto = QCheckBox(tr("Mit Windows starten (im Infobereich)"))
-        self.chk_auto.setChecked(winconf.autostart_enabled())
-        self.chk_auto.setEnabled(winconf.IS_WIN)
+        self.chk_auto = QCheckBox(tr("Mit Windows starten (im Infobereich)") if IS_WIN else tr("Beim Anmelden starten (im Infobereich)"))
+        self.chk_auto.setChecked(osconf.autostart_enabled())
+        self.chk_auto.setEnabled(osconf.AUTOSTART_SUPPORTED)
         self.chk_close = QCheckBox(tr("Beim Schließen in den Infobereich minimieren"))
         self.chk_close.setChecked(settings.tray_on_close)
         self.chk_awake = QCheckBox(tr("Energiesparmodus verhindern, solange der Fernzugriff aktiv ist"))
@@ -193,8 +196,8 @@ class RemoteDialog(QDialog):
         self.chk_awake.toggled.connect(self._apply)
         self.chk_close.toggled.connect(self._apply)
         self.chk_auto.toggled.connect(self._autostart)
-        self.btn_ts.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(TAILSCALE_URL)))
-        self.btn_app.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(EDITION["remote_app_url"])))
+        self.btn_ts.clicked.connect(lambda: open_url(TAILSCALE_URL))
+        self.btn_app.clicked.connect(lambda: open_url(EDITION["remote_app_url"]))
         self.btn_fw.clicked.connect(self._firewall)
         self.btn_pair.clicked.connect(self._start_pairing)
         self.btn_copy.clicked.connect(self._copy)
@@ -262,14 +265,23 @@ class RemoteDialog(QDialog):
             w.setEnabled(self.s.remote_enabled)
 
     def _refresh_firewall(self) -> None:
-        ok = winconf.firewall_rule_present()
-        if ok:
+        ok = osconf.firewall_rule_present(self.s.remote_port)
+        if not IS_WIN:
+            name = osconf.firewall_name()
+            if not name:
+                self.lbl_fw.setText(tr("Keine aktive Firewall gefunden (ufw, firewalld), es muss nichts freigegeben werden."))
+            elif ok:
+                self.lbl_fw.setText(tr("Die Firewall ({name}) lässt private Netze und Tailscale zu.", name=name))
+            else:
+                self.lbl_fw.setText(tr("Falls sich das Handy nicht verbinden kann: Firewall ({name}) für private Netze und Tailscale "
+                                       "freigeben. Das System fragt nach dem Administratorkennwort.", name=name))
+        elif ok:
             self.lbl_fw.setText(tr("Die Windows-Firewall lässt Ihr eigenes Netz und Tailscale zu."))
         else:
             self.lbl_fw.setText(tr("Falls sich das Handy nicht verbinden kann: Firewall für das eigene Netz und Tailscale freigeben. "
                                    "Windows fragt nach Administratorrechten."))
         self.btn_fw.setVisible(not ok)
-        self.btn_fw.setEnabled(winconf.IS_WIN)
+        self.btn_fw.setEnabled(IS_WIN or bool(osconf.firewall_name()))
 
     def _refresh_devices(self) -> None:
         devs = self.bridge.store.devices()
@@ -342,14 +354,19 @@ class RemoteDialog(QDialog):
 
     def _autostart(self, on: bool) -> None:
         try:
-            winconf.set_autostart(on)
+            osconf.set_autostart(on)
         except OSError as e:
             QMessageBox.warning(self, APP_NAME, tr("Der Autostart konnte nicht geändert werden: {error}", error=e.strerror or e))
 
     def _firewall(self) -> None:
-        if winconf.open_firewall():
-            for ms in (2000, 5000, 9000):
+        if osconf.open_firewall(self.s.remote_port):
+            for ms in (2000, 5000, 9000, 15000, 30000):
                 QTimer.singleShot(ms, self, self._refresh_firewall)
+            return
+        manual = osconf.firewall_manual_commands(self.s.remote_port)
+        if manual:
+            QGuiApplication.clipboard().setText(manual)
+            QMessageBox.information(self, APP_NAME, tr("Bitte diese Befehle im Terminal ausführen (sie liegen in der Zwischenablage):") + "\n\n" + manual)
 
     def _start_pairing(self) -> None:
         self._message = ""

@@ -1,7 +1,7 @@
 """Zentrale Pfadverwaltung.
 
 Alle veränderlichen Daten liegen unter %LOCALAPPDATA%\\Advanced TTS (Windows)
-bzw. ~/.local/share/Advanced TTS (andere Systeme, nur für Entwicklung/Tests).
+bzw. $XDG_DATA_HOME/advanced-tts, normalerweise ~/.local/share/advanced-tts (Linux).
 Die Umgebungsvariable ADVTTS_HOME überschreibt den Datenordner (Tests).
 
 Beim ersten Start wird der Datenordner einer Vorgängerversion (LEGACY_DATA_DIR_NAMES) samt Modellen und
@@ -51,7 +51,8 @@ def data_dir() -> Path:
         if sys.platform == "win32":
             root = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local"))
         else:
-            root = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share"))
+            xdg = os.environ.get("XDG_DATA_HOME", "")
+            root = Path(xdg) if os.path.isabs(xdg) else Path.home() / ".local" / "share"
         base = root / DATA_DIR_NAME
         if not base.exists():
             base = _migrate_legacy(root, base)
@@ -130,6 +131,24 @@ def _sub(name: str) -> Path:
     p = data_dir() / name
     p.mkdir(parents=True, exist_ok=True)
     return p
+
+
+def user_folder(kind: str, fallback: str) -> Path:
+    """Persönlicher Ordner des Benutzers (DOCUMENTS, DESKTOP …) – unter Linux aus user-dirs.dirs, z. B. ~/Dokumente."""
+    home = Path.home()
+    if sys.platform == "linux":
+        cfg = os.environ.get("XDG_CONFIG_HOME", "")
+        base = Path(cfg) if os.path.isabs(cfg) else home / ".config"
+        try:
+            m = re.search(rf'^\s*XDG_{kind}_DIR="(.*)"\s*$', (base / "user-dirs.dirs").read_text(encoding="utf-8"), re.M)
+        except (OSError, ValueError):
+            m = None
+        if m:
+            value = m.group(1).replace("$HOME", str(home)).replace("\\", "")
+            # zeigt der Eintrag auf den Benutzerordner selbst, ist er abgeschaltet
+            if os.path.isabs(value) and Path(value) != home:
+                return Path(value)
+    return home / fallback
 
 
 def models_dir() -> Path:

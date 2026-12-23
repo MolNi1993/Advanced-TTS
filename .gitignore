@@ -4,6 +4,9 @@ build_env/
 dist/
 packaging/work/
 release/
+toolcache/
+*.AppImage
+*.deb
 tools/
 runtime/
 *.log

@@ -2,11 +2,12 @@
 
 Abschnitte 1–5 stammen aus den Tests der Version 1 (damals „TextToMP3“ 1.0.0); Qwen3-TTS und die
 Audioverarbeitung sind seitdem unverändert. Die Tests der Version 2 (damals „ADV TTS“) stehen in Abschnitt 6, die der
-Version 3 in Abschnitt 7 und die der Version 4 (elf Vorlesesprachen, Libra-TTS) in Abschnitt 8.
+Version 3 in Abschnitt 7, die der Version 4 (elf Vorlesesprachen, Libra-TTS) in Abschnitt 8 und die der
+Linux-Version in Abschnitt 9.
 
-Testsystem: Windows 11 Pro 25H2 (Build 26200), AMD Ryzen 9 3900X, 64 GB RAM,
+Testsystem (Abschnitte 1–8): Windows 11 Pro 25H2 (Build 26200), AMD Ryzen 9 3900X, 64 GB RAM,
 NVIDIA GeForce RTX 3090 (24 GB, Treiber 616.92), TTS-Laufzeit Python 3.12 + PyTorch 2.8.0 (CUDA 12.8).
-Alle Tests liefen auf genau diesem Rechner. Die Testdokumente erzeugt `tests/make_testdocs.py`,
+Die Tests dieser Abschnitte liefen auf genau diesem Rechner. Die Testdokumente erzeugt `tests/make_testdocs.py`,
 die Samsung-Notes-Dateien stammen aus dem öffentlichen Projekt twangodev/sdocx (nicht im Repository,
 siehe `tests/fetch_sdocx_samples.py`).
 
@@ -203,7 +204,39 @@ Qwen3-TTS und Libra-TTS auf der RTX 3090 gesprochen, elf MP3-Dateien in 40 s.
 
 **Installer:** Version 3.0.0 installiert, Version 4.0.0 darüber installiert (gleicher Ordner), erster Start, vollständige Deinstallation.
 
-## 9. Bekannte Einschränkungen
+## 9. Linux-Version 4.0.0
+
+Testsystem: Ubuntu 24.04 (glibc 2.39), 2 CPU-Kerne eines Xeon mit 2,8 GHz, 8 GB RAM, **keine Grafikkarte**, virtueller Bildschirm (X11,
+Fenstermanager Openbox), Programm als gewöhnlicher Benutzer. Das Rechnen auf einer NVIDIA-Karte unter Linux, Qwen3-TTS unter Linux,
+vollständige Desktops (GNOME, KDE …) und die Freigabe in einer laufenden Firewall wurden **nicht** ausprobiert. Geprüft ist, dass die
+CUDA-Laufzeit (PyTorch 2.8.0, cu128 und cu126) für Linux vollständig verfügbar ist.
+
+**Bestehende Tests** laufen unter Linux: `language_test.py` 69 von 69, `remote_test.py` 56 von 56, `edition_test.py`, `ocr_test.py`
+(alle elf Sprachen) und `extract_test.py` ohne Fehler. **Neu:** `linux_test.py` prüft Ordner, Dateinamenlänge in Byte, Protokoll ohne
+persönliche Angaben, Autostart-Eintrag, Firewall-Befehle, Wachhalten samt Absturz, Beenden von Kindprozessen und das Entpacken der
+LibreOffice-Pakete.
+
+**Installation der Laufzeit und Modelle** über die App-eigenen Funktionen: Python 3.12 mit PyTorch 2.8.0 (CPU), Libra-TTS, Piper-Stimmen;
+LibreOffice 26.8.4 geladen und ohne Administratorrechte entpackt, damit eine `.doc`-Datei gelesen.
+
+**Installiertes .deb-Paket** (`tests/remote_exe_test.py`): Start, Datei über die Fernzugriffs-Schnittstelle gesendet, mit Libra-TTS gesprochen,
+MP3 abgeholt und mit der Datei auf dem Rechner verglichen – identisch. Danach Text in elf Sprachen: jede richtig erkannt und gesprochen.
+Rückerkennung mit Whisper small: Deutsch und Englisch ohne Abweichung, Französisch, Spanisch, Portugiesisch und Chinesisch 1–7 %.
+
+**Start und Fenster:** AppImage mit FUSE und mit `--appimage-extract-and-run`, .deb-Paket unter X11 und unter Wayland (Weston); Autostart in einen
+nachgebildeten Infobereich, der erst nach dem Programm erscheint; ein zweiter Start mit Datei holt das laufende Fenster nach vorn und
+reiht die Datei ein; `--selftest-worker`.
+
+**Dokumente mit Piper** (`tests/e2e_test.py`, 19 Einträge): 13 × fertig (DOC, DOCX, PDF mit und ohne OCR, TXT in vier Codierungen,
+Samsung-Notizen mit Tabelle, Direkteingabe), 6 × die erwartete Meldung (beschädigt, leer, verschlüsselt, Notiz ohne Text). Während der Pause
+entstand kein weiterer Abschnitt.
+
+**Gefundener und behobener Fehler (alle Systeme):** Libra-TTS war auf der CPU kaum benutzbar, weil der hintere Teil des Decoders in
+float16 rechnete, das Prozessoren nur in Software beherrschen. In float32 braucht er für 1,9 s Audio 1,1 s statt 100 s; ein
+ganzer Satz von 3,4 s Länge ist nach 12,9 s fertig statt nach 183,5 s. Die Ausgabe weicht um höchstens 0,33 % der Vollaussteuerung ab.
+Auf dem kleinen Testsystem ist Libra-TTS damit rund 4,5-mal langsamer als Echtzeit, Piper etwas schneller als Echtzeit.
+
+## 10. Bekannte Einschränkungen
 
 * Handschrift-OCR (Samsung Notes) ist naturgemäß fehleranfällig; Text vor der Umwandlung in der Vorschau prüfen.
 * Die Lesereihenfolge sehr komplexer PDF-Layouts (Tabellen, verschachtelte Spalten) kann von der

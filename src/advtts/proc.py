@@ -1,7 +1,8 @@
-"""Hilfsfunktionen zum Starten externer Prozesse ohne Konsolenfenster."""
+"""Hilfsfunktionen zum Starten externer Prozesse (unter Windows ohne Konsolenfenster)."""
 from __future__ import annotations
 
 import os
+import signal
 import subprocess
 import sys
 from typing import Sequence
@@ -17,7 +18,43 @@ def hidden_popen_kwargs() -> dict:
         si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
         si.wShowWindow = 0
         kw["startupinfo"] = si
+    else:
+        clean_child_environment()
+        kw["start_new_session"] = True  # eigene Prozessgruppe, damit kill_tree auch Kindprozesse beendet
     return kw
+
+
+_foreign_env: dict[str, str | None] = {}
+
+
+def clean_child_environment(**values: str | None) -> None:
+    """Linux: Pfade des gepackten Programms nicht an fremde Programme vererben.
+
+    PyInstaller, Qt und OpenCV setzen LD_LIBRARY_PATH und QT_PLUGIN_PATH auf den Programmordner. Dateimanager, LibreOffice,
+    nvidia-smi, Audioplayer und die Python der TTS-Laufzeit würden dann die mitgelieferten statt ihrer eigenen
+    Bibliotheken laden. Auf das laufende Programm wirken die Variablen nur beim Start, sie dürfen danach zurückgesetzt
+    werden. ``values`` nennt weitere Variablen mit ihrem ursprünglichen Wert (None = entfernen). OpenCV ändert den Pfad
+    beim ersten Import erneut, deshalb räumt jeder Programmstart noch einmal auf.
+    """
+    if sys.platform == "win32" or not getattr(sys, "frozen", False):
+        return
+    if not _foreign_env:
+        _foreign_env["LD_LIBRARY_PATH"] = os.environ.pop("LD_LIBRARY_PATH_ORIG", None)
+    _foreign_env.update(values)
+    for name, value in _foreign_env.items():
+        if value:
+            os.environ[name] = value
+        else:
+            os.environ.pop(name, None)
+
+
+def launch_command() -> list[str]:
+    """Befehl, mit dem sich diese Anwendung erneut starten lässt (Neustart, Autostart)."""
+    if sys.platform != "win32" and os.environ.get("APPIMAGE"):
+        return [os.environ["APPIMAGE"]]  # sys.executable liegt im AppImage, das beim Beenden ausgehängt wird
+    if getattr(sys, "frozen", False):
+        return [sys.executable]
+    return [sys.executable, os.path.abspath(sys.argv[0])]
 
 
 def run_hidden(
@@ -51,7 +88,7 @@ def run_hidden(
 
 
 def kill_tree(pid: int) -> None:
-    """Beendet einen Prozess samt Kindprozessen (Windows: taskkill /T)."""
+    """Beendet einen Prozess samt Kindprozessen (Windows: taskkill /T, sonst die Prozessgruppe)."""
     try:
         if sys.platform == "win32":
             subprocess.run(
@@ -60,7 +97,9 @@ def kill_tree(pid: int) -> None:
                 timeout=15,
                 **hidden_popen_kwargs(),
             )
+        elif os.getpgid(pid) == pid:
+            os.killpg(pid, signal.SIGKILL)
         else:
-            os.kill(pid, 9)
+            os.kill(pid, signal.SIGKILL)
     except Exception:
         pass

@@ -64,6 +64,21 @@ def _windows_version() -> str:
         return platform.platform()
 
 
+def _linux_version() -> str:
+    """Distribution, Kernel, glibc und Desktop, z. B. „Ubuntu 24.04 LTS, Kernel 6.8, glibc 2.39, GNOME (wayland)“."""
+    try:
+        name = platform.freedesktop_os_release().get("PRETTY_NAME", "Linux")
+    except OSError:
+        name = "Linux"
+    parts = [name, f"Kernel {platform.release()}", " ".join(p for p in platform.libc_ver() if p)]
+    desktop = os.environ.get("XDG_CURRENT_DESKTOP", "")
+    session = os.environ.get("XDG_SESSION_TYPE", "")
+    if desktop or session:
+        parts.append(f"{desktop} ({session})".strip() if session else desktop)
+    kind = "AppImage" if os.environ.get("APPIMAGE") else ""
+    return ", ".join(p for p in (*parts, kind) if p)
+
+
 def _cpu_name() -> str:
     if sys.platform == "win32":
         try:
@@ -139,7 +154,7 @@ def query_nvidia_gpus() -> list[GpuInfo]:
 
 def collect() -> SystemInfo:
     return SystemInfo(
-        os_name=_windows_version() if sys.platform == "win32" else platform.platform(),
+        os_name=_windows_version() if sys.platform == "win32" else _linux_version() if sys.platform == "linux" else platform.platform(),
         cpu=_cpu_name(),
         cpu_cores=os.cpu_count() or 0,
         ram_total_gb=_ram_gb(),

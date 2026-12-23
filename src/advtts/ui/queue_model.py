@@ -138,5 +138,6 @@ class ProgressDelegate(QStyledItemDelegate):
         opt.progress = int(it.fraction * 1000) if it.status != M.ERROR else 0
         opt.text = index.data(Qt.DisplayRole) or (tr("100 %") if it.status == M.DONE else "")
         opt.textVisible = True
-        opt.state = option.state
+        opt.state = option.state | QStyle.State_Horizontal  # ohne diese Angabe füllt sich der Balken von unten nach oben
+        opt.direction = option.direction
         QApplication.style().drawControl(QStyle.CE_ProgressBar, opt, painter)

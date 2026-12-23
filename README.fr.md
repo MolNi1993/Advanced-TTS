@@ -5,13 +5,14 @@
 <h1 align="center">Advanced TTS</h1>
 
 <p align="center">
-  <b>Convertir du texte et des documents en voix naturelle au format MP3 – en local sous Windows 11, sur votre propre GPU</b><br>
+  <b>Convertir du texte et des documents en voix naturelle au format MP3 – en local sous Windows et Linux, sur votre propre GPU</b><br>
   TXT, PDF (avec OCR), DOC, DOCX, Samsung Notes · voix et interface en 11 langues · télécommande Android · entièrement hors ligne
 </p>
 
 <p align="center">
   <a href="LICENSE"><img alt="License: AGPL-3.0" src="https://img.shields.io/badge/License-AGPL--3.0-blue"></a>
   <img alt="Windows 10/11 x64" src="https://img.shields.io/badge/Windows-10%2F11%20x64-0078D4">
+  <img alt="Linux x64" src="https://img.shields.io/badge/Linux-x64-FCC624">
   <a href="../../releases/latest"><img alt="Version 4.0.0" src="https://img.shields.io/badge/Version-4.0.0-success"></a>
   <img alt="Internet: model download only" src="https://img.shields.io/badge/Internet-model%20download%20only-lightgrey">
 </p>
@@ -37,7 +38,7 @@ détecte pour chaque paragraphe (et au besoin pour chaque phrase) laquelle des o
 écrit en toutes lettres les nombres, les dates et les abréviations, puis assemble les segments en un seul
 MP3 sans clics, sans silences parasites et sans écarts de volume.
 
-**Téléchargement :** le programme d’installation se trouve sur la [page Releases](../../releases/latest). Nécessite Windows 11 ou 10 (64 bits) ; un GPU NVIDIA avec au moins 8 Go de VRAM est recommandé.
+**Téléchargement :** le programme d’installation Windows se trouve sur la [page Releases](../../releases/latest), l’AppImage et le paquet .deb pour Linux dans la release [v4.0.0-linux](../../releases/tag/v4.0.0-linux). Nécessite Windows 11 ou 10 ou un bureau Linux (64 bits) ; un GPU NVIDIA avec au moins 8 Go de VRAM est recommandé.
 
 ## Captures d’écran
 
@@ -59,7 +60,11 @@ MP3 sans clics, sans silences parasites et sans écarts de volume.
 |---|---|
 | ![Choix de la langue au premier lancement](docs/images/fr/first-start.png) | ![Arabe (de droite à gauche)](docs/images/ar/main-light.png) |
 
-> Les captures d’écran sont produites sous Windows 11 par `scripts/screenshots.py`, directement à partir de l’interface, avec des
+| Fenêtre principale sous Linux | Accès à distance sous Linux |
+|---|---|
+| ![Fenêtre principale sous Linux](docs/images/fr/linux-main.png) | ![Accès à distance sous Linux](docs/images/fr/linux-remote.png) |
+
+> Les captures d’écran sont produites sous Windows 11 (les deux dernières sous Linux) par `scripts/screenshots.py`, directement à partir de l’interface, avec des
 > fichiers, des chemins et des adresses inventés – aucune donnée réelle.
 
 ## Sommaire
@@ -67,6 +72,7 @@ MP3 sans clics, sans silences parasites et sans écarts de volume.
 - [Fonctions](#fonctions)
 - [Performances](#performances)
 - [Installation](#installation)
+- [Linux](#linux)
 - [Utilisation](#utilisation)
 - [Langue de l’interface](#langue-de-linterface)
 - [Confidentialité et journal de débogage](#confidentialité-et-journal-de-débogage)
@@ -128,7 +134,7 @@ MP3 sans clics, sans silences parasites et sans écarts de volume.
   pendant une conversion est interceptée
 - Détection du GPU avec affichage du GPU, de la VRAM, du périphérique et de la précision ; lots plus petits
   automatiquement en cas de manque de mémoire
-- Thème clair, sombre ou celui de Windows ; s’adapte aux écrans étroits et en mode portrait
+- Thème clair, sombre ou celui du système ; s’adapte aux écrans étroits et en mode portrait
 - **Interface en 11 langues** (choisie au premier lancement) ; arabe et ourdou de droite à gauche
 - Gestionnaire de modèles avec téléchargement guidé, progression, emplacement, suppression et changement de modèle
 - **Journal de débogage** détaillé à chaque lancement – sans contenu de documents et sans chemins personnels
@@ -188,6 +194,32 @@ programme. Au premier lancement, l’application reprend l’ancien dossier de d
 `%LOCALAPPDATA%\TextToMP3`) avec l’environnement d’exécution, les modèles, les voix personnelles, les paramètres et le
 dictionnaire de prononciation – rien n’est à télécharger de nouveau.
 
+## Linux
+
+La version Linux offre les mêmes fonctions, voix et modèles que la version Windows. La release
+[v4.0.0-linux](../../releases/tag/v4.0.0-linux) contient deux fichiers avec le même programme :
+
+**AppImage** – fonctionne sans installation sur les distributions 64 bits avec glibc 2.28 ou plus récente (Ubuntu, Debian, Linux Mint, Fedora, openSUSE, Arch …) :
+
+```bash
+chmod +x Advanced-TTS-v4.0.0-linux-x86_64.AppImage
+./Advanced-TTS-v4.0.0-linux-x86_64.AppImage
+```
+
+**Paquet .deb** pour Debian, Ubuntu et Linux Mint – avec entrée de menu et « Ouvrir avec » pour les documents :
+
+```bash
+sudo apt install ./Advanced-TTS-v4.0.0-linux-amd64.deb
+```
+
+- **Carte graphique :** NVIDIA avec le pilote propriétaire ≥ 570. Sans elle, l’application calcule sur le processeur ; Libra-TTS et Piper sont prévus pour cela.
+- **Données** (modèles, paramètres, journaux) : `~/.local/share/advanced-tts`
+- **Fichiers `.doc` :** LibreOffice est utilisé s’il est installé ; sinon, le gestionnaire de modèles en met un en place sans droits d’administrateur.
+- **État des tests :** les paquets ont été testés sous Ubuntu 24.04 sans carte graphique, avec Libra-TTS dans les onze langues et avec Piper.
+  Le calcul sur une carte NVIDIA utilise le même code que sous Windows, mais n’a pas encore été essayé sous Linux – vos retours sont les bienvenus.
+
+Zone de notification, pare-feu, polices, désinstallation et dépannage : [`docs/LINUX.md`](docs/LINUX.md) (en anglais).
+
 ## Utilisation
 
 1. Faites glisser des fichiers dans la fenêtre ou choisissez « Ajouter des fichiers… » / « Ajouter un dossier… »
@@ -209,7 +241,7 @@ sur le PC, activez-le et scannez le code QR.
 | Très lent, « CPU » dans l’affichage du système | mettre à jour le pilote NVIDIA (≥ 570), réinstaller l’environnement d’exécution |
 | « Mémoire graphique insuffisante » | fermer les autres programmes utilisant le GPU, Paramètres → GPU et technique → réduire la taille de lot |
 | Texte dans le mauvais ordre (PDF) ou écriture manuscrite mal reconnue | corriger dans l’aperçu du texte, puis démarrer |
-| Le processus TTS ne démarre pas | exécuter `Advanced-TTS.exe --selftest-worker` ; le résultat figure dans le journal de débogage |
+| Le processus TTS ne démarre pas | exécuter `Advanced-TTS.exe --selftest-worker` (Linux : `advanced-tts --selftest-worker`) ; le résultat figure dans le journal de débogage |
 
 ## Langue de l’interface
 
@@ -219,7 +251,7 @@ Au premier lancement, l’application demande la langue de l’interface : **ang
 Pour la changer : *Outils → Paramètres → Général → Langue de l’interface*. La liste est repliée par
 défaut et s’ouvre d’un clic sur son titre. La nouvelle langue s’applique après un redémarrage, que
 l’application propose aussitôt. L’arabe et l’ourdou s’affichent de droite à gauche ; pour le chinois,
-l’hindi et le bengali, l’application choisit des polices Windows adaptées.
+l’hindi et le bengali, l’application choisit des polices du système adaptées.
 
 La **voix de synthèse** couvre les mêmes onze langues et ne dépend pas de la langue de l’interface. Comment traduire de nouveaux textes :
 [`docs/UEBERSETZUNG.md`](docs/UEBERSETZUNG.md) (en allemand).
@@ -271,6 +303,8 @@ En détail (en allemand) : [`docs/ARCHITEKTUR.md`](docs/ARCHITEKTUR.md) · choix
 
 ## Compiler à partir du code source
 
+Les paquets Linux sont créés par les scripts de `packaging/linux`, voir [`docs/LINUX.md`](docs/LINUX.md#building-from-source) (en anglais). Pour Windows :
+
 Prérequis : Windows 11, Python 3.12, [uv](https://docs.astral.sh/uv/), Inno Setup 6 en option.
 
 ```powershell
@@ -307,12 +341,13 @@ src/advtts/
   tts/                         catalogue de modèles, téléchargements, gestion de l’environnement d’exécution, client du worker
   audio/                       assemblage, encodage MP3
   jobs/                        file d’attente et traitement par lots
-  remote/                      accès à distance : serveur HTTPS, association, réglages Windows
+  remote/                      accès à distance : serveur HTTPS, association, pare-feu et démarrage automatique (Windows et Linux)
   ui/                          interface PySide6 et dialogues
 worker/ttsworker/              processus TTS (s’exécute dans l’environnement TTS), moteurs : qwen3, libra, piper
 worker/libra_tts/              code d’inférence de Libra-TTS (Apache-2.0)
 assets/                        icône de l’application, voix fournies (enregistrements de référence)
 packaging/                     spécification PyInstaller, script de release, installateur, aides CI
+packaging/linux/               programmes auxiliaires, AppImage et paquet .deb
 scripts/                       outils de traduction, captures d’écran
 docs/                          architecture, modèles, rapport de test, traduction, images
 tests/                         documents et scripts de test

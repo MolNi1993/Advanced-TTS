@@ -4,7 +4,8 @@ Die GUI selbst enthält kein PyTorch. Die KI-Inferenz läuft in einem separaten
 Prozess mit einer eigenen Python-Umgebung, die beim ersten Start geführt
 installiert wird (oder bereits im Programmordner mitgeliefert ist):
 
-    %LOCALAPPDATA%\\Advanced TTS\\runtime\\venv\\Scripts\\python.exe
+    %LOCALAPPDATA%\\Advanced TTS\\runtime\\venv\\Scripts\\python.exe   (Windows)
+    ~/.local/share/advanced-tts/runtime/venv/bin/python                  (Linux)
 
 Für die Installation wird das mitgelieferte Werkzeug „uv“ verwendet.
 """
@@ -177,7 +178,7 @@ def _run_stream(cmd: list[str], env: dict, on_line: LineCb | None, cancelled: Ca
 def install_runtime(on_line: LineCb | None = None, cancelled: Callable[[], bool] | None = None, target: Path | None = None) -> Path:
     uv = find_uv()
     if uv is None:
-        raise RuntimeError(tr("Das Installationswerkzeug „uv“ fehlt im Programmordner (tools\\uv\\uv.exe)."))
+        raise RuntimeError(tr("Das Installationswerkzeug „uv“ fehlt im Programmordner ({path}).", path=paths.bundled_tools_dir() / "uv"))
     base = target or paths.runtime_dir()
     base.mkdir(parents=True, exist_ok=True)
     variant, index = cuda_index_for_driver()

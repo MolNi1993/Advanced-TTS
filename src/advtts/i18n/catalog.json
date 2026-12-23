@@ -34,204 +34,204 @@
   {
    "de": "&Ja",
    "where": [
-    "src/advtts/i18n/__init__.py:162"
+    "src/advtts/i18n/__init__.py:163"
    ]
   },
   {
    "de": "&Nein",
    "where": [
-    "src/advtts/i18n/__init__.py:162"
+    "src/advtts/i18n/__init__.py:163"
    ]
   },
   {
    "de": "Ja, &alle",
    "where": [
-    "src/advtts/i18n/__init__.py:162"
+    "src/advtts/i18n/__init__.py:163"
    ]
   },
   {
    "de": "N&ein, keine",
    "where": [
-    "src/advtts/i18n/__init__.py:162"
+    "src/advtts/i18n/__init__.py:163"
    ]
   },
   {
    "de": "OK",
    "where": [
-    "src/advtts/i18n/__init__.py:163",
-    "src/advtts/ui/main_window.py:1368"
+    "src/advtts/i18n/__init__.py:164",
+    "src/advtts/ui/main_window.py:1374"
    ]
   },
   {
    "de": "&OK",
    "where": [
-    "src/advtts/i18n/__init__.py:163"
+    "src/advtts/i18n/__init__.py:164"
    ]
   },
   {
    "de": "Abbrechen",
    "where": [
-    "src/advtts/i18n/__init__.py:163",
-    "src/advtts/i18n/__init__.py:167",
+    "src/advtts/i18n/__init__.py:164",
+    "src/advtts/i18n/__init__.py:168",
     "src/advtts/ui/dialogs/lexicon.py:89",
     "src/advtts/ui/dialogs/models.py:130",
-    "src/advtts/ui/dialogs/settings.py:152"
+    "src/advtts/ui/dialogs/settings.py:162"
    ]
   },
   {
    "de": "&Abbrechen",
    "where": [
-    "src/advtts/i18n/__init__.py:163"
+    "src/advtts/i18n/__init__.py:164"
    ]
   },
   {
    "de": "Schließen",
    "where": [
-    "src/advtts/i18n/__init__.py:164",
+    "src/advtts/i18n/__init__.py:165",
     "src/advtts/ui/dialogs/about.py:59",
     "src/advtts/ui/dialogs/logs.py:53",
     "src/advtts/ui/dialogs/models.py:150",
-    "src/advtts/ui/dialogs/remote.py:185"
+    "src/advtts/ui/dialogs/remote.py:188"
    ]
   },
   {
    "de": "&Schließen",
    "where": [
-    "src/advtts/i18n/__init__.py:164"
+    "src/advtts/i18n/__init__.py:165"
    ]
   },
   {
    "de": "Übernehmen",
    "where": [
-    "src/advtts/i18n/__init__.py:164",
-    "src/advtts/ui/dialogs/settings.py:151"
+    "src/advtts/i18n/__init__.py:165",
+    "src/advtts/ui/dialogs/settings.py:161"
    ]
   },
   {
    "de": "Ü&bernehmen",
    "where": [
-    "src/advtts/i18n/__init__.py:164"
+    "src/advtts/i18n/__init__.py:165"
    ]
   },
   {
    "de": "Speichern",
    "where": [
-    "src/advtts/i18n/__init__.py:165",
+    "src/advtts/i18n/__init__.py:166",
     "src/advtts/ui/dialogs/lexicon.py:88"
    ]
   },
   {
    "de": "&Speichern",
    "where": [
-    "src/advtts/i18n/__init__.py:165"
+    "src/advtts/i18n/__init__.py:166"
    ]
   },
   {
    "de": "Verwerfen",
    "where": [
-    "src/advtts/i18n/__init__.py:165"
+    "src/advtts/i18n/__init__.py:166"
    ]
   },
   {
    "de": "Nicht speichern",
    "where": [
-    "src/advtts/i18n/__init__.py:166"
+    "src/advtts/i18n/__init__.py:167"
    ]
   },
   {
    "de": "Zurücksetzen",
    "where": [
-    "src/advtts/i18n/__init__.py:166"
+    "src/advtts/i18n/__init__.py:167"
    ]
   },
   {
    "de": "Standardwerte",
    "where": [
-    "src/advtts/i18n/__init__.py:166"
+    "src/advtts/i18n/__init__.py:167"
    ]
   },
   {
    "de": "Hilfe",
    "where": [
-    "src/advtts/i18n/__init__.py:167"
+    "src/advtts/i18n/__init__.py:168"
    ]
   },
   {
    "de": "Wiederholen",
    "where": [
-    "src/advtts/i18n/__init__.py:167"
+    "src/advtts/i18n/__init__.py:168"
    ]
   },
   {
    "de": "Ignorieren",
    "where": [
-    "src/advtts/i18n/__init__.py:167"
+    "src/advtts/i18n/__init__.py:168"
    ]
   },
   {
    "de": "Öffnen",
    "where": [
-    "src/advtts/i18n/__init__.py:168"
+    "src/advtts/i18n/__init__.py:169"
    ]
   },
   {
    "de": "Ö&ffnen",
    "where": [
-    "src/advtts/i18n/__init__.py:168"
+    "src/advtts/i18n/__init__.py:169"
    ]
   },
   {
    "de": "Details einblenden …",
    "where": [
-    "src/advtts/i18n/__init__.py:169"
+    "src/advtts/i18n/__init__.py:170"
    ]
   },
   {
    "de": "Details ausblenden …",
    "where": [
-    "src/advtts/i18n/__init__.py:169"
+    "src/advtts/i18n/__init__.py:170"
    ]
   },
   {
    "de": "&Rückgängig",
    "where": [
-    "src/advtts/i18n/__init__.py:170"
+    "src/advtts/i18n/__init__.py:171"
    ]
   },
   {
    "de": "Wieder&herstellen",
    "where": [
-    "src/advtts/i18n/__init__.py:170"
+    "src/advtts/i18n/__init__.py:171"
    ]
   },
   {
    "de": "&Ausschneiden",
    "where": [
-    "src/advtts/i18n/__init__.py:170"
+    "src/advtts/i18n/__init__.py:171"
    ]
   },
   {
    "de": "&Kopieren",
    "where": [
-    "src/advtts/i18n/__init__.py:171"
+    "src/advtts/i18n/__init__.py:172"
    ]
   },
   {
    "de": "&Link-Adresse kopieren",
    "where": [
-    "src/advtts/i18n/__init__.py:171"
+    "src/advtts/i18n/__init__.py:172"
    ]
   },
   {
    "de": "Einf&ügen",
    "where": [
-    "src/advtts/i18n/__init__.py:171"
+    "src/advtts/i18n/__init__.py:172"
    ]
   },
   {
    "de": "Löschen",
    "where": [
-    "src/advtts/i18n/__init__.py:172",
+    "src/advtts/i18n/__init__.py:173",
     "src/advtts/ui/dialogs/lexicon.py:68",
     "src/advtts/ui/dialogs/models.py:117"
    ]
@@ -239,7 +239,7 @@
   {
    "de": "Alles auswählen",
    "where": [
-    "src/advtts/i18n/__init__.py:172"
+    "src/advtts/i18n/__init__.py:173"
    ]
   },
   {
@@ -300,7 +300,8 @@
    "de": "Abgebrochen",
    "where": [
     "src/advtts/jobs/model.py:22",
-    "src/advtts/tools_manager.py:69"
+    "src/advtts/tools_manager.py:97",
+    "src/advtts/tools_manager.py:131"
    ]
   },
   {
@@ -433,7 +434,7 @@
    "de": "Für {language} wird das Modell Libra-TTS benötigt (rund 1 GB). Bitte unter „Modelle“ herunterladen.",
    "where": [
     "src/advtts/jobs/processor.py:382",
-    "src/advtts/ui/main_window.py:719"
+    "src/advtts/ui/main_window.py:722"
    ]
   },
   {
@@ -635,7 +636,7 @@
    "de": "„{name}“ ist leer.",
    "where": [
     "src/advtts/text/extract.py:37",
-    "src/advtts/text/extract_doc.py:158",
+    "src/advtts/text/extract_doc.py:164",
     "src/advtts/text/extract_sdocx.py:335"
    ]
   },
@@ -666,31 +667,31 @@
   {
    "de": "„{name}“ konnte nicht konvertiert werden. Die Datei ist möglicherweise beschädigt oder kennwortgeschützt.",
    "where": [
-    "src/advtts/text/extract_doc.py:121"
+    "src/advtts/text/extract_doc.py:127"
    ]
   },
   {
    "de": "Die .doc-Datei ist eigentlich im DOCX-Format und wurde direkt gelesen.",
    "where": [
-    "src/advtts/text/extract_doc.py:153"
+    "src/advtts/text/extract_doc.py:159"
    ]
   },
   {
    "de": "Für .doc-Dateien wird LibreOffice benötigt, wurde aber nicht gefunden. Unter „Extras → Modellverwaltung → Zusatzkomponenten“ kann LibreOffice automatisch (ohne Administratorrechte) bereitgestellt werden, alternativ den Pfad in den Einstellungen angeben.",
    "where": [
-    "src/advtts/text/extract_doc.py:163"
+    "src/advtts/text/extract_doc.py:169"
    ]
   },
   {
    "de": "Die Konvertierung von „{name}“ mit LibreOffice hat zu lange gedauert (Zeitlimit {seconds} s). Möglicherweise ist die Datei kennwortgeschützt oder beschädigt.",
    "where": [
-    "src/advtts/text/extract_doc.py:104"
+    "src/advtts/text/extract_doc.py:110"
    ]
   },
   {
    "de": "„{name}“ konnte nicht gelesen werden.",
    "where": [
-    "src/advtts/text/extract_doc.py:148",
+    "src/advtts/text/extract_doc.py:154",
     "src/advtts/text/extract_sdocx.py:333"
    ]
   },
@@ -885,61 +886,62 @@
   {
    "de": "Für die Texterkennung (OCR) wird Tesseract benötigt, wurde aber nicht gefunden. Bitte Tesseract-OCR installieren oder OCR in den Einstellungen deaktivieren.",
    "where": [
-    "src/advtts/text/ocr.py:90"
+    "src/advtts/text/ocr.py:202"
    ]
   },
   {
    "de": "Tesseract ist installiert, aber die OCR-Sprachen {langs} fehlen.",
    "where": [
-    "src/advtts/text/ocr.py:106"
+    "src/advtts/text/ocr.py:218"
    ]
   },
   {
    "de": "Die Texterkennung (OCR) ist fehlgeschlagen.",
    "where": [
-    "src/advtts/text/ocr.py:140"
+    "src/advtts/text/ocr.py:290"
    ]
   },
   {
    "de": "RapidOCR ist nicht verfügbar.",
    "where": [
-    "src/advtts/text/ocr.py:180"
+    "src/advtts/text/ocr.py:332"
    ]
   },
   {
    "de": "Bild konnte für OCR nicht dekodiert werden.",
    "where": [
-    "src/advtts/text/ocr.py:193"
+    "src/advtts/text/ocr.py:345"
    ]
   },
   {
    "de": "Keine LibreOffice-Version auf dem Downloadserver gefunden.",
    "where": [
-    "src/advtts/tools_manager.py:50"
+    "src/advtts/tools_manager.py:55"
    ]
   },
   {
-   "de": "Die automatische LibreOffice-Bereitstellung ist nur unter Windows verfügbar.",
+   "de": "Die automatische LibreOffice-Bereitstellung ist auf diesem System nicht verfügbar.",
    "where": [
-    "src/advtts/tools_manager.py:56"
-   ]
-  },
-  {
-   "de": "LibreOffice wird entpackt …",
-   "where": [
-    "src/advtts/tools_manager.py:83"
+    "src/advtts/tools_manager.py:64"
    ]
   },
   {
    "de": "Entpacken von LibreOffice fehlgeschlagen (Code {code}). {tail}",
    "where": [
-    "src/advtts/tools_manager.py:94"
+    "src/advtts/tools_manager.py:115",
+    "src/advtts/tools_manager.py:153"
    ]
   },
   {
-   "de": "LibreOffice wurde entpackt, aber soffice.exe wurde nicht gefunden.",
+   "de": "LibreOffice wird entpackt …",
    "where": [
-    "src/advtts/tools_manager.py:97"
+    "src/advtts/tools_manager.py:145"
+   ]
+  },
+  {
+   "de": "LibreOffice wurde entpackt, aber das Programm „soffice“ wurde nicht gefunden.",
+   "where": [
+    "src/advtts/tools_manager.py:156"
    ]
   },
   {
@@ -1293,51 +1295,51 @@
    ]
   },
   {
-   "de": "Das Installationswerkzeug „uv“ fehlt im Programmordner (tools\\uv\\uv.exe).",
+   "de": "Das Installationswerkzeug „uv“ fehlt im Programmordner ({path}).",
    "where": [
-    "src/advtts/tts/runtime.py:180"
+    "src/advtts/tts/runtime.py:181"
    ]
   },
   {
    "de": "Python wird installiert …",
    "where": [
-    "src/advtts/tts/runtime.py:196"
+    "src/advtts/tts/runtime.py:197"
    ]
   },
   {
    "de": "Virtuelle Umgebung wird erstellt …",
    "where": [
-    "src/advtts/tts/runtime.py:198"
+    "src/advtts/tts/runtime.py:199"
    ]
   },
   {
    "de": "PyTorch ({variant}) wird installiert – das kann einige Minuten dauern …",
    "where": [
-    "src/advtts/tts/runtime.py:205"
+    "src/advtts/tts/runtime.py:206"
    ]
   },
   {
    "de": "TTS-Bibliotheken werden installiert …",
    "where": [
-    "src/advtts/tts/runtime.py:209"
+    "src/advtts/tts/runtime.py:210"
    ]
   },
   {
    "de": "Die installierte Laufzeit lässt sich nicht starten. Details im Debug-Protokoll.",
    "where": [
-    "src/advtts/tts/runtime.py:226"
+    "src/advtts/tts/runtime.py:227"
    ]
   },
   {
    "de": "Installation abgebrochen",
    "where": [
-    "src/advtts/tts/runtime.py:173"
+    "src/advtts/tts/runtime.py:174"
    ]
   },
   {
    "de": "Installationsschritt fehlgeschlagen ({step}), Code {code}. Details im Debug-Protokoll.",
    "where": [
-    "src/advtts/tts/runtime.py:216"
+    "src/advtts/tts/runtime.py:217"
    ]
   },
   {
@@ -1350,7 +1352,7 @@
    "de": "Über {app}",
    "where": [
     "src/advtts/ui/dialogs/about.py:16",
-    "src/advtts/ui/main_window.py:195"
+    "src/advtts/ui/main_window.py:196"
    ]
   },
   {
@@ -1523,7 +1525,7 @@
    "de": "Debug-Protokolle",
    "where": [
     "src/advtts/ui/dialogs/logs.py:33",
-    "src/advtts/ui/main_window.py:184"
+    "src/advtts/ui/main_window.py:185"
    ]
   },
   {
@@ -1536,7 +1538,7 @@
    "de": "Log-Ordner öffnen",
    "where": [
     "src/advtts/ui/dialogs/logs.py:49",
-    "src/advtts/ui/main_window.py:187"
+    "src/advtts/ui/main_window.py:188"
    ]
   },
   {
@@ -1561,7 +1563,7 @@
    "de": "Log speichern",
    "where": [
     "src/advtts/ui/dialogs/logs.py:101",
-    "src/advtts/ui/main_window.py:1407"
+    "src/advtts/ui/main_window.py:1413"
    ]
   },
   {
@@ -1592,7 +1594,7 @@
    "de": "{n} Protokoll(e) gelöscht.",
    "where": [
     "src/advtts/ui/dialogs/logs.py:108",
-    "src/advtts/ui/main_window.py:1424"
+    "src/advtts/ui/main_window.py:1430"
    ]
   },
   {
@@ -1987,562 +1989,603 @@
   {
    "de": "„{name}“ ist jetzt gekoppelt.",
    "where": [
-    "src/advtts/ui/dialogs/remote.py:373"
+    "src/advtts/ui/dialogs/remote.py:390"
    ]
   },
   {
    "de": "Fernzugriff",
    "where": [
-    "src/advtts/ui/dialogs/remote.py:69"
+    "src/advtts/ui/dialogs/remote.py:72"
    ]
   },
   {
    "de": "Mit der Android-App „{remote}“ senden Sie Dateien und Texte an diesen PC, steuern die Umwandlung und hören die fertigen MP3-Dateien. Die Verbindung ist verschlüsselt, Zugriff haben nur gekoppelte Geräte.",
    "where": [
-    "src/advtts/ui/dialogs/remote.py:73"
+    "src/advtts/ui/dialogs/remote.py:76"
    ]
   },
   {
    "de": "Fernzugriff einschalten",
    "where": [
-    "src/advtts/ui/dialogs/remote.py:79"
+    "src/advtts/ui/dialogs/remote.py:82"
    ]
   },
   {
    "de": "Zugriff erlauben",
    "where": [
-    "src/advtts/ui/dialogs/remote.py:101"
+    "src/advtts/ui/dialogs/remote.py:104"
    ]
   },
   {
    "de": "Zu Hause: direkt über WLAN/Heimnetz",
    "where": [
-    "src/advtts/ui/dialogs/remote.py:103"
+    "src/advtts/ui/dialogs/remote.py:106"
    ]
   },
   {
    "de": "Unterwegs: über Tailscale (privates VPN)",
    "where": [
-    "src/advtts/ui/dialogs/remote.py:106"
+    "src/advtts/ui/dialogs/remote.py:109"
    ]
   },
   {
    "de": "Tailscale herunterladen …",
    "where": [
-    "src/advtts/ui/dialogs/remote.py:109"
-   ]
-  },
-  {
-   "de": "Windows-Firewall freigeben …",
-   "where": [
-    "src/advtts/ui/dialogs/remote.py:129"
-   ]
-  },
-  {
-   "de": "Mit Windows starten (im Infobereich)",
-   "where": [
-    "src/advtts/ui/dialogs/remote.py:132"
+    "src/advtts/ui/dialogs/remote.py:112"
    ]
   },
   {
    "de": "Beim Schließen in den Infobereich minimieren",
    "where": [
-    "src/advtts/ui/dialogs/remote.py:135",
-    "src/advtts/ui/dialogs/settings.py:55"
+    "src/advtts/ui/dialogs/remote.py:138",
+    "src/advtts/ui/dialogs/settings.py:58"
    ]
   },
   {
    "de": "Energiesparmodus verhindern, solange der Fernzugriff aktiv ist",
    "where": [
-    "src/advtts/ui/dialogs/remote.py:137"
+    "src/advtts/ui/dialogs/remote.py:140"
    ]
   },
   {
    "de": "Gekoppelte Geräte",
    "where": [
-    "src/advtts/ui/dialogs/remote.py:144"
+    "src/advtts/ui/dialogs/remote.py:147"
    ]
   },
   {
    "de": "Gerät entfernen",
    "where": [
-    "src/advtts/ui/dialogs/remote.py:159"
+    "src/advtts/ui/dialogs/remote.py:162"
    ]
   },
   {
    "de": "Neues Gerät koppeln",
    "where": [
-    "src/advtts/ui/dialogs/remote.py:164"
+    "src/advtts/ui/dialogs/remote.py:167"
    ]
   },
   {
    "de": "QR-Code anzeigen",
    "where": [
-    "src/advtts/ui/dialogs/remote.py:172",
-    "src/advtts/ui/dialogs/remote.py:305"
+    "src/advtts/ui/dialogs/remote.py:175",
+    "src/advtts/ui/dialogs/remote.py:317"
    ]
   },
   {
    "de": "Code kopieren",
    "where": [
-    "src/advtts/ui/dialogs/remote.py:174",
-    "src/advtts/ui/dialogs/remote.py:369"
+    "src/advtts/ui/dialogs/remote.py:177",
+    "src/advtts/ui/dialogs/remote.py:386"
    ]
   },
   {
    "de": "Falls das Scannen nicht möglich ist: Code auf dem Handy in der App einfügen.",
    "where": [
-    "src/advtts/ui/dialogs/remote.py:175"
+    "src/advtts/ui/dialogs/remote.py:178"
    ]
   },
   {
    "de": "Android-App herunterladen …",
    "where": [
-    "src/advtts/ui/dialogs/remote.py:178"
+    "src/advtts/ui/dialogs/remote.py:181"
    ]
   },
   {
    "de": "Aktiv auf Port {port}.",
    "where": [
-    "src/advtts/ui/dialogs/remote.py:241"
+    "src/advtts/ui/dialogs/remote.py:244"
    ]
   },
   {
    "de": "Port:",
    "where": [
-    "src/advtts/ui/dialogs/remote.py:120"
+    "src/advtts/ui/dialogs/remote.py:123"
+   ]
+  },
+  {
+   "de": "Windows-Firewall freigeben …",
+   "where": [
+    "src/advtts/ui/dialogs/remote.py:132"
+   ]
+  },
+  {
+   "de": "Firewall freigeben …",
+   "where": [
+    "src/advtts/ui/dialogs/remote.py:132"
+   ]
+  },
+  {
+   "de": "Mit Windows starten (im Infobereich)",
+   "where": [
+    "src/advtts/ui/dialogs/remote.py:135"
+   ]
+  },
+  {
+   "de": "Beim Anmelden starten (im Infobereich)",
+   "where": [
+    "src/advtts/ui/dialogs/remote.py:135"
    ]
   },
   {
    "de": "Gerät",
    "where": [
-    "src/advtts/ui/dialogs/remote.py:147"
+    "src/advtts/ui/dialogs/remote.py:150"
    ]
   },
   {
    "de": "Zuletzt verbunden",
    "where": [
-    "src/advtts/ui/dialogs/remote.py:147"
+    "src/advtts/ui/dialogs/remote.py:150"
    ]
   },
   {
    "de": "Verbindung",
    "where": [
-    "src/advtts/ui/dialogs/remote.py:147"
+    "src/advtts/ui/dialogs/remote.py:150"
    ]
   },
   {
    "de": "Der Port {port} wird bereits von einem anderen Programm verwendet. Bitte einen anderen Port wählen.",
    "where": [
-    "src/advtts/ui/dialogs/remote.py:243"
+    "src/advtts/ui/dialogs/remote.py:246"
    ]
   },
   {
    "de": "Adresse dieses PCs: {address}",
    "where": [
-    "src/advtts/ui/dialogs/remote.py:253"
+    "src/advtts/ui/dialogs/remote.py:256"
    ]
   },
   {
    "de": "Kein Heimnetz gefunden.",
    "where": [
-    "src/advtts/ui/dialogs/remote.py:254"
+    "src/advtts/ui/dialogs/remote.py:257"
    ]
   },
   {
    "de": "Tailscale ist verbunden: {address}",
    "where": [
-    "src/advtts/ui/dialogs/remote.py:256"
+    "src/advtts/ui/dialogs/remote.py:259"
    ]
   },
   {
    "de": "Tailscale ist auf diesem PC nicht verbunden. Installieren Sie es auf dem PC und auf dem Handy und melden Sie sich auf beiden mit demselben Konto an.",
    "where": [
-    "src/advtts/ui/dialogs/remote.py:258"
-   ]
-  },
-  {
-   "de": "Die Windows-Firewall lässt Ihr eigenes Netz und Tailscale zu.",
-   "where": [
-    "src/advtts/ui/dialogs/remote.py:267"
-   ]
-  },
-  {
-   "de": "Falls sich das Handy nicht verbinden kann: Firewall für das eigene Netz und Tailscale freigeben. Windows fragt nach Administratorrechten.",
-   "where": [
-    "src/advtts/ui/dialogs/remote.py:269"
+    "src/advtts/ui/dialogs/remote.py:261"
    ]
   },
   {
    "de": "Der Code ist abgelaufen.",
    "where": [
-    "src/advtts/ui/dialogs/remote.py:303"
+    "src/advtts/ui/dialogs/remote.py:315"
    ]
   },
   {
    "de": "Neuen QR-Code anzeigen",
    "where": [
-    "src/advtts/ui/dialogs/remote.py:305"
+    "src/advtts/ui/dialogs/remote.py:317"
    ]
   },
   {
    "de": "In der Android-App „QR-Code scannen“ wählen. Der Code gilt einmal und noch {time} Minuten.",
    "where": [
-    "src/advtts/ui/dialogs/remote.py:309"
+    "src/advtts/ui/dialogs/remote.py:321"
    ]
   },
   {
    "de": "Kopiert",
    "where": [
-    "src/advtts/ui/dialogs/remote.py:368"
+    "src/advtts/ui/dialogs/remote.py:385"
    ]
   },
   {
    "de": "Der Fernzugriff konnte nicht gestartet werden. Details im Debug-Protokoll.",
    "where": [
-    "src/advtts/ui/dialogs/remote.py:246"
+    "src/advtts/ui/dialogs/remote.py:249"
+   ]
+  },
+  {
+   "de": "Keine aktive Firewall gefunden (ufw, firewalld), es muss nichts freigegeben werden.",
+   "where": [
+    "src/advtts/ui/dialogs/remote.py:272"
+   ]
+  },
+  {
+   "de": "Die Windows-Firewall lässt Ihr eigenes Netz und Tailscale zu.",
+   "where": [
+    "src/advtts/ui/dialogs/remote.py:279"
+   ]
+  },
+  {
+   "de": "Falls sich das Handy nicht verbinden kann: Firewall für das eigene Netz und Tailscale freigeben. Windows fragt nach Administratorrechten.",
+   "where": [
+    "src/advtts/ui/dialogs/remote.py:281"
    ]
   },
   {
    "de": "Der Autostart konnte nicht geändert werden: {error}",
    "where": [
-    "src/advtts/ui/dialogs/remote.py:347"
+    "src/advtts/ui/dialogs/remote.py:359"
    ]
   },
   {
    "de": "Bitte mindestens einen Zugriffsweg auswählen.",
    "where": [
-    "src/advtts/ui/dialogs/remote.py:248"
+    "src/advtts/ui/dialogs/remote.py:251"
    ]
   },
   {
    "de": "Ausgeschaltet. Ihr PC ist über das Netzwerk nicht erreichbar.",
    "where": [
-    "src/advtts/ui/dialogs/remote.py:250"
+    "src/advtts/ui/dialogs/remote.py:253"
    ]
   },
   {
-   "de": "Installieren Sie die Android-App und lassen Sie sich hier den QR-Code zum Koppeln anzeigen.",
+   "de": "Die Firewall ({name}) lässt private Netze und Tailscale zu.",
    "where": [
-    "src/advtts/ui/dialogs/remote.py:314"
+    "src/advtts/ui/dialogs/remote.py:274"
    ]
   },
   {
-   "de": "Zum Koppeln zuerst den Fernzugriff einschalten.",
-   "where": [
-    "src/advtts/ui/dialogs/remote.py:315"
-   ]
-  },
-  {
-   "de": "WLAN",
+   "de": "Falls sich das Handy nicht verbinden kann: Firewall ({name}) für private Netze und Tailscale freigeben. Das System fragt nach dem Administratorkennwort.",
    "where": [
     "src/advtts/ui/dialogs/remote.py:276"
    ]
   },
   {
-   "de": "Einstellungen",
+   "de": "Installieren Sie die Android-App und lassen Sie sich hier den QR-Code zum Koppeln anzeigen.",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:34"
+    "src/advtts/ui/dialogs/remote.py:326"
    ]
   },
   {
-   "de": "Windows-Einstellung übernehmen",
+   "de": "Zum Koppeln zuerst den Fernzugriff einschalten.",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:47",
-    "src/advtts/ui/main_window.py:177"
+    "src/advtts/ui/dialogs/remote.py:327"
+   ]
+  },
+  {
+   "de": "Bitte diese Befehle im Terminal ausführen (sie liegen in der Zwischenablage):",
+   "where": [
+    "src/advtts/ui/dialogs/remote.py:369"
+   ]
+  },
+  {
+   "de": "WLAN",
+   "where": [
+    "src/advtts/ui/dialogs/remote.py:288"
+   ]
+  },
+  {
+   "de": "Einstellungen",
+   "where": [
+    "src/advtts/ui/dialogs/settings.py:37"
    ]
   },
   {
    "de": "Hell",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:48",
-    "src/advtts/ui/main_window.py:177"
+    "src/advtts/ui/dialogs/settings.py:51",
+    "src/advtts/ui/main_window.py:178"
    ]
   },
   {
    "de": "Dunkel",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:49",
-    "src/advtts/ui/main_window.py:177"
+    "src/advtts/ui/dialogs/settings.py:52",
+    "src/advtts/ui/main_window.py:178"
    ]
   },
   {
    "de": "Design:",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:51"
+    "src/advtts/ui/dialogs/settings.py:54"
    ]
   },
   {
    "de": "Symbol im Infobereich (System-Tray) anzeigen",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:52"
+    "src/advtts/ui/dialogs/settings.py:55"
    ]
   },
   {
    "de": "Beim Minimieren in den Infobereich verschieben",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:58"
+    "src/advtts/ui/dialogs/settings.py:61"
    ]
   },
   {
    "de": "Benachrichtigung, wenn alle Dateien fertig sind",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:61"
+    "src/advtts/ui/dialogs/settings.py:71"
    ]
   },
   {
    "de": "Allgemein",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:64"
+    "src/advtts/ui/dialogs/settings.py:74"
    ]
   },
   {
    "de": "OCR für gescannte PDFs und handschriftliche Notizen verwenden",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:69"
+    "src/advtts/ui/dialogs/settings.py:79"
    ]
   },
   {
    "de": "Beim Hinzufügen von Ordnern Unterordner durchsuchen",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:72"
+    "src/advtts/ui/dialogs/settings.py:82"
    ]
   },
   {
    "de": "Kopf- und Fußzeilen in PDFs mitlesen",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:75"
+    "src/advtts/ui/dialogs/settings.py:85"
    ]
   },
   {
    "de": "Text nach dem Import automatisch bereinigen",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:78"
+    "src/advtts/ui/dialogs/settings.py:88"
    ]
   },
   {
    "de": "Überflüssige Leerzeichen entfernen",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:81"
+    "src/advtts/ui/dialogs/settings.py:91"
    ]
   },
   {
    "de": "Wiederholte Leerzeilen reduzieren",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:82"
+    "src/advtts/ui/dialogs/settings.py:92"
    ]
   },
   {
    "de": "Silbentrennungen aus PDFs reparieren",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:83"
+    "src/advtts/ui/dialogs/settings.py:93"
    ]
   },
   {
    "de": "Zeilenumbrüche innerhalb eines Satzes zusammenführen",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:84"
+    "src/advtts/ui/dialogs/settings.py:94"
    ]
   },
   {
    "de": "Unicode-Sonderzeichen normalisieren",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:85"
+    "src/advtts/ui/dialogs/settings.py:95"
    ]
   },
   {
    "de": "automatisch",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:91",
-    "src/advtts/ui/dialogs/settings.py:94"
+    "src/advtts/ui/dialogs/settings.py:101",
+    "src/advtts/ui/dialogs/settings.py:104"
    ]
   },
   {
    "de": "LibreOffice (für .doc):",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:92"
+    "src/advtts/ui/dialogs/settings.py:102"
    ]
   },
   {
    "de": "Gefunden:",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:100"
+    "src/advtts/ui/dialogs/settings.py:110"
    ]
   },
   {
    "de": "Import",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:101"
+    "src/advtts/ui/dialogs/settings.py:111"
    ]
   },
   {
    "de": "Pause zwischen Sätzen:",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:109"
+    "src/advtts/ui/dialogs/settings.py:119"
    ]
   },
   {
    "de": "Pause zwischen Absätzen:",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:110"
+    "src/advtts/ui/dialogs/settings.py:120"
    ]
   },
   {
    "de": "Pause um Überschriften:",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:111"
+    "src/advtts/ui/dialogs/settings.py:121"
    ]
   },
   {
    "de": "Aussprachewörterbuch anwenden",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:112"
+    "src/advtts/ui/dialogs/settings.py:122"
    ]
   },
   {
    "de": "Sprache && Pausen",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:115"
+    "src/advtts/ui/dialogs/settings.py:125"
    ]
   },
   {
    "de": "Keine NVIDIA-GPU gefunden",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:122"
+    "src/advtts/ui/dialogs/settings.py:132"
    ]
   },
   {
    "de": "Erkannte GPU:",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:123"
+    "src/advtts/ui/dialogs/settings.py:133"
    ]
   },
   {
    "de": "Verwendetes Device:",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:126"
+    "src/advtts/ui/dialogs/settings.py:136"
    ]
   },
   {
    "de": "TTS-Engine:",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:127"
+    "src/advtts/ui/dialogs/settings.py:137"
    ]
   },
   {
    "de": "Präzision:",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:128",
-    "src/advtts/ui/dialogs/settings.py:141"
+    "src/advtts/ui/dialogs/settings.py:138",
+    "src/advtts/ui/dialogs/settings.py:151"
    ]
   },
   {
    "de": "Automatisch (GPU, falls verfügbar)",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:130"
+    "src/advtts/ui/dialogs/settings.py:140"
    ]
   },
   {
    "de": "CPU (sehr langsam)",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:132"
+    "src/advtts/ui/dialogs/settings.py:142"
    ]
   },
   {
    "de": "Device:",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:134"
+    "src/advtts/ui/dialogs/settings.py:144"
    ]
   },
   {
    "de": "Automatisch (BF16 auf RTX 30xx/40xx)",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:136"
+    "src/advtts/ui/dialogs/settings.py:146"
    ]
   },
   {
    "de": "FP32 (mehr VRAM, langsamer)",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:139"
+    "src/advtts/ui/dialogs/settings.py:149"
    ]
   },
   {
    "de": "Anzahl Textabschnitte, die gleichzeitig auf der GPU erzeugt werden. Höher = schneller, braucht mehr VRAM.",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:143"
+    "src/advtts/ui/dialogs/settings.py:153"
    ]
   },
   {
    "de": "Stapelgröße (GPU):",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:144"
+    "src/advtts/ui/dialogs/settings.py:154"
    ]
   },
   {
    "de": " Zeichen",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:145",
-    "src/advtts/ui/main_window.py:624"
+    "src/advtts/ui/dialogs/settings.py:155",
+    "src/advtts/ui/main_window.py:627"
    ]
   },
   {
    "de": "Maximale Länge eines TTS-Abschnitts. Kürzer = stabiler, länger = flüssigere Satzmelodie.",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:146"
+    "src/advtts/ui/dialogs/settings.py:156"
    ]
   },
   {
    "de": "Max. Abschnittslänge:",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:147"
+    "src/advtts/ui/dialogs/settings.py:157"
    ]
   },
   {
    "de": "GPU && Technik",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:148"
+    "src/advtts/ui/dialogs/settings.py:158"
    ]
   },
   {
    "de": "Programm wählen",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:177"
+    "src/advtts/ui/dialogs/settings.py:187"
+   ]
+  },
+  {
+   "de": "Dieser Desktop hat keinen Infobereich. Unter GNOME stellt ihn die Erweiterung „AppIndicator“ bereit.",
+   "where": [
+    "src/advtts/ui/dialogs/settings.py:65"
    ]
   },
   {
    "de": "Programme (*.exe);;Alle Dateien (*.*)",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:177"
+    "src/advtts/ui/dialogs/settings.py:187"
+   ]
+  },
+  {
+   "de": "Alle Dateien (*)",
+   "where": [
+    "src/advtts/ui/dialogs/settings.py:187"
    ]
   },
   {
    "de": "{name} – {gb:.0f} GB VRAM – Treiber {driver}",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:121"
+    "src/advtts/ui/dialogs/settings.py:131"
    ]
   },
   {
    "de": "– (wird beim ersten Laden ermittelt)",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:126"
+    "src/advtts/ui/dialogs/settings.py:136"
    ]
   },
   {
    "de": "verfügbar",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:125"
+    "src/advtts/ui/dialogs/settings.py:135"
    ]
   },
   {
    "de": "nicht verfügbar",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:125"
+    "src/advtts/ui/dialogs/settings.py:135"
    ]
   },
   {
    "de": "noch nicht geprüft",
    "where": [
-    "src/advtts/ui/dialogs/settings.py:125"
+    "src/advtts/ui/dialogs/settings.py:135"
    ]
   },
   {
@@ -2573,7 +2616,7 @@
    "de": "Sprache:",
    "where": [
     "src/advtts/ui/dialogs/voice.py:57",
-    "src/advtts/ui/main_window.py:321"
+    "src/advtts/ui/main_window.py:324"
    ]
   },
   {
@@ -2663,19 +2706,19 @@
   {
    "de": "Sprache wählen",
    "where": [
-    "src/advtts/ui/first_start.py:13"
+    "src/advtts/ui/first_start.py:11"
    ]
   },
   {
    "de": "Sie können die Sprache später unter „Extras → Einstellungen → Allgemein“ ändern.",
    "where": [
-    "src/advtts/ui/first_start.py:14"
+    "src/advtts/ui/first_start.py:12"
    ]
   },
   {
    "de": "Weiter",
    "where": [
-    "src/advtts/ui/first_start.py:15"
+    "src/advtts/ui/first_start.py:13"
    ]
   },
   {
@@ -2699,953 +2742,953 @@
   {
    "de": "&Datei",
    "where": [
-    "src/advtts/ui/main_window.py:153"
+    "src/advtts/ui/main_window.py:154"
    ]
   },
   {
    "de": "Dateien hinzufügen …",
-   "where": [
-    "src/advtts/ui/main_window.py:154",
-    "src/advtts/ui/main_window.py:219"
-   ]
-  },
-  {
-   "de": "Ordner hinzufügen …",
    "where": [
     "src/advtts/ui/main_window.py:155",
     "src/advtts/ui/main_window.py:220"
    ]
   },
   {
-   "de": "Ausgabeordner öffnen",
+   "de": "Ordner hinzufügen …",
    "where": [
     "src/advtts/ui/main_window.py:156",
-    "src/advtts/ui/main_window.py:363",
-    "src/advtts/ui/main_window.py:897"
+    "src/advtts/ui/main_window.py:221"
+   ]
+  },
+  {
+   "de": "Ausgabeordner öffnen",
+   "where": [
+    "src/advtts/ui/main_window.py:157",
+    "src/advtts/ui/main_window.py:366",
+    "src/advtts/ui/main_window.py:900"
    ]
   },
   {
    "de": "Beenden",
    "where": [
-    "src/advtts/ui/main_window.py:157",
-    "src/advtts/ui/main_window.py:472"
+    "src/advtts/ui/main_window.py:158",
+    "src/advtts/ui/main_window.py:475"
    ]
   },
   {
    "de": "&Extras",
    "where": [
-    "src/advtts/ui/main_window.py:164"
+    "src/advtts/ui/main_window.py:165"
    ]
   },
   {
    "de": "Modellverwaltung …",
    "where": [
-    "src/advtts/ui/main_window.py:165",
-    "src/advtts/ui/main_window.py:402"
+    "src/advtts/ui/main_window.py:166",
+    "src/advtts/ui/main_window.py:405"
    ]
   },
   {
    "de": "Aussprachewörterbuch …",
    "where": [
-    "src/advtts/ui/main_window.py:166"
+    "src/advtts/ui/main_window.py:167"
    ]
   },
   {
    "de": "Eigene Stimme hinzufügen …",
    "where": [
-    "src/advtts/ui/main_window.py:167",
-    "src/advtts/ui/main_window.py:352"
+    "src/advtts/ui/main_window.py:168",
+    "src/advtts/ui/main_window.py:355"
    ]
   },
   {
    "de": "Einstellungen …",
    "where": [
-    "src/advtts/ui/main_window.py:168"
+    "src/advtts/ui/main_window.py:169"
    ]
   },
   {
    "de": "Fernzugriff (Android) …",
    "where": [
-    "src/advtts/ui/main_window.py:171"
+    "src/advtts/ui/main_window.py:172"
    ]
   },
   {
    "de": "&Ansicht",
    "where": [
-    "src/advtts/ui/main_window.py:175"
+    "src/advtts/ui/main_window.py:176"
    ]
   },
   {
    "de": "&Hilfe",
    "where": [
-    "src/advtts/ui/main_window.py:183"
+    "src/advtts/ui/main_window.py:184"
    ]
   },
   {
    "de": "Logs anzeigen …",
    "where": [
-    "src/advtts/ui/main_window.py:185"
+    "src/advtts/ui/main_window.py:186"
    ]
   },
   {
    "de": "Aktuelles Log öffnen",
    "where": [
-    "src/advtts/ui/main_window.py:186"
+    "src/advtts/ui/main_window.py:187"
    ]
   },
   {
    "de": "Log speichern/exportieren …",
    "where": [
-    "src/advtts/ui/main_window.py:188"
+    "src/advtts/ui/main_window.py:189"
    ]
   },
   {
    "de": "Alte Logs löschen …",
    "where": [
-    "src/advtts/ui/main_window.py:189"
+    "src/advtts/ui/main_window.py:190"
    ]
   },
   {
    "de": "Temporäre Dateien aufräumen …",
    "where": [
-    "src/advtts/ui/main_window.py:191"
+    "src/advtts/ui/main_window.py:192"
    ]
   },
   {
    "de": "Modelle und Lizenzen …",
    "where": [
-    "src/advtts/ui/main_window.py:194"
+    "src/advtts/ui/main_window.py:195"
    ]
   },
   {
    "de": "Unterordner einbeziehen",
    "where": [
-    "src/advtts/ui/main_window.py:221"
+    "src/advtts/ui/main_window.py:222"
    ]
   },
   {
    "de": "Entfernen",
    "where": [
-    "src/advtts/ui/main_window.py:222",
-    "src/advtts/ui/main_window.py:901"
+    "src/advtts/ui/main_window.py:223",
+    "src/advtts/ui/main_window.py:904"
    ]
   },
   {
    "de": "Liste leeren",
    "where": [
-    "src/advtts/ui/main_window.py:223"
+    "src/advtts/ui/main_window.py:224"
    ]
   },
   {
    "de": "Erneut einreihen",
    "where": [
-    "src/advtts/ui/main_window.py:224",
-    "src/advtts/ui/main_window.py:900"
+    "src/advtts/ui/main_window.py:225",
+    "src/advtts/ui/main_window.py:903"
    ]
   },
   {
    "de": "Fertige, fehlerhafte oder abgebrochene Einträge wieder auf „Wartend“ setzen",
    "where": [
-    "src/advtts/ui/main_window.py:225"
+    "src/advtts/ui/main_window.py:226"
    ]
   },
   {
    "de": "Dateien oder Ordner hierher ziehen  ·  unterstützt: {formats}",
    "where": [
-    "src/advtts/ui/main_window.py:247"
+    "src/advtts/ui/main_window.py:250"
    ]
   },
   {
    "de": "Textvorschau",
    "where": [
-    "src/advtts/ui/main_window.py:261",
-    "src/advtts/ui/main_window.py:943"
+    "src/advtts/ui/main_window.py:264",
+    "src/advtts/ui/main_window.py:946"
    ]
   },
   {
    "de": "Text anzeigen",
    "where": [
-    "src/advtts/ui/main_window.py:265"
+    "src/advtts/ui/main_window.py:268"
    ]
   },
   {
    "de": "Text der ausgewählten Datei extrahieren und anzeigen",
    "where": [
-    "src/advtts/ui/main_window.py:266"
+    "src/advtts/ui/main_window.py:269"
    ]
   },
   {
    "de": "Bereinigung anwenden",
    "where": [
-    "src/advtts/ui/main_window.py:267"
+    "src/advtts/ui/main_window.py:270"
    ]
   },
   {
    "de": "Änderungen verwerfen",
    "where": [
-    "src/advtts/ui/main_window.py:268"
+    "src/advtts/ui/main_window.py:271"
    ]
   },
   {
    "de": "Datei in der Liste auswählen, um den erkannten Text anzuzeigen und vor der Umwandlung zu bearbeiten.\nZeilen mit „# “ am Anfang werden als Überschrift behandelt (längere Pause, Aufteilung nach Überschriften).",
    "where": [
-    "src/advtts/ui/main_window.py:271"
+    "src/advtts/ui/main_window.py:274"
    ]
   },
   {
    "de": "Dateien && Warteschlange",
    "where": [
-    "src/advtts/ui/main_window.py:283"
+    "src/advtts/ui/main_window.py:286"
    ]
   },
   {
    "de": "Text hier eingeben oder einfügen (auch sehr lange Texte) …",
    "where": [
-    "src/advtts/ui/main_window.py:290"
+    "src/advtts/ui/main_window.py:293"
    ]
   },
   {
    "de": "z. B. Mein Text",
    "where": [
-    "src/advtts/ui/main_window.py:295"
+    "src/advtts/ui/main_window.py:298"
    ]
   },
   {
    "de": "{n} Zeichen",
    "where": [
-    "src/advtts/ui/main_window.py:298",
-    "src/advtts/ui/main_window.py:517"
+    "src/advtts/ui/main_window.py:301",
+    "src/advtts/ui/main_window.py:520"
    ]
   },
   {
    "de": "Zur Warteschlange hinzufügen",
    "where": [
-    "src/advtts/ui/main_window.py:301"
+    "src/advtts/ui/main_window.py:304"
    ]
   },
   {
    "de": "Jetzt umwandeln",
    "where": [
-    "src/advtts/ui/main_window.py:302"
+    "src/advtts/ui/main_window.py:305"
    ]
   },
   {
    "de": "Text eingeben",
    "where": [
-    "src/advtts/ui/main_window.py:306"
+    "src/advtts/ui/main_window.py:309"
    ]
   },
   {
    "de": "Sprache und Stimme",
    "where": [
-    "src/advtts/ui/main_window.py:314"
+    "src/advtts/ui/main_window.py:317"
    ]
   },
   {
    "de": "Automatisch erkennen",
    "where": [
-    "src/advtts/ui/main_window.py:318"
+    "src/advtts/ui/main_window.py:321"
    ]
   },
   {
    "de": "TTS-Modell:",
    "where": [
-    "src/advtts/ui/main_window.py:323"
+    "src/advtts/ui/main_window.py:326"
    ]
   },
   {
    "de": "Für jede Sprache kann eine eigene Stimme gewählt werden.",
    "where": [
-    "src/advtts/ui/main_window.py:326"
+    "src/advtts/ui/main_window.py:329"
    ]
   },
   {
    "de": "Stimme für:",
    "where": [
-    "src/advtts/ui/main_window.py:329"
+    "src/advtts/ui/main_window.py:332"
    ]
   },
   {
    "de": "Stimme testen",
    "where": [
-    "src/advtts/ui/main_window.py:333"
+    "src/advtts/ui/main_window.py:336"
    ]
   },
   {
    "de": "Stimme:",
    "where": [
-    "src/advtts/ui/main_window.py:334"
+    "src/advtts/ui/main_window.py:337"
    ]
   },
   {
    "de": "Geschwindigkeit:",
    "where": [
-    "src/advtts/ui/main_window.py:345"
+    "src/advtts/ui/main_window.py:348"
    ]
   },
   {
    "de": "Ruhig / sachlich",
    "where": [
-    "src/advtts/ui/main_window.py:347"
+    "src/advtts/ui/main_window.py:350"
    ]
   },
   {
    "de": "Natürlich (Standard)",
    "where": [
-    "src/advtts/ui/main_window.py:348"
+    "src/advtts/ui/main_window.py:351"
    ]
   },
   {
    "de": "Lebhaft",
    "where": [
-    "src/advtts/ui/main_window.py:349"
+    "src/advtts/ui/main_window.py:352"
    ]
   },
   {
    "de": "Ausdruck:",
    "where": [
-    "src/advtts/ui/main_window.py:350"
+    "src/advtts/ui/main_window.py:353"
    ]
   },
   {
    "de": "Ausgabe",
    "where": [
-    "src/advtts/ui/main_window.py:356"
+    "src/advtts/ui/main_window.py:359"
    ]
   },
   {
    "de": "Ausgabeordner wählen",
    "where": [
-    "src/advtts/ui/main_window.py:361",
-    "src/advtts/ui/main_window.py:1275"
+    "src/advtts/ui/main_window.py:364",
+    "src/advtts/ui/main_window.py:1281"
    ]
   },
   {
    "de": "Ordner:",
    "where": [
-    "src/advtts/ui/main_window.py:364"
+    "src/advtts/ui/main_window.py:367"
    ]
   },
   {
    "de": "Neben der Quelldatei speichern",
    "where": [
-    "src/advtts/ui/main_window.py:365"
+    "src/advtts/ui/main_window.py:368"
    ]
   },
   {
    "de": "Bitrate:",
    "where": [
-    "src/advtts/ui/main_window.py:370"
+    "src/advtts/ui/main_window.py:373"
    ]
   },
   {
    "de": "Standard (schneller)",
    "where": [
-    "src/advtts/ui/main_window.py:372"
+    "src/advtts/ui/main_window.py:375"
    ]
   },
   {
    "de": "Hoch",
    "where": [
-    "src/advtts/ui/main_window.py:373"
+    "src/advtts/ui/main_window.py:376"
    ]
   },
   {
    "de": "Beste (langsamer)",
    "where": [
-    "src/advtts/ui/main_window.py:374"
+    "src/advtts/ui/main_window.py:377"
    ]
   },
   {
    "de": "MP3-Qualität:",
    "where": [
-    "src/advtts/ui/main_window.py:375"
+    "src/advtts/ui/main_window.py:378"
    ]
   },
   {
    "de": "Nummer anhängen – „Name (2).mp3“",
    "where": [
-    "src/advtts/ui/main_window.py:377"
+    "src/advtts/ui/main_window.py:380"
    ]
   },
   {
    "de": "Überschreiben",
    "where": [
-    "src/advtts/ui/main_window.py:378"
+    "src/advtts/ui/main_window.py:381"
    ]
   },
   {
    "de": "Datei überspringen",
    "where": [
-    "src/advtts/ui/main_window.py:379"
+    "src/advtts/ui/main_window.py:382"
    ]
   },
   {
    "de": "Datei existiert:",
    "where": [
-    "src/advtts/ui/main_window.py:380"
+    "src/advtts/ui/main_window.py:383"
    ]
   },
   {
    "de": "Eine MP3 pro Dokument",
    "where": [
-    "src/advtts/ui/main_window.py:382"
+    "src/advtts/ui/main_window.py:385"
    ]
   },
   {
    "de": "Nach Überschriften aufteilen",
    "where": [
-    "src/advtts/ui/main_window.py:383"
+    "src/advtts/ui/main_window.py:386"
    ]
   },
   {
    "de": "Alle X Minuten aufteilen",
    "where": [
-    "src/advtts/ui/main_window.py:384"
+    "src/advtts/ui/main_window.py:387"
    ]
   },
   {
    "de": "Alle X Zeichen aufteilen",
    "where": [
-    "src/advtts/ui/main_window.py:385"
+    "src/advtts/ui/main_window.py:388"
    ]
   },
   {
    "de": "Aufteilung:",
    "where": [
-    "src/advtts/ui/main_window.py:388"
+    "src/advtts/ui/main_window.py:391"
    ]
   },
   {
    "de": "Leichte Lautheits-Normalisierung",
    "where": [
-    "src/advtts/ui/main_window.py:389"
+    "src/advtts/ui/main_window.py:392"
    ]
   },
   {
    "de": "System",
    "where": [
-    "src/advtts/ui/main_window.py:393"
+    "src/advtts/ui/main_window.py:396"
    ]
   },
   {
    "de": "GPU: wird ermittelt …",
    "where": [
-    "src/advtts/ui/main_window.py:395"
+    "src/advtts/ui/main_window.py:398"
    ]
   },
   {
    "de": "TTS-Engine: noch nicht geladen",
    "where": [
-    "src/advtts/ui/main_window.py:397"
+    "src/advtts/ui/main_window.py:400"
    ]
   },
   {
    "de": "Verarbeitung",
    "where": [
-    "src/advtts/ui/main_window.py:423"
+    "src/advtts/ui/main_window.py:426"
    ]
   },
   {
    "de": "Aktuelle Datei abbrechen",
    "where": [
-    "src/advtts/ui/main_window.py:429"
+    "src/advtts/ui/main_window.py:432"
    ]
   },
   {
    "de": "Alles abbrechen",
    "where": [
-    "src/advtts/ui/main_window.py:430"
+    "src/advtts/ui/main_window.py:433"
    ]
   },
   {
    "de": "Bereit.",
    "where": [
-    "src/advtts/ui/main_window.py:439"
+    "src/advtts/ui/main_window.py:442"
    ]
   },
   {
    "de": "Fenster anzeigen",
    "where": [
-    "src/advtts/ui/main_window.py:469"
+    "src/advtts/ui/main_window.py:472"
    ]
   },
   {
    "de": "Pause",
    "where": [
-    "src/advtts/ui/main_window.py:470",
-    "src/advtts/ui/main_window.py:428",
-    "src/advtts/ui/main_window.py:1256",
-    "src/advtts/ui/main_window.py:1255"
+    "src/advtts/ui/main_window.py:473",
+    "src/advtts/ui/main_window.py:431",
+    "src/advtts/ui/main_window.py:1262",
+    "src/advtts/ui/main_window.py:1261"
    ]
   },
   {
    "de": "{description} · Modell: {model}",
    "where": [
-    "src/advtts/ui/main_window.py:717"
+    "src/advtts/ui/main_window.py:720"
    ]
   },
   {
    "de": "Hörprobe wird erzeugt … (beim ersten Mal wird das Modell geladen)",
    "where": [
-    "src/advtts/ui/main_window.py:749"
+    "src/advtts/ui/main_window.py:752"
    ]
   },
   {
    "de": "TTS-Engine: {engine}\nDevice: {device} · Präzision: {precision} · PyTorch {torch}",
    "where": [
-    "src/advtts/ui/main_window.py:783"
+    "src/advtts/ui/main_window.py:786"
    ]
   },
   {
    "de": "Dateien auswählen",
    "where": [
-    "src/advtts/ui/main_window.py:845"
+    "src/advtts/ui/main_window.py:848"
    ]
   },
   {
    "de": "Ordner auswählen",
    "where": [
-    "src/advtts/ui/main_window.py:852"
+    "src/advtts/ui/main_window.py:855"
    ]
   },
   {
    "de": "Text anzeigen/bearbeiten",
    "where": [
-    "src/advtts/ui/main_window.py:895"
+    "src/advtts/ui/main_window.py:898"
    ]
   },
   {
    "de": "Ergebnis öffnen",
    "where": [
-    "src/advtts/ui/main_window.py:896"
+    "src/advtts/ui/main_window.py:899"
    ]
   },
   {
    "de": "Quelldatei-Ordner öffnen",
    "where": [
-    "src/advtts/ui/main_window.py:898"
+    "src/advtts/ui/main_window.py:901"
    ]
   },
   {
    "de": "{n} Zeichen · bearbeitet – dieser Text wird umgewandelt",
    "where": [
-    "src/advtts/ui/main_window.py:958"
+    "src/advtts/ui/main_window.py:961"
    ]
   },
   {
    "de": "{n} Zeichen · automatisch erkannt",
    "where": [
-    "src/advtts/ui/main_window.py:960"
+    "src/advtts/ui/main_window.py:963"
    ]
   },
   {
    "de": "Text wird extrahiert …",
    "where": [
-    "src/advtts/ui/main_window.py:975"
+    "src/advtts/ui/main_window.py:978"
    ]
   },
   {
    "de": "{name}.mp3 (Texteingabe)",
    "where": [
-    "src/advtts/ui/main_window.py:1079"
+    "src/advtts/ui/main_window.py:1082"
    ]
   },
   {
    "de": "Fertig: {ok} erfolgreich, {err} mit Fehler, {canc} abgebrochen.",
    "where": [
-    "src/advtts/ui/main_window.py:1194"
+    "src/advtts/ui/main_window.py:1197"
    ]
   },
   {
    "de": "Datei {n} / {total}",
    "where": [
-    "src/advtts/ui/main_window.py:1228"
+    "src/advtts/ui/main_window.py:1234"
    ]
   },
   {
    "de": "Neu: Texte können jetzt in allen elf Sprachen der Oberfläche vorgelesen werden.\n\nFür Hindi, Arabisch, Bengalisch und Urdu wird einmalig das Modell Libra-TTS heruntergeladen (rund 1 GB). Jetzt herunterladen?",
    "where": [
-    "src/advtts/ui/main_window.py:1299"
+    "src/advtts/ui/main_window.py:1305"
    ]
   },
   {
    "de": "Die neue Sprache der Benutzeroberfläche wird nach einem Neustart verwendet.",
    "where": [
-    "src/advtts/ui/main_window.py:1365"
+    "src/advtts/ui/main_window.py:1371"
    ]
   },
   {
    "de": "Jetzt neu starten",
    "where": [
-    "src/advtts/ui/main_window.py:1373"
+    "src/advtts/ui/main_window.py:1379"
    ]
   },
   {
    "de": "Später",
    "where": [
-    "src/advtts/ui/main_window.py:1374"
+    "src/advtts/ui/main_window.py:1380"
    ]
   },
   {
    "de": "Alle Debug-Protokolle außer dem aktuellen löschen?",
    "where": [
-    "src/advtts/ui/main_window.py:1421"
+    "src/advtts/ui/main_window.py:1427"
    ]
   },
   {
    "de": "Es wurden temporäre Dateien einer früheren, nicht ordnungsgemäß beendeten Sitzung gefunden ({n} Ordner, {size:.0f} MB).\n\nJetzt entfernen?",
    "where": [
-    "src/advtts/ui/main_window.py:1438"
+    "src/advtts/ui/main_window.py:1444"
    ]
   },
   {
    "de": "Dateiname:",
    "where": [
-    "src/advtts/ui/main_window.py:293"
+    "src/advtts/ui/main_window.py:296"
    ]
   },
   {
    "de": "{n} kbit/s",
    "where": [
-    "src/advtts/ui/main_window.py:369"
+    "src/advtts/ui/main_window.py:372"
    ]
   },
   {
    "de": "Start",
    "where": [
-    "src/advtts/ui/main_window.py:425"
+    "src/advtts/ui/main_window.py:428"
    ]
   },
   {
    "de": " min",
    "where": [
-    "src/advtts/ui/main_window.py:618"
+    "src/advtts/ui/main_window.py:621"
    ]
   },
   {
    "de": "{name}  – nicht installiert",
    "where": [
-    "src/advtts/ui/main_window.py:639"
+    "src/advtts/ui/main_window.py:642"
    ]
   },
   {
    "de": "(keine Stimme installiert)",
    "where": [
-    "src/advtts/ui/main_window.py:699"
+    "src/advtts/ui/main_window.py:702"
    ]
   },
   {
    "de": "Der Stimmtest ist während einer laufenden Umwandlung nicht möglich.",
    "where": [
-    "src/advtts/ui/main_window.py:736"
+    "src/advtts/ui/main_window.py:739"
    ]
   },
   {
    "de": "Keine Stimme ausgewählt bzw. installiert. Bitte zuerst in der Modellverwaltung ein Modell installieren.",
    "where": [
-    "src/advtts/ui/main_window.py:741"
+    "src/advtts/ui/main_window.py:744"
    ]
   },
   {
    "de": "Die TTS-Laufzeit ist noch nicht installiert. Bitte die Modellverwaltung öffnen.",
    "where": [
-    "src/advtts/ui/main_window.py:744"
+    "src/advtts/ui/main_window.py:747"
    ]
   },
   {
    "de": "Hörprobe wird abgespielt.",
    "where": [
-    "src/advtts/ui/main_window.py:759"
+    "src/advtts/ui/main_window.py:762"
    ]
   },
   {
    "de": "Die Hörprobe konnte nicht erzeugt werden:\n{msg}",
    "where": [
-    "src/advtts/ui/main_window.py:767"
+    "src/advtts/ui/main_window.py:770"
    ]
   },
   {
    "de": "CPU – deutlich langsamer!",
    "where": [
-    "src/advtts/ui/main_window.py:781"
+    "src/advtts/ui/main_window.py:784"
    ]
   },
   {
    "de": "GPU: {name} · {vram:.0f} GB VRAM",
    "where": [
-    "src/advtts/ui/main_window.py:790"
+    "src/advtts/ui/main_window.py:793"
    ]
   },
   {
    "de": "GPU: {name} · {vram:.0f} GB VRAM · Treiber {driver}",
    "where": [
-    "src/advtts/ui/main_window.py:796"
+    "src/advtts/ui/main_window.py:799"
    ]
   },
   {
    "de": "GPU: keine NVIDIA-GPU erkannt – Sprachsynthese auf der CPU (langsam)",
    "where": [
-    "src/advtts/ui/main_window.py:799"
+    "src/advtts/ui/main_window.py:802"
    ]
   },
   {
    "de": "{n} Datei(en) hinzugefügt.",
    "where": [
-    "src/advtts/ui/main_window.py:830"
+    "src/advtts/ui/main_window.py:833"
    ]
   },
   {
    "de": "{n} hinzugefügt, {skipped} nicht unterstützte Datei(en) ignoriert.",
    "where": [
-    "src/advtts/ui/main_window.py:836"
+    "src/advtts/ui/main_window.py:839"
    ]
   },
   {
    "de": "Die Dateien sind bereits in der Warteschlange.",
    "where": [
-    "src/advtts/ui/main_window.py:839"
+    "src/advtts/ui/main_window.py:842"
    ]
   },
   {
    "de": "Alle Dateien",
    "where": [
-    "src/advtts/ui/main_window.py:844"
+    "src/advtts/ui/main_window.py:847"
    ]
   },
   {
    "de": "Textvorschau – {name}",
    "where": [
-    "src/advtts/ui/main_window.py:946"
+    "src/advtts/ui/main_window.py:949"
    ]
   },
   {
    "de": "„Text anzeigen“ klicken, um den erkannten Text zu laden und zu bearbeiten.",
    "where": [
-    "src/advtts/ui/main_window.py:947"
+    "src/advtts/ui/main_window.py:950"
    ]
   },
   {
    "de": "{n} Zeichen · bearbeitet (wird beim Start übernommen)",
    "where": [
-    "src/advtts/ui/main_window.py:1019"
+    "src/advtts/ui/main_window.py:1022"
    ]
   },
   {
    "de": "Bitte zuerst Text eingeben.",
    "where": [
-    "src/advtts/ui/main_window.py:1054"
+    "src/advtts/ui/main_window.py:1057"
    ]
   },
   {
    "de": "Dateiname",
    "where": [
-    "src/advtts/ui/main_window.py:1059"
+    "src/advtts/ui/main_window.py:1062"
    ]
   },
   {
    "de": "Name der MP3-Datei (ohne .mp3):",
    "where": [
-    "src/advtts/ui/main_window.py:1059"
+    "src/advtts/ui/main_window.py:1062"
    ]
   },
   {
    "de": "Ungültige Zeichen im Dateinamen ersetzt: „{name}.mp3“",
    "where": [
-    "src/advtts/ui/main_window.py:1067"
+    "src/advtts/ui/main_window.py:1070"
    ]
   },
   {
    "de": "Für die gewählte TTS-Engine sind die Laufzeit oder das Modell noch nicht installiert.\n\nJetzt die Modellverwaltung öffnen?",
    "where": [
-    "src/advtts/ui/main_window.py:1116"
+    "src/advtts/ui/main_window.py:1119"
    ]
   },
   {
    "de": "Aktuelle Datei wird abgebrochen …",
    "where": [
-    "src/advtts/ui/main_window.py:1175"
+    "src/advtts/ui/main_window.py:1178"
    ]
   },
   {
    "de": "Batch wird abgebrochen … bereits fertige Dateien bleiben erhalten.",
    "where": [
-    "src/advtts/ui/main_window.py:1181"
+    "src/advtts/ui/main_window.py:1184"
    ]
   },
   {
    "de": "Fertig: {ok} erfolgreich, {err} mit Fehler.",
    "where": [
-    "src/advtts/ui/main_window.py:1196"
+    "src/advtts/ui/main_window.py:1199"
    ]
   },
   {
    "de": "Verstrichen: {elapsed} · Restzeit (aktuelle Datei): ~{eta}",
    "where": [
-    "src/advtts/ui/main_window.py:1240"
+    "src/advtts/ui/main_window.py:1246"
    ]
   },
   {
    "de": "Verstrichen: {elapsed}",
    "where": [
-    "src/advtts/ui/main_window.py:1243"
+    "src/advtts/ui/main_window.py:1249"
    ]
   },
   {
    "de": "Fortsetzen",
    "where": [
-    "src/advtts/ui/main_window.py:1256",
-    "src/advtts/ui/main_window.py:1255"
+    "src/advtts/ui/main_window.py:1262",
+    "src/advtts/ui/main_window.py:1261"
    ]
   },
   {
    "de": "Fernzugriff aktiv",
    "where": [
-    "src/advtts/ui/main_window.py:1354"
+    "src/advtts/ui/main_window.py:1360"
    ]
   },
   {
    "de": "Fernzugriff: Fehler",
    "where": [
-    "src/advtts/ui/main_window.py:1354"
+    "src/advtts/ui/main_window.py:1360"
    ]
   },
   {
    "de": "Es läuft noch eine Umwandlung. Bitte starten Sie die Anwendung danach neu.",
    "where": [
-    "src/advtts/ui/main_window.py:1367"
+    "src/advtts/ui/main_window.py:1373"
    ]
   },
   {
    "de": "Die Einträge der Warteschlange werden dabei entfernt.",
    "where": [
-    "src/advtts/ui/main_window.py:1372"
+    "src/advtts/ui/main_window.py:1378"
    ]
   },
   {
    "de": "Textdateien",
    "where": [
-    "src/advtts/ui/main_window.py:1408"
+    "src/advtts/ui/main_window.py:1414"
    ]
   },
   {
    "de": "Log gespeichert: {path}",
    "where": [
-    "src/advtts/ui/main_window.py:1416"
+    "src/advtts/ui/main_window.py:1422"
    ]
   },
   {
    "de": "Läuft im Infobereich weiter.",
    "where": [
-    "src/advtts/ui/main_window.py:1508"
+    "src/advtts/ui/main_window.py:1514"
    ]
   },
   {
    "de": "Es läuft noch eine Umwandlung.",
    "where": [
-    "src/advtts/ui/main_window.py:1514"
+    "src/advtts/ui/main_window.py:1520"
    ]
   },
   {
    "de": "Bereits fertige MP3-Dateien bleiben erhalten. Was möchten Sie tun?",
    "where": [
-    "src/advtts/ui/main_window.py:1515"
+    "src/advtts/ui/main_window.py:1521"
    ]
   },
   {
    "de": "Abbrechen und beenden",
    "where": [
-    "src/advtts/ui/main_window.py:1517"
+    "src/advtts/ui/main_window.py:1523"
    ]
   },
   {
    "de": "Weiterarbeiten",
    "where": [
-    "src/advtts/ui/main_window.py:1518"
+    "src/advtts/ui/main_window.py:1524"
    ]
   },
   {
    "de": "{name} · eigene",
    "where": [
-    "src/advtts/ui/main_window.py:689"
+    "src/advtts/ui/main_window.py:692"
    ]
   },
   {
    "de": "{name} – Muttersprache {language} · eigene",
    "where": [
-    "src/advtts/ui/main_window.py:693"
+    "src/advtts/ui/main_window.py:696"
    ]
   },
   {
    "de": "{name} – Muttersprache {language}",
    "where": [
-    "src/advtts/ui/main_window.py:695"
+    "src/advtts/ui/main_window.py:698"
    ]
   },
   {
    "de": "Dokumente",
    "where": [
-    "src/advtts/ui/main_window.py:844"
+    "src/advtts/ui/main_window.py:847"
    ]
   },
   {
    "de": "Fehler: {msg}",
    "where": [
-    "src/advtts/ui/main_window.py:1009"
+    "src/advtts/ui/main_window.py:1012"
    ]
   },
   {
    "de": "Alle Einträge sind bereits fertig. Erneut umwandeln?",
    "where": [
-    "src/advtts/ui/main_window.py:1102"
+    "src/advtts/ui/main_window.py:1105"
    ]
   },
   {
    "de": "Fertig: {ok} erfolgreich, {canc} abgebrochen.",
    "where": [
-    "src/advtts/ui/main_window.py:1198"
+    "src/advtts/ui/main_window.py:1201"
    ]
   },
   {
    "de": "Fertig: {ok} erfolgreich.",
    "where": [
-    "src/advtts/ui/main_window.py:1200"
+    "src/advtts/ui/main_window.py:1203"
    ]
   },
   {
    "de": "Es sind keine alten temporären Dateien vorhanden.",
    "where": [
-    "src/advtts/ui/main_window.py:1432"
+    "src/advtts/ui/main_window.py:1438"
    ]
   },
   {
    "de": "In den Infobereich minimieren",
    "where": [
-    "src/advtts/ui/main_window.py:1516"
+    "src/advtts/ui/main_window.py:1522"
    ]
   },
   {
    "de": "{n} Seite(n) per OCR erkannt",
    "where": [
-    "src/advtts/ui/main_window.py:997"
+    "src/advtts/ui/main_window.py:1000"
    ]
   },
   {
    "de": "Die Warteschlange ist leer. Bitte Dateien hinzufügen oder Text eingeben.",
    "where": [
-    "src/advtts/ui/main_window.py:1108"
+    "src/advtts/ui/main_window.py:1111"
    ]
   },
   {
    "de": "{done} / {total} Textabschnitte verarbeitet",
    "where": [
-    "src/advtts/ui/main_window.py:1232"
+    "src/advtts/ui/main_window.py:1238"
    ]
   },
   {
    "de": "Der Ausgabeordner kann nicht verwendet werden:\n{path}\n{error}",
    "where": [
-    "src/advtts/ui/main_window.py:1127"
+    "src/advtts/ui/main_window.py:1130"
    ]
   },
   {
@@ -3703,21 +3746,33 @@
    ]
   },
   {
+   "de": "Windows-Einstellung übernehmen",
+   "where": [
+    "src/advtts/ui/theme.py:19"
+   ]
+  },
+  {
+   "de": "Systemeinstellung übernehmen",
+   "where": [
+    "src/advtts/ui/theme.py:19"
+   ]
+  },
+  {
    "de": "{app} läuft bereits (ggf. im Infobereich der Taskleiste).",
    "where": [
-    "src/main.py:99"
+    "src/main.py:117"
    ]
   },
   {
    "de": "TTS-Modell noch nicht installiert.\n\nIm nächsten Schritt können Laufzeit und Modell geführt heruntergeladen werden. Danach arbeitet die Anwendung vollständig offline.",
    "where": [
-    "src/main.py:163"
+    "src/main.py:185"
    ]
   },
   {
    "de": "Unerwarteter Fehler beim Start.\nDetails im Debug-Protokoll:\n{path}",
    "where": [
-    "src/main.py:217"
+    "src/main.py:239"
    ]
   }
  ]

@@ -1,5 +1,5 @@
 # -*- mode: python ; coding: utf-8 -*-
-# PyInstaller-Spezifikation (GUI). Aufruf: pyinstaller packaging/app.spec (Namen aus src/advtts/__init__.py)
+# PyInstaller-Spezifikation (GUI) für Windows und Linux. Aufruf: pyinstaller packaging/app.spec (Namen aus src/advtts/__init__.py)
 import os
 import sys
 
@@ -9,6 +9,9 @@ ROOT = os.path.abspath(os.path.join(SPECPATH, ".."))
 SRC = os.path.join(ROOT, "src")
 sys.path.insert(0, SRC)
 import advtts
+
+WIN = sys.platform == "win32"
+NAME = advtts.APP_SLUG if WIN else advtts.APP_UNIX_NAME
 
 # Versionsangaben der EXE
 VERSION_FILE = os.path.join(SPECPATH, "work", "version_info.txt")
@@ -41,7 +44,8 @@ datas += collect_data_files("pymupdf")
 hiddenimports = []
 hiddenimports += collect_submodules("num2words")
 hiddenimports += collect_submodules("advtts")
-hiddenimports += ["py3langid", "charset_normalizer", "lxml.etree", "lxml._elementpath", "soundfile", "winsound", "segno"]
+hiddenimports += ["py3langid", "charset_normalizer", "lxml.etree", "lxml._elementpath", "soundfile", "segno"]
+hiddenimports += ["winsound"] if WIN else ["PySide6.QtDBus"]
 
 excludes = [
     "tkinter", "matplotlib", "IPython", "pytest", "notebook", "scipy", "pandas", "torch", "transformers",
@@ -66,17 +70,37 @@ a = Analysis(
 )
 _drop = ("opengl32sw", "qt6pdf", "qt6qml", "qt6quick", "qt6virtualkeyboard", "qt6network", "qtnetwork", "qpdf", "qtvirtualkeyboard")
 a.binaries = [b for b in a.binaries if not any(d in os.path.basename(b[0]).lower() for d in _drop)]
+if not WIN:
+    # Bibliotheken des Baurechners bleiben draußen: Sie müssen zu Grafiktreiber, Desktop und glibc des Zielrechners passen
+    # und sind dort vorhanden. Beigelegt werden nur die xcb-Hilfsbibliotheken von Qt, weil sie vielen Distributionen fehlen
+    # (prepare_tools.sh legt sie für glibc 2.28 bereit), und alles, was aus den Python-Paketen selbst stammt.
+    _own = tuple(os.path.realpath(p) + os.sep for p in (sys.prefix, sys.base_prefix))
+    _helpers = ("libxcb-", "libxkbcommon")
+    # Plugins für fremde Toolkits oder ohne Fenstersystem; Dateidialoge kommen über das XDG-Portal
+    _plugins = ("libqgtk3", "libqeglfs", "libqlinuxfb", "libqminimalegl", "libqvnc", "libqvkkhrdisplay", "libqtuiotouch", "libqevdev",
+                "libqnetworkmanager", "libqwebp", "libqtiff", "libqpdf", "libqt6eglfs")
+
+    def _keep(entry):
+        base = os.path.basename(entry[0]).lower()
+        if base.startswith(_plugins) or any(d in base for d in _drop):
+            return False
+        if entry[2] == "SYMLINK" or ".so" not in base:
+            return True
+        return os.path.realpath(entry[1]).startswith(_own) or base.startswith(_helpers)
+
+    a.binaries = [b for b in a.binaries if _keep(b)]
+    a.datas = [d for d in a.datas if _keep(d)]
 pyz = PYZ(a.pure)
 exe = EXE(
     pyz,
     a.scripts,
     [],
     exclude_binaries=True,
-    name=advtts.APP_SLUG,
-    icon=os.path.join(ROOT, "assets", "icon", "app.ico"),
-    version=VERSION_FILE,
+    name=NAME,
+    icon=os.path.join(ROOT, "assets", "icon", "app.ico") if WIN else None,
+    version=VERSION_FILE if WIN else None,
     console=False,
     disable_windowed_traceback=False,
     upx=False,
 )
-coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name=advtts.APP_SLUG)
+coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name=NAME)

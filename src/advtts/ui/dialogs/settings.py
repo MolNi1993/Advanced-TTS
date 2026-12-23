@@ -1,6 +1,8 @@
 """Einstellungsdialog."""
 from __future__ import annotations
 
+import sys
+
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -13,6 +15,7 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QPushButton,
     QSpinBox,
+    QSystemTrayIcon,
     QTabWidget,
     QVBoxLayout,
     QWidget,
@@ -23,7 +26,7 @@ from ...i18n import tr
 from ...settings import Settings
 from ...text.doc_tools import tool_status
 from ..language_picker import LanguagePicker
-from ..theme import apply_titlebar
+from ..theme import apply_titlebar, system_theme_label
 
 
 class SettingsDialog(QDialog):
@@ -44,7 +47,7 @@ class SettingsDialog(QDialog):
         self.lang_picker = LanguagePicker(settings.ui_language)
         f.addRow(self.lang_picker)
         self.theme = QComboBox()
-        self.theme.addItem(tr("Windows-Einstellung übernehmen"), "system")
+        self.theme.addItem(system_theme_label(), "system")
         self.theme.addItem(tr("Hell"), "light")
         self.theme.addItem(tr("Dunkel"), "dark")
         self.theme.setCurrentIndex(self.theme.findData(settings.theme))
@@ -58,6 +61,13 @@ class SettingsDialog(QDialog):
         self.tray_min = QCheckBox(tr("Beim Minimieren in den Infobereich verschieben"))
         self.tray_min.setChecked(bool(settings.extra.get("minimize_to_tray", False)))
         f.addRow("", self.tray_min)
+        if not QSystemTrayIcon.isSystemTrayAvailable():
+            hint = QLabel(tr("Dieser Desktop hat keinen Infobereich. Unter GNOME stellt ihn die Erweiterung „AppIndicator“ bereit."))
+            hint.setObjectName("hint")
+            hint.setWordWrap(True)
+            f.addRow("", hint)
+            for c in (self.show_tray, self.tray_close, self.tray_min):
+                c.setEnabled(False)
         self.notify = QCheckBox(tr("Benachrichtigung, wenn alle Dateien fertig sind"))
         self.notify.setChecked(settings.notify_when_done)
         f.addRow("", self.notify)
@@ -174,7 +184,7 @@ class SettingsDialog(QDialog):
         return w
 
     def _browse(self, edit: QLineEdit) -> None:
-        f, _ = QFileDialog.getOpenFileName(self, tr("Programm wählen"), "", tr("Programme (*.exe);;Alle Dateien (*.*)"))
+        f, _ = QFileDialog.getOpenFileName(self, tr("Programm wählen"), "", tr("Programme (*.exe);;Alle Dateien (*.*)") if sys.platform == "win32" else tr("Alle Dateien (*)"))
         if f:
             edit.setText(f)
 

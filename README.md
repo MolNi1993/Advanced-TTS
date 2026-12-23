@@ -5,13 +5,14 @@
 <h1 align="center">Advanced TTS</h1>
 
 <p align="center">
-  <b>Turn text and documents into natural speech as MP3 – locally on Windows 11, on your own GPU</b><br>
+  <b>Turn text and documents into natural speech as MP3 – locally on Windows and Linux, on your own GPU</b><br>
   TXT, PDF (with OCR), DOC, DOCX, Samsung Notes · speech and interface in 11 languages · Android remote control · fully offline
 </p>
 
 <p align="center">
   <a href="LICENSE"><img alt="License: AGPL-3.0" src="https://img.shields.io/badge/License-AGPL--3.0-blue"></a>
   <img alt="Windows 10/11 x64" src="https://img.shields.io/badge/Windows-10%2F11%20x64-0078D4">
+  <img alt="Linux x64" src="https://img.shields.io/badge/Linux-x64-FCC624">
   <a href="../../releases/latest"><img alt="Version 4.0.0" src="https://img.shields.io/badge/Version-4.0.0-success"></a>
   <img alt="Internet: model download only" src="https://img.shields.io/badge/Internet-model%20download%20only-lightgrey">
 </p>
@@ -36,7 +37,7 @@ The app is built for **long texts**: it splits documents into sensible segments,
 (and per sentence where needed) which of the eleven languages must be spoken, spells out numbers, dates and
 abbreviations, and joins the segments into one MP3 without clicks, gaps or volume jumps.
 
-**Download:** the installer is on the [Releases page](../../releases/latest). Requires Windows 11 or 10 (64-bit); an NVIDIA GPU with at least 8 GB VRAM is recommended.
+**Download:** the Windows installer is on the [Releases page](../../releases/latest), the AppImage and the .deb package for Linux are in the release [v4.0.0-linux](../../releases/tag/v4.0.0-linux). Requires Windows 11 or 10 or a 64-bit Linux desktop; an NVIDIA GPU with at least 8 GB VRAM is recommended.
 
 ## Screenshots
 
@@ -58,7 +59,11 @@ abbreviations, and joins the segments into one MP3 without clicks, gaps or volum
 |---|---|
 | ![Language selection on first start](docs/images/en/first-start.png) | ![Arabic (right-to-left)](docs/images/ar/main-light.png) |
 
-> The screenshots are produced on Windows 11 by `scripts/screenshots.py` straight from the UI, with invented sample files, paths and
+| Main window on Linux | Remote access on Linux |
+|---|---|
+| ![Main window on Linux](docs/images/en/linux-main.png) | ![Remote access on Linux](docs/images/en/linux-remote.png) |
+
+> The screenshots are produced on Windows 11 (the last two on Linux) by `scripts/screenshots.py` straight from the UI, with invented sample files, paths and
 > addresses – no real data.
 
 ## Contents
@@ -66,6 +71,7 @@ abbreviations, and joins the segments into one MP3 without clicks, gaps or volum
 - [Features](#features)
 - [Performance](#performance)
 - [Installation](#installation)
+- [Linux](#linux)
 - [Usage](#usage)
 - [User-interface language](#user-interface-language)
 - [Privacy and debug log](#privacy-and-debug-log)
@@ -120,7 +126,7 @@ abbreviations, and joins the segments into one MP3 without clicks, gaps or volum
 **Operation**
 - Keeps working minimised or in the notification area; accidental closing during a conversion is caught
 - GPU detection showing GPU, VRAM, device and precision; smaller batches automatically when memory runs short
-- Light, dark or Windows theme; adapts to narrow and portrait screens
+- Light, dark or system theme; adapts to narrow and portrait screens
 - **User interface in 11 languages** (chosen on first start); Arabic and Urdu right-to-left
 - Model manager with guided download, progress, location, deleting and switching models
 - Detailed **debug log** per start – without document contents and without personal paths
@@ -176,6 +182,32 @@ the app offers to download Libra-TTS.
 takes over the old data folder (`%LOCALAPPDATA%\ADV TTS (W01)` or `%LOCALAPPDATA%\TextToMP3`) with runtime, models, custom
 voices, settings and pronunciation dictionary – nothing has to be downloaded again.
 
+## Linux
+
+The Linux version has the same functions, voices and models as the Windows version. The release
+[v4.0.0-linux](../../releases/tag/v4.0.0-linux) contains two files with the same program:
+
+**AppImage** – runs without installation on 64-bit distributions with glibc 2.28 or newer (Ubuntu, Debian, Linux Mint, Fedora, openSUSE, Arch …):
+
+```bash
+chmod +x Advanced-TTS-v4.0.0-linux-x86_64.AppImage
+./Advanced-TTS-v4.0.0-linux-x86_64.AppImage
+```
+
+**.deb package** for Debian, Ubuntu and Linux Mint – adds a menu entry and "Open with" for documents:
+
+```bash
+sudo apt install ./Advanced-TTS-v4.0.0-linux-amd64.deb
+```
+
+- **Graphics card:** NVIDIA with the proprietary driver ≥ 570. Without one the app computes on the CPU; Libra-TTS and Piper are meant for that.
+- **Data** (models, settings, logs): `~/.local/share/advanced-tts`
+- **`.doc` files:** an installed LibreOffice is used; otherwise the model manager sets one up without admin rights.
+- **State of testing:** the packages were tested on Ubuntu 24.04 without a graphics card, with Libra-TTS in all eleven languages and with
+  Piper. Computing on an NVIDIA card uses the same code as on Windows but has not been tried on Linux yet – feedback is welcome.
+
+Tray icon, firewall, fonts, removal and troubleshooting: [`docs/LINUX.md`](docs/LINUX.md).
+
 ## Usage
 
 1. Drop files onto the window or choose "Add Files…" / "Add Folder…" – or paste text in the "Enter Text" tab.
@@ -196,7 +228,7 @@ on and scan the QR code.
 | Very slow, "CPU" in the system display | update the NVIDIA driver (≥ 570), reinstall the runtime |
 | "Not enough graphics memory" | close other GPU programs, Settings → GPU & Advanced → reduce the batch size |
 | Text in the wrong order (PDF) or handwriting misread | correct it in the text preview, then start |
-| TTS process does not start | run `Advanced-TTS.exe --selftest-worker`; the result is in the debug log |
+| TTS process does not start | run `Advanced-TTS.exe --selftest-worker` (Linux: `advanced-tts --selftest-worker`); the result is in the debug log |
 
 ## User-interface language
 
@@ -206,7 +238,7 @@ On first start the app asks for the interface language: **English**, **German**,
 Change it under *Tools → Settings → General → User-interface language*. The list is collapsed by
 default and opens with a click on its heading. The new language applies after a restart, which the app
 offers right away. Arabic and Urdu are shown right-to-left; for Chinese, Hindi and Bengali the app picks
-suitable Windows fonts.
+suitable fonts of the system.
 
 The **speech output** covers the same eleven languages and does not depend on the interface language. How to translate new texts: [`docs/UEBERSETZUNG.md`](docs/UEBERSETZUNG.md) (German).
 
@@ -252,6 +284,8 @@ tests: [`docs/TESTBERICHT.md`](docs/TESTBERICHT.md).
 
 ## Building from source
 
+The Linux packages are built with the scripts in `packaging/linux`, see [`docs/LINUX.md`](docs/LINUX.md#building-from-source). For Windows:
+
 Requirements: Windows 11, Python 3.12, [uv](https://docs.astral.sh/uv/), optionally Inno Setup 6.
 
 ```powershell
@@ -288,12 +322,13 @@ src/advtts/
   tts/                         model catalogue, downloads, runtime management, worker client
   audio/                       joining, MP3 encoding
   jobs/                        queue and batch processing
-  remote/                      remote access: HTTPS server, pairing, Windows settings
+  remote/                      remote access: HTTPS server, pairing, firewall and autostart (Windows and Linux)
   ui/                          PySide6 interface and dialogs
 worker/ttsworker/              TTS process (runs in the TTS runtime), engines: qwen3, libra, piper
 worker/libra_tts/              inference code of Libra-TTS (Apache-2.0)
 assets/                        app icon, bundled voices (reference recordings)
 packaging/                     PyInstaller spec, release script, installer, CI helpers
+packaging/linux/               helper programs, AppImage and .deb package
 scripts/                       translation tools, screenshots
 docs/                          architecture, models, test report, translation, images
 tests/                         test documents and test scripts

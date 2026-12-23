@@ -8,8 +8,7 @@ import threading
 import time
 from pathlib import Path
 
-from PySide6.QtCore import Qt, QTimer, QUrl
-from PySide6.QtGui import QDesktopServices
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QDialog,
@@ -32,6 +31,7 @@ from ... import APP_NAME, langs, paths
 from ...i18n import fmt_num, tr
 from ...tts import catalog, download, runtime
 from ..controllers import TaskRunner
+from ..opener import open_path
 from ..theme import apply_titlebar
 
 log = logging.getLogger(__name__)
@@ -263,7 +263,7 @@ class ModelManagerDialog(QDialog):
 
     def _open(self, p: Path) -> None:
         p.mkdir(parents=True, exist_ok=True)
-        QDesktopServices.openUrl(QUrl.fromLocalFile(str(p)))
+        open_path(p)
 
     def _append(self, line: str) -> None:
         self.log.appendPlainText(line)

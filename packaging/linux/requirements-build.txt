@@ -1,0 +1,9 @@
+# Bauumgebung für die Linux-Pakete:
+#   uv pip install --python build_env/bin/python --python-platform x86_64-manylinux_2_28 \
+#      --overrides packaging/linux/overrides.txt -r packaging/linux/requirements-build.txt
+# „--python-platform“ wählt Pakete, die ab glibc 2.28 laufen, auch wenn der Baurechner neuer ist.
+-r ../../requirements-build.txt
+# PyMuPDF ab 2.x zieht pymupdf-layout nach, dessen Paket keine Lizenz nennt; die App braucht es nicht
+pymupdf>=1.26,<1.27
+# statt opencv-python (siehe overrides.txt)
+opencv-python-headless>=4.10,<5

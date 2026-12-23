@@ -21,10 +21,11 @@ log = logging.getLogger(__name__)
 
 def find_tesseract(configured: str = "") -> Path | None:
     cands: list[Path] = []
+    exe = "tesseract.exe" if sys.platform == "win32" else "tesseract"
     if configured:
         p = Path(configured)
-        cands += [p, p / "tesseract.exe"]
-    cands.append(paths.bundled_tools_dir() / "tesseract" / "tesseract.exe")
+        cands += [p, p / exe]
+    cands.append(paths.bundled_tools_dir() / "tesseract" / exe)
     if sys.platform == "win32":
         for env in ("ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"):
             base = os.environ.get(env)
